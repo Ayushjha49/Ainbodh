@@ -717,3 +717,56 @@ On the full run, my validated LLM judge labelled 7 of 27 refusals as answers, a 
 **Interview version:**
 My LLM judge agreed with me on 24 of 25 answers I had tuned it on, but on 10 new answers it called a wrong answer correct. It said a chemical supplier must give an equipment-safety report the law only requires from equipment makers.
 So I report faithfulness from hand labels, and I use the judge only to point me at answers to read first.
+
+---
+
+## Step 17: The baseline hand-labelled in full (Stage 2 exit, 17 Dec 2026)
+
+**What we did:** Ayush hand-labelled the 45 remaining real answers of the `rrf` baseline (`label_faithfulness.py rest ayush_rest`), without seeing the judge's labels. Every answer now has a hand label:
+- 25 from the validation sample
+- 10 from the spot check
+- 45 from this session
+- 20 other clean refusals, labelled by code
+
+`label_faithfulness.py hand` combines them.
+
+**One label changed after review, row 38** (provident fund and gratuity):
+- The first label was Wrong. The note read the answer's "add an additional 10% of their own" as implying the employer funds it separately.
+- **Relabelled Correct & supported.** Section 52(1) says the employer shall "deduct ten percent of the basic remuneration … add cent percent to that amount and deposit the total". Adding cent percent (100%) of the deducted 10% means the employer adds an equal 10% of basic remuneration, 20% in total. That is exactly what the answer says. The gratuity part (8.33%, Section 53) was already right.
+- The change and its reason are in the row's note in `eval/faithfulness_labels_ayush_rest.csv`.
+- **Lesson:** a hand label can also misread the Act. Re-reading the exact words of the section before marking an answer Wrong is part of labelling.
+
+**Final hand-labelled baseline (`rrf`, 100 questions, all labelled):**
+
+| Label | Count |
+|---|---|
+| Correct & supported | 48 |
+| Partly correct | 23 |
+| Wrong | 1 (row 16) |
+| Faithful but wrong | 1 (row 94) |
+| Unsupported claim | 0 |
+| Correct refusal | 25 / 25 |
+| Wrong refusal | 2 (8, 83) |
+| **Faithfulness (Correct & supported among the 73 answered)** | **48 / 73 = 66%** |
+| **Harmful** | **2 / 100 (rows 16, 94)** |
+
+**What the numbers mean:**
+- **Two answers in 100 could mislead a user**, and both cite real text from the Act. Row 94 quotes the right definition but misses the rule that decides the case (Section 66). Row 16 applies a sub-section to the wrong person (72(2)).
+- **23 answers are Partly correct:** true and cited, but missing something the reference answer gives. The rule judges missing parts against the reference, so 66% is a strict number.
+
+**The judge against the full hand labels (triage quality), on all 73 real answers:**
+
+| Check | Value |
+|---|---|
+| Same label | 62 / 73 |
+| On the 45 answers from this session (never used in tuning) | 37 / 45 |
+| Harmful answers caught | 1 / 2 (missed row 16) |
+| Hand Partly correct → judge Correct & supported | 8 (rows 2, 11, 23, 40, 65, 69, 73, 79) |
+| Hand Correct & supported → judge Partly correct | 2 (rows 38, 67) |
+
+- On new answers the judge is **more lenient** than the hand labels. That is the opposite of what the 25-answer validation suggested (stricter, 11 vs 12 of 18). So its 75% *overstated* faithfulness: the hand number is 66%.
+- This confirms the Step 16 decision: the judge is useful for triage (62 of 73 labels match), but not as a measurement.
+
+**Interview version:**
+I hand-labelled all 100 baseline answers: 66% were fully correct and supported, and 2 in 100 could mislead a user, both while quoting real text from the Act.
+My LLM judge had said 75% with 1 harmful answer: it was too lenient on new answers, which is why the reported numbers come from hand labels.
