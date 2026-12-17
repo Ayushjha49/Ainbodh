@@ -80,7 +80,8 @@ summary_b = metrics.summarize_scores(scores_b)
 # ---------- The standard table ----------
 rows = []
 rows.append(("Answerable questions", str(summary_a["answerable"]), str(summary_b["answerable"])))
-rows.append(("Right section in pile", number_text(summary_a["in_pile"]), number_text(summary_b["in_pile"])))
+rows.append(("Right section in pile (Recall@10)", number_text(summary_a["in_pile"]), number_text(summary_b["in_pile"])))
+rows.append(("MRR", number_text(summary_a["mrr"]), number_text(summary_b["mrr"])))
 rows.append(("Right section cited", number_text(summary_a["cited"]), number_text(summary_b["cited"])))
 rows.append(("Wrongly refused", str(len(summary_a["wrong_refusals"])) + " " + str(summary_a["wrong_refusals"]),
              str(len(summary_b["wrong_refusals"])) + " " + str(summary_b["wrong_refusals"])))
@@ -126,6 +127,28 @@ for label, path in [("A", path_a), ("B", path_b)]:
         harmful_text[label] = "-"
         judge_notes.append(label + ": " + str(len(not_judged)) + " real answers not judged yet" +
                            "; run: python src/judge.py " + os.path.basename(path)[:-len(".json")] + " all")
+# Faithfulness from HAND labels: the headline numbers. Only for runs whose answers were hand-labelled.
+hand_text = {}
+hand_harmful_text = {}
+for label, path in [("A", path_a), ("B", path_b)]:
+    results = results_a
+    if label == "B":
+        results = results_b
+    run_name = os.path.basename(path)[:-len(".json")]
+    final, missing = labelling.hand_labels(run_name, results, common)
+    if final is None or len(missing) > 0 or len(common) == 0:
+        hand_text[label] = "not fully hand-labelled"
+        hand_harmful_text[label] = "not fully hand-labelled"
+        continue
+    summary = labelling.label_summary(final)
+    percent = 0.0
+    if summary["answered"] > 0:
+        percent = 100 * summary["correct"] / summary["answered"]
+    hand_text[label] = str(summary["correct"]) + " of " + str(summary["answered"]) + " (" + str(round(percent)) + "%)"
+    hand_harmful_text[label] = str(len(summary["harmful_ids"])) + " " + str(summary["harmful_ids"])
+rows.append(("HAND LABELS: faithfulness", hand_text["A"], hand_text["B"]))
+rows.append(("HAND LABELS: harmful answers", hand_harmful_text["A"], hand_harmful_text["B"]))
+
 # Triage only: the judge failed the Stage 2 spot check (missed a Wrong answer, row 16).
 # The headline faithfulness comes from hand labels: python src/label_faithfulness.py hand
 rows.append(("Judge triage: correct & supported (not a result)", faithfulness_text["A"], faithfulness_text["B"]))

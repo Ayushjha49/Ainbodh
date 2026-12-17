@@ -14,9 +14,9 @@
 #       Hand-labels every remaining REAL answer of the run: not a clean refusal (labelled by
 #       code), not one of the 25 validation answers, not one of the 10 spot-check answers.
 #   python src/label_faithfulness.py hand [results name]
-#       The run's faithfulness from HAND labels only (the headline number): the 25 sample
-#       (ayush), the spot check (ayush_spot_stage2), the rest (ayush_rest), code labels for
-#       clean refusals. Says how many answers still have no hand label.
+#       The run's faithfulness from HAND labels only (the headline number): the run's hand
+#       label files (HAND_LABELS_BY_RUN) plus code labels for clean refusals. Says how many
+#       answers still have no hand label.
 #   python src/label_faithfulness.py agree <labeller A> <labeller B>
 #       Agreement between two label files, and every answer where they differ.
 #
@@ -118,32 +118,49 @@ def rest_ids(questions, results):
     return ids
 
 
-HAND_LABELLERS = ["ayush", "ayush_spot_stage2", "ayush_rest"]
+# Hand label files belong to the answers of ONE run. Never apply them to another run:
+# the answer text differs (e.g. the noise-floor rerun changed 95 of 100 texts).
+HAND_LABELS_BY_RUN = {
+    BASELINE_NAME: ["ayush", "ayush_spot_stage2", "ayush_rest"],
+}
 
 
-def hand_mode(results_name):
-    questions = corpus.load_golden_set()
-    with open(os.path.join(config.EVAL_DIR, results_name + ".json"), "r", encoding="utf-8") as f:
-        results = json.load(f)
+def hand_labels(results_name, results, ids):
+    # Returns (labels, missing): hand labels for real answers, code labels for clean refusals.
+    # Returns (None, None) if this run has no hand label files at all.
+    if results_name not in HAND_LABELS_BY_RUN:
+        return None, None
     hand = {}
-    for labeller in HAND_LABELLERS:
+    for labeller in HAND_LABELS_BY_RUN[results_name]:
         file_labels = load_labels(labeller)
         for qid in file_labels:
             if qid not in hand:
                 hand[qid] = file_labels[qid]
     final = {}
     missing = []
-    for row in questions:
-        qid = row["id"]
-        if qid not in results:
-            continue
+    for qid in ids:
         if qid in hand:
             final[qid] = hand[qid]
         elif label_by_code(results[qid]) is not None:
             final[qid] = {"label": label_by_code(results[qid]), "note": "by code (clean refusal)"}
         else:
             missing.append(qid)
-    print("Run:", results_name, "| hand files:", ", ".join(HAND_LABELLERS))
+    return final, missing
+
+
+def hand_mode(results_name):
+    questions = corpus.load_golden_set()
+    with open(os.path.join(config.EVAL_DIR, results_name + ".json"), "r", encoding="utf-8") as f:
+        results = json.load(f)
+    ids = []
+    for row in questions:
+        if row["id"] in results:
+            ids.append(row["id"])
+    final, missing = hand_labels(results_name, results, ids)
+    if final is None:
+        print("Run:", results_name, "has no hand label files (see HAND_LABELS_BY_RUN).")
+        return
+    print("Run:", results_name, "| hand files:", ", ".join(HAND_LABELS_BY_RUN[results_name]))
     print("Labelled:", len(final), "of", len(final) + len(missing), "| no hand label yet:", len(missing))
     if len(missing) > 0:
         print("   Not final until these are labelled:", missing)

@@ -124,3 +124,10 @@ def test_rest_covers_every_real_answer_once():
     for qid in results:
         if label_by_code(results[qid]) is None:
             assert (qid in rest) + (qid in spot) + (qid in sample) == 1
+
+
+def test_hand_labels_only_for_their_own_run():
+    from label_faithfulness import hand_labels
+    results = {"1": {"type": "single", "answer": "1.5 times [Section 31]."}}
+    labels, missing = hand_labels("answers_some_other_run", results, ["1"])
+    assert labels is None and missing is None

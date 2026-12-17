@@ -154,8 +154,10 @@ def make_item(type_name, gold, retrieved, answer):
 
 def test_score_answer_multi_half_cited():
     # Gold 113 and 114 both in the pile; only 114 cited -> pile 1.0, cited 0.5
+    # First gold in the ranking is 114 at rank 2 -> reciprocal rank 1/2
     item = make_item("multi", "113;114", ["165", "114", "113"], "Go to the Office [Section 114].")
-    assert score_answer(item) == {"type": "multi", "refused": False, "pile": 1.0, "cited": 0.5}
+    assert score_answer(item) == {"type": "multi", "refused": False, "pile": 1.0, "cited": 0.5,
+                                  "reciprocal_rank": 0.5}
 
 
 def test_summary_counts_wrong_and_right_refusals():

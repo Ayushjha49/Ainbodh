@@ -129,10 +129,11 @@ def cost_per_thousand_queries(input_tokens, output_tokens, thinking_tokens, pric
 # ---------- Scoring saved answers (used by eval_answers.py and compare.py) ----------
 
 def score_answer(item):
-    # item = one saved result. For not_in_act questions, pile and cited are None.
+    # item = one saved result. For not_in_act questions, pile, cited and reciprocal_rank are None.
+    # item["retrieved"] is in rank order, so its reciprocal rank gives the run's MRR.
     refused = is_refusal(item["answer"])
     if item["type"] == "not_in_act":
-        return {"type": item["type"], "refused": refused, "pile": None, "cited": None}
+        return {"type": item["type"], "refused": refused, "pile": None, "cited": None, "reciprocal_rank": None}
 
     gold_list = gold_sections(item["gold"])
     pile = recall_at_k(gold_list, item["retrieved"], len(item["retrieved"]))
@@ -141,13 +142,15 @@ def score_answer(item):
     for gold in gold_list:
         if gold in cited:
             in_cited = in_cited + 1
-    return {"type": item["type"], "refused": refused, "pile": pile, "cited": in_cited / len(gold_list)}
+    return {"type": item["type"], "refused": refused, "pile": pile, "cited": in_cited / len(gold_list),
+            "reciprocal_rank": reciprocal_rank(gold_list, item["retrieved"])}
 
 
 def summarize_scores(scores):
     # scores = list of (question id, score_answer result), in question order
     pile_scores = []
     cited_scores = []
+    reciprocal_ranks = []
     wrong_refusals = []
     no_answer_total = 0
     no_answer_refused = 0
@@ -162,12 +165,14 @@ def summarize_scores(scores):
             continue
         pile_scores.append(score["pile"])
         cited_scores.append(score["cited"])
+        reciprocal_ranks.append(score["reciprocal_rank"])
         if score["refused"]:
             wrong_refusals.append(qid)
     return {
         "answerable": len(pile_scores),
         "in_pile": average(pile_scores),
         "cited": average(cited_scores),
+        "mrr": average(reciprocal_ranks),
         "wrong_refusals": wrong_refusals,
         "no_answer_total": no_answer_total,
         "no_answer_refused": no_answer_refused,
