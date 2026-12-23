@@ -29,6 +29,8 @@ This is information, not legal advice.
 
 ## How it works
 
+Built without a RAG framework, so every step (chunking, retrieval, fusion, prompting, evaluation) is visible and measurable.
+
 ```
 Offline (run once)
   PDF ──> text per page ──> cleaned lines ──> 183 sections ──> 547 sub-section pieces ──> embeddings
@@ -159,6 +161,8 @@ python src/prepare.py        # search labels; the original text stays unchanged
 python src/make_pieces.py    # 547 sub-section pieces
 python src/embed_pieces.py   # embeddings -> data/index/
 ```
+
+Rebuilding from the PDFs also needs PyMuPDF: `pip install pymupdf==2.0`.
 
 ## Project layout
 

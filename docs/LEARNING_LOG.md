@@ -823,3 +823,32 @@ Three check questions, all answered essentially right. What got sharpened:
 **Interview version:**
 My judge's 24 of 25 was a tuning score; on new answers it missed the only harmful one, so my reported numbers come from hand labels.
 And because retrieval is deterministic, I can confirm a small retrieval gain for free and with certainty, while end-to-end gains need repeat runs to beat Gemini's noise.
+
+---
+
+## Step 19: README v1 and a checked requirements file (Milestone S.1–S.2, 23 Dec 2026)
+
+**What we did:**
+- `README.md` v1: results at a glance, two real answers, the pipeline, retrieval and end-to-end tables, latency against the 10 s target, known failures, evaluation data, run instructions, roadmap. Every free command in it was run: `eval_retrieval.py rrf` gives 0.960 / 0.766, the dry re-check reproduces 100 / 100 saved prompts, `answer.py dry` works, 70 tests pass.
+- `requirements.txt` with pinned versions, checked in a brand-new virtual environment.
+
+**Problem 1: the pinned versions.** The project environment has torch 2.14.1, transformers 5.20.2 and numpy 2.5.4, but only torch 2.15.0, transformers 5.27.1 and numpy 2.5.5 were in the pip cache. Pinning the measured versions meant downloading torch again on a slow connection.
+**Fix:** pin the cached versions, and accept them only if a fresh environment reproduces the results exactly. PyMuPDF (67 MB) is left out of `requirements.txt`: it is only needed to rebuild the data from the PDFs, and the processed data is committed.
+
+**Result (fresh environment, Python 3.14, no PyMuPDF):**
+
+| Check | Required | Fresh environment |
+|---|---|---|
+| Tests | all pass | 70 / 70 |
+| Recall@10 / MRR (`eval_retrieval.py rrf`) | 0.960 / 0.766 | 0.960 / 0.766 |
+| Saved prompts rebuilt identically (dry re-check) | 100 / 100 | 100 / 100 |
+| Wrong refusals / no-answer refused (saved answers) | 8, 83 / 25 of 25 | 8, 83 / 25 of 25 |
+
+Accepted. A newer torch and transformers give exactly the same rankings here.
+
+**Problem 2: the cache was not used.** Before installing, the download was estimated at 52 MB, assuming pip would reuse the cached torch wheel. pip downloaded torch again (138.6 MB), so the install took about 190 MB. A file in the cache is not a promise that pip will use it.
+**Fix for next time:** install the large packages offline first (`pip install --no-index --find-links <folder of wheels>`), which fails instead of downloading if the file is not there.
+
+**Interview version:**
+I pinned dependency versions and accepted a newer torch only after a fresh environment reproduced my results exactly: same recall and MRR, and 100 of 100 prompts rebuilt identically.
+Reproducing the saved prompts is a cheap regression test for any dependency upgrade, because it needs no LLM calls.

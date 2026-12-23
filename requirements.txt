@@ -1,0 +1,9 @@
+# Tested with Python 3.14 on macOS (Apple Silicon).
+# Rebuilding the data from the PDFs also needs: pip install pymupdf==2.0
+google-genai==2.33.0
+numpy==2.5.5
+python-dotenv==1.2.4
+sentence-transformers==6.2.0
+torch==2.15.0
+transformers==5.27.1
+pytest==9.2.0
