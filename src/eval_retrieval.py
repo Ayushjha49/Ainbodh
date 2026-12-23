@@ -9,6 +9,8 @@
 #   act=constitution   which golden set (default labour)
 #   filter=all         which Acts are searched: labour | constitution | all (default: the same as act)
 #   per_act=50         reranker candidates: the top 50 pieces of EACH Act (default: top 50 in total)
+#   upto=100           only golden rows with id <= 100 (the Labour set before Stage 3 grew it;
+#                      upto=60 for the Constitution), to compare with older numbers
 # With filter=all it also prints a second score with the "All" gold (gold_all column):
 # a section of EITHER Act that answers the question counts as found.
 
@@ -52,6 +54,12 @@ if "per_act" in options:
     per_act = int(options["per_act"])
 retriever = retrieval.load_retriever(use_reranker, reranker_name, act_filter=act_filter, candidates_per_act=per_act)
 questions = corpus.load_golden_set(act_id)
+if "upto" in options:
+    kept = []
+    for row in questions:
+        if int(row["id"]) <= int(options["upto"]):
+            kept.append(row)
+    questions = kept
 print("Golden set:", act_id, "| searched in:", act_filter, "| reranker candidates per Act:", per_act)
 
 if mode == "rrf":
