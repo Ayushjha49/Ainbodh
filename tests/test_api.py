@@ -156,6 +156,24 @@ def test_made_up_section_is_not_returned():
     with client:
         data = client.post("/ask", json={"question": "x?", "act_filter": "labour"}).json()
     assert [c["number"] for c in data["citations"]] == ["31"]
+    assert data["invalid_citations"] == ["Labour Act, Section 999"]
+
+
+def test_invalid_citations_name_the_act_under_all():
+    pipelines = {f: FakePipeline(f) for f in config.ACT_FILTERS}
+    pipelines["all"].answer_text = "Yes [Constitution, Article 400] [Constitution, Schedule 12] [Labour Act, Section 7]."
+    client, _ = make_client(pipelines)
+    with client:
+        data = client.post("/ask", json={"question": "x?", "act_filter": "all"}).json()
+    assert data["invalid_citations"] == ["Constitution, Article 400", "Constitution, Schedule 12"]
+    assert [c["label"] for c in data["citations"]] == ["Labour Act, Section 7"]
+
+
+def test_valid_answer_has_no_invalid_citations():
+    client, _ = make_client()
+    with client:
+        data = client.post("/ask", json={"question": "x?"}).json()
+    assert data["invalid_citations"] == []
 
 
 def test_timing_leaves_out_retry_waits():

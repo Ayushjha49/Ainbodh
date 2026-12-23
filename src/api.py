@@ -87,9 +87,21 @@ def section_json(section, include_text):
     return result
 
 
+def citation_label(key, act_filter):
+    # "labour:999" or (Labour filter) "999" -> "Labour Act, Section 999"
+    if ":" in key:
+        act_id, number = key.split(":", 1)
+    else:
+        act_id = config.ACT_FILTERS[act_filter][0]
+        number = key
+    return config.ACTS[act_id]["name"] + ", " + corpus.unit_name(act_id, number)
+
+
 def build_answer_json(output, system, act_filter):
     # Turns the pipeline output into what the page needs. Only citations of sections that
     # exist are returned; a clean refusal cites nothing (its "nearest sections" are pointers).
+    # A cited number that does not exist in the Act is kept out of "citations" but listed
+    # in "invalid_citations", so it is never silently lost.
     answer = output["answer"]
     refused = metrics.is_clean_refusal(answer)
     cited_keys = set()
@@ -108,9 +120,11 @@ def build_answer_json(output, system, act_filter):
         given.append(item)
 
     citations = []
+    invalid_citations = []
     for key in sorted(cited_keys):
         if key not in system.section_by_number:
-            continue   # a number the model made up: shown as plain text in the answer only
+            invalid_citations.append(citation_label(key, act_filter))
+            continue
         item = section_json(system.section_by_number[key], include_text=True)
         item["was_given"] = key in given_keys
         citations.append(item)
@@ -122,6 +136,7 @@ def build_answer_json(output, system, act_filter):
         "refused": refused,
         "act_filter": act_filter,
         "citations": citations,
+        "invalid_citations": invalid_citations,
         "sections_given": given,
         "timing": {
             "search_seconds": round(output["retrieve_seconds"], 2),
