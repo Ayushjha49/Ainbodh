@@ -99,8 +99,30 @@ export type Block = { kind: "paragraph"; text: string } | { kind: "list"; items:
 export function toBlocks(text: string): Block[] {
   const blocks: Block[] = [];
   for (const chunk of text.split(/\n\s*\n/)) {
-    const lines = chunk.split("\n").map((line) => line.trim()).filter((line) => line !== "");
+    const lines: string[] = [];
+    for (const raw of chunk.split("\n")) {
+      const line = raw.trim();
+      if (line === "") {
+        continue;
+      }
+      // A citation alone on its own line belongs to the end of the line before it
+      if (lines.length > 0 && isCitationOnly(line)) {
+        lines[lines.length - 1] = lines[lines.length - 1] + " " + line;
+      } else {
+        lines.push(line);
+      }
+    }
     if (lines.length === 0) {
+      continue;
+    }
+    // A paragraph that is only a citation belongs to the end of the block before it
+    const previous = blocks[blocks.length - 1];
+    if (previous && lines.length === 1 && isCitationOnly(lines[0])) {
+      if (previous.kind === "paragraph") {
+        previous.text = previous.text + " " + lines[0];
+      } else {
+        previous.items[previous.items.length - 1] = previous.items[previous.items.length - 1] + " " + lines[0];
+      }
       continue;
     }
     const isList = lines.every((line) => /^[*-]\s+/.test(line));
@@ -113,9 +135,20 @@ export function toBlocks(text: string): Block[] {
   return blocks;
 }
 
-// "bracket": a [bracketed] group; if it names real sections, its chips replace it.
-// "mention": a citation outside brackets, like "Section 45" in "(Section 45)"; its words stay
-// and the chips go after them. "bold" marks a mention inside **bold**.
+// True for a line like "[Labour Act, Section 45]" or "[Section 31] [Section 19]." :
+// only citations, spaces and end punctuation. "[note]" or a sentence is not.
+export function isCitationOnly(line: string): boolean {
+  let citations = 0;
+  for (const token of toTokens(line)) {
+    if (token.kind === "bracket" && unitsInText(token.text).length > 0) {
+      citations++;
+    } else if (!(token.kind === "text" && /^[\s.,;:]*$/.test(token.text))) {
+      return false;
+    }
+  }
+  return citations > 0;
+}
+
 export type Token = { kind: "text" | "bold" | "bracket" | "mention"; text: string; bold?: boolean };
 
 export function toTokens(text: string): Token[] {

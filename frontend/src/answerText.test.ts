@@ -1,7 +1,7 @@
 // Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chipsForCitation, citedKeys, numberSources, refusalExplanation, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
+import { chipsForCitation, citedKeys, isCitationOnly, numberSources, refusalExplanation, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
 import type { Section } from "./api.ts";
 import { readFileSync } from "node:fs";
 
@@ -91,4 +91,32 @@ test("a mention inside bold stays bold", () => {
 
 test("a list with a repeated unit word is one mention", () => {
   assert.deepEqual(toTokens("See Section 52(6), Section 53(6) too").map((t) => t.text), ["See ", "Section 52(6), Section 53(6)", " too"]);
+});
+
+// ---------- A citation alone on its own line joins the sentence before it ----------
+
+test("a citation in its own paragraph joins the end of the paragraph before it", () => {
+  // The shape of the Both laws answers, e.g. Labour row 12 under "all"
+  const answer = "You must also inform the concerned Labour Office.\n\n[Labour Act, Section 121]";
+  assert.deepEqual(toBlocks(answer), [{ kind: "paragraph", text: "You must also inform the concerned Labour Office. [Labour Act, Section 121]" }]);
+});
+
+test("a citation alone after a list joins the last bullet", () => {
+  const blocks = toBlocks("The notice is:\n\n*   One day.\n*   Seven days.\n\n[Section 144]");
+  assert.deepEqual(blocks.map((b) => b.kind), ["paragraph", "list"]);
+  assert.deepEqual(blocks[1], { kind: "list", items: ["One day.", "Seven days. [Section 144]"] });
+});
+
+test("a citation on its own line inside a list keeps the list", () => {
+  const blocks = toBlocks("*   One day.\n[Section 144(1)(a)]\n*   Seven days [Section 144(1)(b)].");
+  assert.deepEqual(blocks, [{ kind: "list", items: ["One day. [Section 144(1)(a)]", "Seven days [Section 144(1)(b)]."] }]);
+});
+
+test("only a line of citations counts as a lone citation", () => {
+  assert.equal(isCitationOnly("[Labour Act, Section 45]"), true);
+  assert.equal(isCitationOnly("[Section 31] [Section 19]."), true);
+  assert.equal(isCitationOnly("[note]"), false);
+  assert.equal(isCitationOnly("Leave is paid [Section 45]."), false);
+  // A citation that is the whole answer has nothing before it, so it stays
+  assert.deepEqual(toBlocks("[Section 45]"), [{ kind: "paragraph", text: "[Section 45]" }]);
 });
