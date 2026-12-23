@@ -61,6 +61,7 @@ class Pipeline:
             "output_tokens": None,
             "thinking_tokens": None,
             "llm_seconds": None,
+            "wait_seconds": None,
             "from_cache": None,
         }
         if dry_run:
@@ -72,6 +73,7 @@ class Pipeline:
         output["output_tokens"] = reply["output_tokens"]
         output["thinking_tokens"] = reply["thinking_tokens"]
         output["llm_seconds"] = reply["llm_seconds"]
+        output["wait_seconds"] = reply.get("wait_seconds", 0.0)   # fake LLMs in the tests have none
         output["from_cache"] = reply["from_cache"]
         return output
 

@@ -72,12 +72,31 @@ def rrf_fuse(ranked_lists, constant=config.RRF_CONSTANT):
     return result
 
 
+def pick_candidates(order, pieces, total, per_act=None):
+    # The pieces the reranker will read, in fast-search order.
+    # per_act None: the first `total` pieces, whatever Act they come from.
+    # per_act N:    the first N pieces of EACH Act, so one Act cannot fill every place
+    #               (under "All", Labour pieces pushed Article 39 from rank 1 to 56).
+    # With only one Act and N = total, both ways give the same list.
+    if per_act is None:
+        return order[:total]
+    taken_per_act = {}
+    candidates = []
+    for position in order:
+        act_id = pieces[position].get("act_id", "")
+        if taken_per_act.get(act_id, 0) < per_act:
+            candidates.append(position)
+            taken_per_act[act_id] = taken_per_act.get(act_id, 0) + 1
+    return np.array(candidates, dtype=int)
+
+
 class Retriever:
-    def __init__(self, pieces, vectors, embed_model, reranker=None):
+    def __init__(self, pieces, vectors, embed_model, reranker=None, candidates_per_act=None):
         self.pieces = pieces
         self.vectors = vectors
         self.embed_model = embed_model
         self.reranker = reranker
+        self.candidates_per_act = candidates_per_act   # None = config.RERANK_CANDIDATES in total
 
     def dense_scores(self, question):
         question_vector = self.embed_model.encode(config.QUERY_INSTRUCTION + question, normalize_embeddings=True)
@@ -142,12 +161,12 @@ class Retriever:
             all_sections = sections_in_order(order, self.pieces)
 
         elif mode == "rerank":
-            candidates = order[:config.RERANK_CANDIDATES]
+            candidates = pick_candidates(order, self.pieces, config.RERANK_CANDIDATES, self.candidates_per_act)
             start = time.time()
             reranked_positions, rerank_scores = self.rerank(question, candidates)
             rerank_seconds = time.time() - start
             hits = self.one_hit_per_section(reranked_positions, rerank_scores, top_k)
-            # Only the 50 reranked pieces have a reranker order
+            # Only the reranked pieces have a reranker order
             all_sections = sections_in_order(reranked_positions, self.pieces)
 
         else:  # rrf
@@ -161,8 +180,8 @@ class Retriever:
                     fast_sections.append(section)
                     piece_for_section[section] = self.pieces[position]
 
-            # List 2: reranker order of the top 50 pieces, each section once
-            candidates = order[:config.RERANK_CANDIDATES]
+            # List 2: reranker order of the candidate pieces (top 50), each section once
+            candidates = pick_candidates(order, self.pieces, config.RERANK_CANDIDATES, self.candidates_per_act)
             start = time.time()
             reranked_positions, rerank_scores = self.rerank(question, candidates)
             rerank_seconds = time.time() - start
@@ -183,7 +202,7 @@ class Retriever:
 
 
 def load_retriever(use_reranker, reranker_name=config.RERANKER_NAME, act_filter="labour",
-                   embed_model=None, reranker=None):
+                   embed_model=None, reranker=None, candidates_per_act=None):
     # Loads data and models once. Used by the eval scripts and the app.
     # Models already loaded can be passed in, so several Act filters can share them.
     pieces, vectors, section_by_key = corpus.load_act_data(act_filter)
@@ -193,4 +212,7 @@ def load_retriever(use_reranker, reranker_name=config.RERANKER_NAME, act_filter=
         reranker = load_reranker(reranker_name)
     if not use_reranker:
         reranker = None
-    return Retriever(pieces, vectors, embed_model, reranker)
+    # Per-Act candidates only matter when several Acts are searched
+    if len(config.ACT_FILTERS[act_filter]) == 1:
+        candidates_per_act = None
+    return Retriever(pieces, vectors, embed_model, reranker, candidates_per_act)

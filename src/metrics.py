@@ -43,6 +43,33 @@ def reciprocal_rank(gold_list, ranked_sections):
     return 1.0 / first_rank
 
 
+# ---------- Gold groups (the "All" gold: any key of a group counts) ----------
+
+def group_found(group, ranked_sections, k):
+    for key in group:
+        if key in ranked_sections[:k]:
+            return True
+    return False
+
+
+def group_recall_at_k(groups, ranked_sections, k):
+    # Share of the gold groups that have at least one key in the first k ranked sections
+    found = 0
+    for group in groups:
+        if group_found(group, ranked_sections, k):
+            found = found + 1
+    return found / len(groups)
+
+
+def group_reciprocal_rank(groups, ranked_sections):
+    # 1 / rank of the first key from any group. 0 if none is found.
+    all_keys = []
+    for group in groups:
+        for key in group:
+            all_keys.append(key)
+    return reciprocal_rank(all_keys, ranked_sections)
+
+
 def is_refusal(answer):
     return "do not answer this question" in answer.lower()
 
@@ -198,6 +225,30 @@ def score_answer(item):
             "reciprocal_rank": reciprocal_rank(gold_list, item["retrieved"])}
 
 
+def score_answer_groups(item, groups):
+    # Like score_answer, but with the "All" gold groups instead of item["gold"].
+    # groups = [] means no Act answers the question, so it must be refused.
+    refused = is_clean_refusal(item["answer"])
+    if len(groups) == 0:
+        return {"type": "not_in_act", "refused": refused, "pile": None, "cited": None, "reciprocal_rank": None}
+    question_type = "single"
+    if len(groups) > 1:
+        question_type = "multi"
+    cited = set()
+    if not refused:
+        cited = cited_units(item["answer"], item.get("act_filter", "labour"))
+    cited_groups = 0
+    for group in groups:
+        for key in group:
+            if key in cited:
+                cited_groups = cited_groups + 1
+                break
+    return {"type": question_type, "refused": refused,
+            "pile": group_recall_at_k(groups, item["retrieved"], len(item["retrieved"])),
+            "cited": cited_groups / len(groups),
+            "reciprocal_rank": group_reciprocal_rank(groups, item["retrieved"])}
+
+
 def summarize_scores(scores):
     # scores = list of (question id, score_answer result), in question order
     pile_scores = []
@@ -232,8 +283,23 @@ def summarize_scores(scores):
     }
 
 
+def gemini_seconds_without_waits(item, shortest_wait=60):
+    # Gemini time minus the waits between retries (503 / 429): the time a user would see
+    # if the server had not been busy. Returns None when it cannot be known:
+    # runs saved before wait_seconds was recorded, where the call took at least as long
+    # as the shortest wait (60 s), so a retry may be hidden inside it.
+    wait = item.get("wait_seconds")
+    if wait is not None:
+        return item["llm_seconds"] - wait
+    if item["llm_seconds"] >= shortest_wait:
+        return None
+    return item["llm_seconds"]
+
+
 def latency_and_tokens(items):
     # items = saved results that really called Gemini (not from the cache)
+    # Latency leaves out retry waits; questions where they cannot be removed are skipped
+    # in the Gemini and total times and counted in "skipped_for_waits".
     search_times = []
     rerank_times = []
     llm_times = []
@@ -241,11 +307,16 @@ def latency_and_tokens(items):
     input_tokens = []
     output_tokens = []
     thinking_tokens = []
+    skipped_for_waits = 0
     for item in items:
         search_times.append(item["search_seconds"])
         rerank_times.append(item["rerank_seconds"])
-        llm_times.append(item["llm_seconds"])
-        total_times.append(item["retrieve_seconds"] + item["llm_seconds"])
+        gemini_seconds = gemini_seconds_without_waits(item)
+        if gemini_seconds is None:
+            skipped_for_waits = skipped_for_waits + 1
+        else:
+            llm_times.append(gemini_seconds)
+            total_times.append(item["retrieve_seconds"] + gemini_seconds)
         if item["input_tokens"] is not None:
             input_tokens.append(item["input_tokens"])
         if item["output_tokens"] is not None:
@@ -261,6 +332,7 @@ def latency_and_tokens(items):
         seconds[name] = {"p50": percentile(values, 50), "p95": percentile(values, 95)}
     return {
         "count": len(items),
+        "skipped_for_waits": skipped_for_waits,
         "seconds": seconds,
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,

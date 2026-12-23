@@ -105,3 +105,28 @@ def load_golden_set(act_id="labour"):
         for row in reader:
             questions.append(row)
     return questions
+
+
+def gold_groups_all(row, act_id):
+    # Gold for the "All" filter, where a section of either Act may answer.
+    # Returns a list of groups; each group is a list of keys, and finding ANY key of a
+    # group counts as finding that group. An empty list = no Act answers the question.
+    #   gold_all "constitution:39|labour:5"                  -> [["constitution:39", "labour:5"]]
+    #   gold_all "constitution:34|labour:8;constitution:17"  -> two groups
+    #   gold_all empty -> one group per strict gold section: "29;31" -> [["labour:29"], ["labour:31"]]
+    # A not_in_act row can have a gold_all: it is answered by the OTHER Act (Constitution row 14).
+    text = row.get("gold_all", "").strip()
+    groups = []
+    if text == "":
+        for key in gold_keys(row["gold_sections"], act_id, "all"):
+            groups.append([key])
+        return groups
+    for part in text.split(";"):
+        group = []
+        for key in part.split("|"):
+            key = key.strip()
+            if key != "":
+                group.append(key)
+        if len(group) > 0:
+            groups.append(group)
+    return groups

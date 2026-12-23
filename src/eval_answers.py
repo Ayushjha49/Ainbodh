@@ -177,6 +177,7 @@ for row in questions:
         "rerank_seconds": round(output["rerank_seconds"], 3),
         "retrieve_seconds": round(output["retrieve_seconds"], 3),
         "llm_seconds": round(output["llm_seconds"], 3),
+        "wait_seconds": round(output["wait_seconds"], 3),
         "from_cache": output["from_cache"],
         "use_cache": use_cache,
         "run": this_run,
@@ -251,7 +252,8 @@ if len(timed) > 0:
         p50 = usage["seconds"][name]["p50"]
         p95 = usage["seconds"][name]["p95"]
         print("   " + name.ljust(14), str(round(p50, 3)).rjust(8), str(round(p95, 3)).rjust(8))
-    print("   (Gemini times include any waiting after a 503 error)")
+    print("   (Gemini and total leave out waits between retries;", usage["skipped_for_waits"],
+          "answers skipped where an old run did not record them)")
 
     if len(usage["input_tokens"]) > 0:
         print("TOKENS per question (average): input", round(metrics.average(usage["input_tokens"])),

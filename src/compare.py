@@ -201,6 +201,13 @@ def usage_value(label, what):
 
 rows.append(("Seconds per question, p50", usage_value("A", "total p50"), usage_value("B", "total p50")))
 rows.append(("Seconds per question, p95", usage_value("A", "total p95"), usage_value("B", "total p95")))
+def skipped_text(label):
+    if usage[label] is None:
+        return "-"
+    return str(usage[label]["skipped_for_waits"])
+
+
+rows.append(("Answers left out of latency (retry waits unknown)", skipped_text("A"), skipped_text("B")))
 rows.append(("Input tokens (average)", usage_value("A", "input tokens"), usage_value("B", "input tokens")))
 rows.append(("Output + thinking tokens", usage_value("A", "output tokens"), usage_value("B", "output tokens")))
 rows.append(("Cost per 1,000 questions", usage_value("A", "cost"), usage_value("B", "cost")))

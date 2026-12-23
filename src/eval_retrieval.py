@@ -8,6 +8,9 @@
 # Options (any order, after the others):
 #   act=constitution   which golden set (default labour)
 #   filter=all         which Acts are searched: labour | constitution | all (default: the same as act)
+#   per_act=50         reranker candidates: the top 50 pieces of EACH Act (default: top 50 in total)
+# With filter=all it also prints a second score with the "All" gold (gold_all column):
+# a section of EITHER Act that answers the question counts as found.
 
 import sys
 
@@ -44,9 +47,12 @@ if act_id not in config.ACTS or act_filter not in config.ACT_FILTERS:
 
 # ---------- Load everything ----------
 use_reranker = mode in ["rerank", "rrf"]
-retriever = retrieval.load_retriever(use_reranker, reranker_name, act_filter=act_filter)
+per_act = None
+if "per_act" in options:
+    per_act = int(options["per_act"])
+retriever = retrieval.load_retriever(use_reranker, reranker_name, act_filter=act_filter, candidates_per_act=per_act)
 questions = corpus.load_golden_set(act_id)
-print("Golden set:", act_id, "| searched in:", act_filter)
+print("Golden set:", act_id, "| searched in:", act_filter, "| reranker candidates per Act:", per_act)
 
 if mode == "rrf":
     print("Loaded", len(questions), "questions | RRF of fast search + reranker:", reranker_name)
@@ -64,6 +70,8 @@ answerable = []        # questions that have gold sections
 no_answer_scores = []  # best scores of the not_in_act questions
 search_times = []      # seconds per question: embedding + dot product
 rerank_times = []      # seconds per question: reranker (0 without one)
+all_gold = []          # filter=all only: {"id", "recall", "rr"} with the "All" gold groups
+all_gold_no_answer = 0 # filter=all only: questions no Act answers
 
 print("id | type       | recall@" + str(recall_k) + " | 1/rank | where the gold sections were | best score")
 print("-" * 80)
@@ -77,6 +85,17 @@ for row in questions:
         retrieved.append(hit["key"])
     all_sections_ranked = result["all_sections"]
     best_score = result["best_dense_score"]
+
+    if act_filter == "all":
+        groups = corpus.gold_groups_all(row, act_id)
+        if len(groups) == 0:
+            all_gold_no_answer = all_gold_no_answer + 1
+        else:
+            all_gold.append({
+                "id": row["id"],
+                "recall": metrics.group_recall_at_k(groups, retrieved, recall_k),
+                "rr": metrics.group_reciprocal_rank(groups, retrieved),
+            })
 
     # Questions whose answer is not in the Act: we only note the best score
     if row["type"] == "not_in_act":
@@ -163,3 +182,19 @@ print("Latency per question (seconds, " + str(len(search_times)) + " questions, 
 print("   fast search p50:", round(metrics.percentile(search_times, 50), 4), "| p95:", round(metrics.percentile(search_times, 95), 4))
 if mode in ["rerank", "rrf"]:
     print("   reranker    p50:", round(metrics.percentile(rerank_times, 50), 4), "| p95:", round(metrics.percentile(rerank_times, 95), 4))
+
+if act_filter == "all":
+    print("")
+    print("WITH THE 'ALL' GOLD (a section of either Act that answers counts):")
+    recalls = []
+    rrs = []
+    misses = []
+    for a in all_gold:
+        recalls.append(a["recall"])
+        rrs.append(a["rr"])
+        if a["recall"] < 1:
+            misses.append(a["id"])
+    print("   Answerable questions:", len(all_gold), "| answered by no Act:", all_gold_no_answer)
+    print("   Recall@" + str(recall_k) + " :", round(metrics.average(recalls), 3))
+    print("   MRR      :", round(metrics.average(rrs), 3))
+    print("   Not fully found:", misses)

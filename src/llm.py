@@ -86,7 +86,8 @@ class GeminiLLM:
                 self.cache = json.load(f)
 
     def ask(self, prompt, system_instruction):
-        # Returns {"text", "input_tokens", "output_tokens", "thinking_tokens", "llm_seconds", "from_cache"}
+        # Returns {"text", "input_tokens", "output_tokens", "thinking_tokens", "llm_seconds",
+        #          "wait_seconds", "from_cache"}. llm_seconds includes wait_seconds.
         # Thinking tokens are billed as output tokens.
         key = cache_key(self.model_name, self.temperature, system_instruction, prompt)
         if self.use_cache and key in self.cache:
@@ -97,6 +98,7 @@ class GeminiLLM:
                 "output_tokens": saved["output_tokens"],
                 "thinking_tokens": saved.get("thinking_tokens"),
                 "llm_seconds": 0.0,
+                "wait_seconds": 0.0,
                 "from_cache": True,
             }
 
@@ -109,8 +111,17 @@ class GeminiLLM:
                                                    temperature=self.temperature),
             )
 
+        # Time spent waiting between retries (503 / 429), measured on the clock,
+        # so latency can be reported without it. A Mac that sleeps during a wait counts too.
+        waited = [0.0]
+
+        def timed_sleep(wait_seconds):
+            wait_start = time.time()
+            self.sleep(wait_seconds)
+            waited[0] = waited[0] + time.time() - wait_start
+
         start = time.time()
-        response = call_with_backoff(one_call, self.waits, self.sleep)
+        response = call_with_backoff(one_call, self.waits, timed_sleep)
         seconds = time.time() - start
 
         text = response.text
@@ -143,6 +154,7 @@ class GeminiLLM:
             "output_tokens": output_tokens,
             "thinking_tokens": thinking_tokens,
             "llm_seconds": seconds,
+            "wait_seconds": waited[0],
             "from_cache": False,
         }
 
