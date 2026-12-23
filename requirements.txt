@@ -1,10 +1,13 @@
 # Tested with Python 3.14 on macOS (Apple Silicon).
 # Rebuilding the data from the PDFs also needs: pip install pymupdf==2.0
 # The web demo (src/app.py) also needs: pip install gradio==6.34.0
+fastapi==0.168.4
 google-genai==2.33.0
+httpx==0.28.1
 numpy==2.5.5
 python-dotenv==1.2.4
 sentence-transformers==6.2.0
 torch==2.15.0
 transformers==5.27.1
+uvicorn==0.58.0
 pytest==9.2.0
