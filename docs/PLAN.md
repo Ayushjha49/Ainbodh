@@ -273,6 +273,8 @@ Download sizes (Node.js, npm packages) are stated before installing.
 **Exit:** each change kept or dropped with a table, and a new baseline set.
 **3.C Learning checkpoint.**
 
+**Stage 3 status (24 Dec 2026):** 3.0 done (Labour 126 rows, Constitution 108). 3.2 kept: Section 2 split, Labour 0.973 / 0.777 (row 8 fixed). 3.6 and 3.7: no change helps the Labour Act; a higher reranker weight helps the Constitution filter only (open decision at 3.C). Reranker input (title or text only) dropped. 3.8: rows 13 and 83 need a rewrite (Stage 4). Details in log Steps 28–29.
+
 ---
 
 ## Stage 4: Agentic RAG (≈35–45 h)

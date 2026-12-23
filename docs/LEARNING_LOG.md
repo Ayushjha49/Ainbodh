@@ -1188,3 +1188,99 @@ I measured the gap on all 660 saved answers first: 67 disagreed, and after the c
 **Interview version:**
 My unit tests used a fake model, so I always finish with one real end-to-end run. It found a format the fakes never produced: a citation on its own line.
 I fixed it on the page, without changing the prompt or the scoring, and checked it against 660 saved real answers.
+
+## Step 28: Bigger dev sets, written while reading the law (Stage 3.0, 24 Dec 2026)
+
+**What:** 26 new Labour questions (rows 101–126) and 48 new Constitution questions (rows 61–108).
+
+**Why:** with 75 answerable Labour questions, one question moves Recall@10 by 1.3 points, and the Constitution set (48 answerable) by 2 points. A fix that wins one question could be noise.
+
+**How:**
+- Sections were drawn at random (seed 20261224) from those no question used yet: 30 Labour sections, 50 Constitution units.
+- For each one, I read the section and wrote a question in everyday words. Gold labels come from reading the section and searching the whole Act for the same rule. The search system was never used for labelling, and `eval/blind/` was not opened.
+- Labour: 26 single questions. Row 110 (trade union) also has "Both laws" gold: Section 8, or Article 34 or 17.
+- Constitution: 40 answerable (including one multi, 222;223) and 8 not_in_act (stealing, smoking in public, rubbish fines, Bitcoin, helmets, drones, driving licence age, drinking age).
+
+**Problem:** two draft refusal questions were in fact answered by the law. "Murder" is partly covered by Article 16 (right to live with dignity). "Drunk driving" is covered by Labour Section 86 (alcohol before driving). Both were dropped.
+
+**Problem 2:** the hand-labelling tool picks its sample from the golden set. Adding rows changed 10 of the 25 Stage 2 sample ids. Fix: the sample only uses rows up to 100 (`STAGE2_LAST_ID`), so the old labels still match the same 25 questions (checked).
+
+**Also:** the labelling tool now shows Constitution answers (`act=constitution`) and picks 15 real answers (not refusals) from the existing Constitution run.
+
+**Watch out:** the new questions are easier than the old ones. They were written right after reading the section, so their words sit close to the law's words. Old Constitution 60: Recall@10 0.906. New 40: 1.000.
+
+**Interview version:**
+I grew the dev sets by drawing unused sections at random and writing questions while reading the law, never from the system's output.
+The new questions turned out easier, so I report old and new rows separately.
+
+## Step 29: Retrieval-only experiments: weights, depth, Section 2, the topic-word trap (Stage 3, 24 Dec 2026)
+
+**What:** four separate experiments, no Gemini calls. Each is scored under the three filters (Labour, Constitution, All) on the old rows (for comparison with the baseline) and on all rows.
+
+**Method: a score cache.** The reranker scores each (question, piece) pair on its own. So I scored the top 100 pieces of every question once and saved the scores. Every depth (50/75/100) and every RRF weight can then be tried offline in seconds. Check: the cache reproduced the official baselines exactly (Labour 0.960/0.766, Constitution 0.906/0.710).
+
+**Weighted RRF:** score = 1/(60 + fast rank) + w × 1/(60 + reranker rank).
+
+### Experiment 1: Section 2 split (3.2): KEPT
+
+Section 2 (Definitions) was one piece of more than 512 tokens, so the model only read its start. Split into one piece per definition with the expected-next-letter rule ((a) then (b) ...). This gives 26 pieces of 34–108 tokens; Labour pieces go from 547 to 572. Checks: the pieces join back to the original text; every other piece and vector is unchanged (vector difference 0.0).
+
+| Labour filter, old 100 | Recall@10 | MRR |
+|---|---|---|
+| Baseline | 0.960 | 0.766 |
+| Section 2 split (official script) | **0.973** | **0.777** |
+
+- Row 8 fixed: the definition is now fast-search rank 1 and reranker rank 2.
+- No new misses. Under All: Labour 0.973/0.768 (was 0.960/0.757); Constitution unchanged.
+- Crowding: definitions take 0.74 of the 50 reranker places on average, and at most 9.
+- A second variant (5 pieces, groups of definitions) scored 0.973/0.772. I kept one piece per definition: simpler, matches the plan, better MRR.
+- Not fixed: Section 94 piece 1 is still 693 tokens.
+
+### Experiment 2: weighted RRF (3.6) and rerank depth (3.7): ONE CLOSE CALL
+
+On the new Labour pieces (w = 1, depth 50 is the new baseline):
+
+| Depth, w | Labour old 100 | Labour old 100 under All | Constitution old 60 | Constitution 108 | Constitution new rows (held out) | Constitution under All, All gold, old |
+|---|---|---|---|---|---|---|
+| 50, 1 (baseline) | 0.973/0.777 | 0.973/0.768 | 0.906/0.710 | 0.949/0.748 | 1.000/0.793 | 0.875/0.703 |
+| 50, 1.5 | 0.960/0.760 | 0.960/0.751 | 0.927/0.733 | 0.960/0.776 | 1.000/0.828 | 0.894/0.725 |
+| 50, 2 | 0.960/0.768 | 0.960/0.767 | 0.927/0.741 | 0.960/0.780 | 1.000/0.827 | 0.894/0.734 |
+| 50, 3 | 0.967/0.765 | 0.967/0.764 | 0.927/0.766 | 0.960/0.783 | 1.000/0.804 | 0.913/0.759 |
+| 75, 1.5 | 0.980/0.760 | 0.980/0.758 | 0.927/0.737 | 0.960/0.778 | 1.000/0.827 | 0.894/0.731 |
+| 100, 1 | 0.967/0.781 | 0.967/0.774 | 0.906/0.716 | 0.949/0.750 | 1.000/0.792 | 0.894/0.711 |
+| 100, 2 | 0.980/0.767 | 0.973/0.766 | 0.948/0.750 | 0.972/0.780 | 1.000/0.816 | 0.894/0.742 |
+
+- **Labour:** no weight and no depth beats the split baseline on both numbers. Keep w = 1, depth 50.
+- **Constitution:** every weight above 1 helps on the old rows and on the held-out new rows. w = 2 at depth 50 finds row 54; depth 100 also finds row 7.
+- **Under All:** one weight applies to both laws' questions. Weights that help the Constitution cost Labour (for example w = 3: Labour 0.973/0.768 → 0.967/0.764). Boosting only the Constitution's sections under All collapsed Labour (0.880/0.551 at w = 2). Rejected.
+- **Speed:** reranker time grows with the number of pieces: depth 75 ≈ 1.5×, depth 100 ≈ 2× (about 3.5 s → 7 s per question measured under load). A clean timing failed: the Mac was on battery in Low Power Mode, so the numbers meant nothing and I stopped it. Weight changes cost no time.
+
+### Experiment 3: what the reranker reads (for the topic-word trap): DROPPED
+
+Today the reranker reads the label and the text. I tried "Section N: Title | text" (title) and the text only (plain).
+
+| Reranker reads | Labour old 100 (old pieces) | Constitution old 60 | Constitution 108 |
+|---|---|---|---|
+| Label + text (now) | 0.960/0.766 | 0.906/0.710 | 0.949/0.748 |
+| Title + text | 0.967/0.764 | 0.906/0.725 | 0.949/0.778 |
+| Text only | 0.960/0.760 | 0.906/0.720 | 0.949/0.763 |
+
+Neither variant finds a new Constitution section, and both drop Labour MRR below the rule. Dropped.
+
+### Experiment 4: the topic-word trap (3.8): no clean fix without an LLM
+
+| Row | Question (short) | Gold | Fast rank | Reranker rank | What wins instead |
+|---|---|---|---|---|---|
+| Constitution 7 | refused treatment in an emergency | Art 35 | 43 | 1 | "emergency" → Art 273 (state of emergency) |
+| Constitution 13 | information on road spending | Art 27 | 111 | not in 100 | finance and audit Articles |
+| Constitution 54 | thrown out of the country as punishment | Art 45 | 21 | 7 | citizenship Articles |
+| Labour 83 | "work without pay or I tell the police" | Sec 4 | 59 | not in 100 | the law says "forced labour" |
+| Labour 94 | agency has no licence | Sec 66 | 33 | 1 | licence Sections |
+| Labour 120 (new) | labour office says not theirs | Sec 159 | – | – | complaint Sections |
+
+- Rows 7, 54 and 94: the reranker already knows the answer; the fast search buries it. Trusting the reranker more (Experiment 2) is the no-LLM fix, and it works only for the Constitution.
+- Rows 13 and 83: neither model connects the user's words to the law's words. That needs the question rewritten into legal terms: Stage 4 (or a hand-written synonym list, which would only fit our own questions).
+
+**Interview version:**
+I cached cross-encoder scores once and swept fusion weights and depths offline, so dozens of settings cost no model time. Splitting the oversized definitions section was the only change that helped everywhere.
+Trusting the reranker more helped the Constitution but hurt the Labour Act, so a single global weight was the wrong idea.
