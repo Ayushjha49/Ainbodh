@@ -16,7 +16,7 @@ These were done before this log started. One line each.
 6. **Finding is not answering.** The search can find a related section that does not contain the answer. Fix: the prompt tells Gemini to refuse when the answer is not in the given sections.
 7. **512-token limit.** Eight long sections are cut off by the embedding model. Not fixed yet, but noted.
 8. **Answer hidden inside a big section.** Fix: cut sections into sub-section pieces (547 pieces). The example question moved from rank 7 to rank 1.
-9. **Wrong labels in my golden set.** 6 of my first 10 "not in Act" questions were actually answered by the Act. Fix: check every label by reading the section, never by using the search system.
+9. **Wrong labels in the golden set.** 6 of the first 10 "not in Act" questions were actually answered by the Act. Fix: check every label by reading the section, never by using the search system.
 10. **Gemini free-tier limits.** Fix: use `gemini-3.1-flash-lite`, and always use the same model when comparing two settings.
 11. **Pieces can show Gemini the wrong half of a section.** Rows 30 and 37 were wrongly refused with 5 pieces. Tackled in Step 2 below.
 
@@ -165,10 +165,10 @@ Average prompt length: 2,211 words.
 
 **Problem:** These 40 questions were written after reading the law, so they may still be easier than real users' questions.
 
-**Fix:** the final blind test set will be written by other people.
+**Fix:** the final blind test set will be written by people who never saw the law or the system.
 
 **Interview version:**
-When my development set got close to perfect, I grew it from 60 to 100 questions with harder cases. Recall@10 on the new questions was 0.889 versus 0.979 on the old ones, which showed the old set was flattering the system.
+When my development set got close to perfect, it was extended from 60 to 100 questions with harder cases. Recall@10 on the new questions was 0.889 versus 0.979 on the old ones, which showed the old set was flattering the system.
 Reading the failures showed two patterns: general topics crowding out the specific rule, and users describing a situation while the law uses a legal term. That told me which retrieval fix to try next.
 
 ---
@@ -328,7 +328,7 @@ Things I mostly had right, but sharpened in the check questions:
 - **Looking at blind failures uses them up.** Once I design a fix after reading blind failures, that blind score is no longer clean. That is why the Labour blind set is split: Half A for the MRV README, Half B untouched until the final run.
 
 **Interview version:**
-My development numbers are optimistic because I tuned on those questions and wrote them while reading the law, so I keep a blind set written by other people and only report final numbers from it.
+My development numbers are optimistic because I tuned on those questions and they were written while reading the law, so I keep a blind set written by people who never saw the law or the system, and only report final numbers from it.
 I also learned to separate faithfulness from correctness: an answer can quote the law accurately and still apply the wrong rule.
 
 ---
@@ -442,7 +442,7 @@ That turned "add a reranker" from a free accuracy win into a measured trade-off 
 **What we did:**
 - `src/label_faithfulness.py` shows each answer next to the question, the reference answer and the full text of the cited and gold sections. The labeller picks one of 7 rubric labels and writes a short note.
 - Sample of 25 answers from the `rrf` baseline: 7 past failures (8, 15, 37, 75, 83, 86, 94) plus a seeded random sample of 10 single, 3 multi and 5 not_in_act. The seed keeps the sample the same every time.
-- Two people labelled the same 25 answers separately, then `label_faithfulness.py agree` compared them.
+- The same 25 answers were labelled twice, separately: my hand labels, and a second, independent labelling pass (done blind, before seeing my labels). Then `label_faithfulness.py agree` compared them.
 
 **Why:** "cited" and "in pile" only check section numbers. Row 94 scored full marks while giving a misleading answer. A faithfulness label checks what the answer actually *says*.
 
@@ -462,25 +462,25 @@ That turned "add a reranker" from a free accuracy win into a measured trade-off 
 | Faithfulness (Correct & supported among answered) | **12 / 18 = 67%** |
 | Harmful (Unsupported, Wrong, Faithful but wrong) | **1 / 25** (row 94) |
 | not_in_act refused correctly | 5 / 5 |
-| Agreement between labellers, exact label | 23 / 25 (20 / 22 on rows where the second labeller was fully blind) |
+| Agreement between the two labelling passes, exact label | 23 / 25 (20 / 22 on rows where the second pass was fully blind) |
 | Agreement on harmful vs not harmful | 25 / 25 |
 
 **What the numbers mean:**
-- Every "Partly correct" answer is true and cited, just incomplete. Only one answer in 25 could mislead someone (row 94), and both labellers caught it.
-- 23 of 25 is good agreement for a 7-label rubric. In 2.7 the judge needs 22 of 25, so it only has to come close to how well two humans agree.
+- Every "Partly correct" answer is true and cited, just incomplete. Only one answer in 25 could mislead someone (row 94), and both labelling passes caught it.
+- 23 of 25 is good agreement for a 7-label rubric. In 2.7 the judge needs 22 of 25, so it only has to come close to how well the two labelling passes agree.
 
 **Problem 1: the rubric was ambiguous.** Both disagreements (rows 3 and 37) asked the same thing: is an answer complete if it answers the question, or only if it covers everything in the reference answer? Row 37 asks about *careless* damage. The reference also gives dismissal for *intentional* damage (131(4)(e)). Row 3 opens with the exception ("may cause overtime if…") and never states the general rule that overtime cannot be forced (29(1)).
 **Fix:** a written rule, now in the rubric and so also in the judge prompt: a missing part is judged **against the reference answer**. Rows 3 and 37 are Partly correct.
 
-**Problem 2: one labeller was not consistent.** Row 86 was first labelled Correct & supported, although it misses the Office's 21-day limit and the receipt from the reference. Rows 39 and 48 have the same kind of gap and were labelled Partly correct. **Fix:** row 86 was relabelled Partly correct. A clear rule is what keeps one labeller consistent across 25 answers, not only two labellers with each other.
+**Problem 2: the hand labels were not consistent.** Row 86 was first labelled Correct & supported, although it misses the Office's 21-day limit and the receipt from the reference. Rows 39 and 48 have the same kind of gap and were labelled Partly correct. **Fix:** row 86 was relabelled Partly correct. A clear rule is what keeps one set of labels consistent across 25 answers, not only two labelling passes with each other.
 
 **Note: faithfulness is conservative.** Some reference answers include neighbouring rules the user did not directly ask about: intentional damage in row 37, the arson exception in row 39, who pays the premiums in row 48. Under the reference rule, leaving these out costs points. If completeness were judged against the question only, faithfulness would be 14 / 18 = 78% instead of 67%. We report the stricter number.
 
 **Kept as a record:** the blind second labels (`eval/faithfulness_labels_second.csv`) were not changed after the comparison, so the 23 / 25 agreement stays checkable.
 
 **Interview version:**
-I hand-labelled 25 answers with a 7-label faithfulness rubric. A second labeller agreed on 23 of 25 labels and on every harmful vs safe call, and only one answer in 25 was misleading.
-Both disagreements came from one unclear rule (complete against the question or against the reference?). I wrote the rule down, so the numbers are repeatable and the LLM judge uses the same standard.
+I hand-labelled 25 answers with a 7-label faithfulness rubric. A second, independent labelling pass (done blind, before seeing my labels) agreed on 23 of 25 labels and on every harmful vs safe call, and only one answer in 25 was misleading.
+Both disagreements came from one unclear rule (complete against the question or against the reference?). The rule is now written down, so the numbers are repeatable and the LLM judge uses the same standard.
 
 ---
 
@@ -802,7 +802,7 @@ My LLM judge had said 75% with 1 harmful answer: it was too lenient on new answe
 - Under decision 1, rerun1 row 94 is an answer that cites 2(m) and not 66, so it is still flagged for a human, and a human would label it Faithful but wrong, as in the baseline.
 - **Noise floor:** with the new definition the scored outcomes flip 0 / 100 between the two identical runs. We keep the noise floor at **about 1 in 100**: row 94 did behave differently (it added a refusal), and a cautious floor is safer than one that says the system never moves.
 
-**Also decided: how the README describes the dev set (Milestone S).** The README does not describe the 23 / 25 agreement as "two labellers". The dev set is described neutrally: "written while reading the law, so its wording may be closer to the Act than real users' questions; final numbers come from a blind set of 75 questions written by four people who never saw the law or the system." It does not say who wrote which questions.
+**Also decided: how the README describes the dev set (Milestone S).** The README does not describe the 23 / 25 agreement as coming from two people; it is "a second, independent labelling pass (done blind, before seeing my labels)". The dev set is described neutrally: "written while reading the law, so its wording may be closer to the Act than real users' questions; final numbers come from a blind set of 75 questions written by four people who never saw the law or the system." It does not say who wrote which questions.
 
 **Interview version:**
 I decided that an answer which makes a claim and then refuses counts as an answer, because the user has already read the claim, and that a refusal's pointer to nearby sections earns no citation credit.
