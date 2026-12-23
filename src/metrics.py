@@ -74,7 +74,7 @@ def needs_review(item):
         return False
     if item["type"] == "not_in_act":
         return True
-    cited = cited_sections(item["answer"])
+    cited = cited_units(item["answer"], item.get("act_filter", "labour"))
     for gold in gold_sections(item["gold"]):
         if gold not in cited:
             return True
@@ -93,8 +93,49 @@ def cited_sections(answer):
     #   "Sections 40, 41, and 45"          -> 40, 41, 45
     #   "[Section 52(6), Section 53(6)]"   -> 52, 53
     #   "[Section 141 (2) and (3)]"        -> 141 only: (2) and (3) are sub-sections
+    return numbers_after(answer, SECTION_WORD, LIST_JOINER)
+
+
+# The same for the Constitution: "Article 17(2)", "Articles 16 and 17", "Schedule 5", "Preamble"
+ARTICLE_WORD = re.compile(r"Articles?\s+")
+ARTICLE_LIST_JOINER = re.compile(r"\s*(,\s*and|,|and|&)\s+(Article\s+)?")
+SCHEDULE_WORD = re.compile(r"Schedules?[\s-]+")
+SCHEDULE_LIST_JOINER = re.compile(r"\s*(,\s*and|,|and|&)\s+(Schedule[\s-]+)?")
+PREAMBLE_WORD = re.compile(r"\bPreamble\b")
+
+
+def cited_constitution(answer):
+    # "[Article 17(2)]" -> "17";  "[Schedule 5]" -> "Schedule 5";  "[Preamble]" -> "Preamble"
+    found = numbers_after(answer, ARTICLE_WORD, ARTICLE_LIST_JOINER)
+    for number in numbers_after(answer, SCHEDULE_WORD, SCHEDULE_LIST_JOINER):
+        found.add("Schedule " + number)
+    if PREAMBLE_WORD.search(answer):
+        found.add("Preamble")
+    return found
+
+
+def cited_units(answer, act_filter="labour"):
+    # The cited ids for one Act filter, in the same form as the search keys:
+    #   labour       -> {"42"}                (cited_sections, unchanged)
+    #   constitution -> {"17", "Schedule 5"}
+    #   all          -> {"labour:42", "constitution:17"}
+    # Under "All" the unit word tells the Act apart: Section is always the Labour Act,
+    # Article / Schedule / Preamble is always the Constitution.
+    if act_filter == "labour":
+        return cited_sections(answer)
+    if act_filter == "constitution":
+        return cited_constitution(answer)
     found = set()
-    for word in SECTION_WORD.finditer(answer):
+    for number in cited_sections(answer):
+        found.add("labour:" + number)
+    for unit in cited_constitution(answer):
+        found.add("constitution:" + unit)
+    return found
+
+
+def numbers_after(answer, word_pattern, joiner_pattern):
+    found = set()
+    for word in word_pattern.finditer(answer):
         position = word.end()
         while True:
             number = SECTION_NUMBER.match(answer, position)
@@ -103,7 +144,7 @@ def cited_sections(answer):
             found.add(number.group(1))
             position = number.end()
             # Continue only if a joiner (", " / " and ") is followed by another number
-            joiner = LIST_JOINER.match(answer, position)
+            joiner = joiner_pattern.match(answer, position)
             if joiner is None:
                 break
             position = joiner.end()
@@ -137,6 +178,8 @@ def score_answer(item):
     # item = one saved result. For not_in_act questions, pile, cited and reciprocal_rank are None.
     # item["retrieved"] is in rank order, so its reciprocal rank gives the run's MRR.
     # "refused" means a clean refusal; a mixed answer counts as answered.
+    # item["act_filter"] (missing in runs saved before the Constitution was added = "labour")
+    # decides how citations are read; item["gold"] and item["retrieved"] use the same keys.
     refused = is_clean_refusal(item["answer"])
     if item["type"] == "not_in_act":
         return {"type": item["type"], "refused": refused, "pile": None, "cited": None, "reciprocal_rank": None}
@@ -146,7 +189,7 @@ def score_answer(item):
     # Cited only counts for answers: a refusal's "nearest sections" pointer earns nothing
     cited = set()
     if not refused:
-        cited = cited_sections(item["answer"])
+        cited = cited_units(item["answer"], item.get("act_filter", "labour"))
     in_cited = 0
     for gold in gold_list:
         if gold in cited:

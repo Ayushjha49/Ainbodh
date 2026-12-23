@@ -1,19 +1,28 @@
-# Ask the Labour Act questions in the terminal.
+# Ask questions about the Labour Act and the Constitution in the terminal.
 # Uses the same pipeline as eval_answers.py (RRF, whole sections, top 10).
 #
 # Usage:
-#   python src/answer.py        ask Gemini
-#   python src/answer.py dry    no Gemini: only show which sections would be sent
+#   python src/answer.py                 ask Gemini about the Labour Act
+#   python src/answer.py dry             no Gemini: only show which sections would be sent
+#   python src/answer.py filter=all      search both Acts (or filter=constitution)
 
 import sys
 
 import config
+import corpus
 import pipeline
 
 mode = "rrf"
-dry_run = len(sys.argv) > 1 and sys.argv[1] == "dry"
+dry_run = "dry" in sys.argv[1:]
+act_filter = "labour"
+for argument in sys.argv[1:]:
+    if argument.startswith("filter="):
+        act_filter = argument.split("=", 1)[1]
+if act_filter not in config.ACT_FILTERS:
+    raise SystemExit("Unknown filter: " + act_filter + ". Choose one of: " + ", ".join(config.ACT_FILTERS))
 
-system = pipeline.load_pipeline(mode, config.LLM_MODEL_NAME, dry_run=dry_run)
+system = pipeline.load_pipeline(mode, config.LLM_MODEL_NAME, dry_run=dry_run, act_filter=act_filter)
+print("Searching in:", act_filter)
 
 if dry_run:
     print("Ready (dry run: no Gemini call).")
@@ -47,6 +56,8 @@ while True:
     print("")
     print("Sections that were given to the LLM (" + str(output["prompt_words"]) + " words):")
     for hit in output["hits"]:
-        number = hit["section_no"]
-        title = system.section_by_number[number]["section_title"]
-        print("  Section", number, "|", title, "| score", round(hit["score"], 4))
+        section = system.section_by_number[hit["key"]]
+        name = corpus.unit_name(section["act_id"], section["section_no"])
+        if act_filter == "all":
+            name = config.ACTS[section["act_id"]]["name"] + ", " + name
+        print("  " + name, "|", section["section_title"], "| score", round(hit["score"], 4))

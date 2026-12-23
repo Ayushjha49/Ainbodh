@@ -10,6 +10,9 @@
 #     cache=off       always call Gemini (needed to measure noise)
 #     temperature=0   set Gemini's temperature (default: Gemini's own default)
 #     tag=rerun1      save to a separate file: ..._<tag>.json
+#     act=constitution   which golden set (default labour)
+#     filter=all         which Acts are searched: labour | constitution | all (default: the same as act)
+#                        Files: ..._rrf_constitution.json, ..._rrf_labour_all.json (Labour alone: no suffix)
 #
 # Results go to eval/answers_<model>_top<k>[_mode][_tag].json. A stopped run
 # continues where it stopped. On 503 it waits and retries (llm.py); on 429 it stops.
@@ -54,10 +57,18 @@ temperature = None
 if "temperature" in options:
     temperature = float(options["temperature"])
 tag = options.get("tag", "")
+act_id = options.get("act", "labour")
+act_filter = options.get("filter", act_id)
+if act_id not in config.ACTS or act_filter not in config.ACT_FILTERS:
+    raise SystemExit("Unknown act or filter. Acts: " + ", ".join(config.ACTS) + " | filters: " + ", ".join(config.ACT_FILTERS))
 
 results_name = "answers_" + llm_model_name + "_top" + str(top_k)
 if mode != "pieces":
     results_name = results_name + "_" + mode
+if act_id != "labour" or act_filter != act_id:
+    results_name = results_name + "_" + act_id
+if act_filter != act_id:
+    results_name = results_name + "_" + act_filter
 if tag != "":
     results_name = results_name + "_" + tag
 results_path = os.path.join(config.EVAL_DIR, results_name + ".json")
@@ -69,7 +80,7 @@ def run_info():
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                             cwd=config.PROJECT_DIR).stdout.strip()
     # Uncommitted changes in code, data or the golden set mean the commit alone does not describe the run
-    changes = subprocess.run(["git", "status", "--porcelain", "src", "data", config.GOLDEN_PATH],
+    changes = subprocess.run(["git", "status", "--porcelain", "src", "data", config.ACTS[act_id]["golden_path"]],
                              capture_output=True, text=True, cwd=config.PROJECT_DIR).stdout.strip()
     temperature = None
     if system.llm is not None:
@@ -86,14 +97,16 @@ def run_info():
         "top_k": top_k,
         "embed_model": config.EMBED_MODEL_NAME,
         "reranker": reranker_name,
+        "act": act_id,
+        "act_filter": act_filter,
         "date": datetime.date.today().isoformat(),
     }
 
 
 # ---------- Load everything ----------
 system = pipeline.load_pipeline(mode, llm_model_name, dry_run=dry_run, use_cache=use_cache,
-                                temperature=temperature)
-questions = corpus.load_golden_set()
+                                temperature=temperature, act_filter=act_filter)
+questions = corpus.load_golden_set(act_id)
 
 # Load answers saved by an earlier run, so we do not repeat them
 results = {}
@@ -152,7 +165,8 @@ for row in questions:
     results[qid] = {
         "question": row["question"],
         "type": row["type"],
-        "gold": row["gold_sections"],
+        "gold": "; ".join(corpus.gold_keys(row["gold_sections"], act_id, act_filter)),
+        "act_filter": act_filter,
         "retrieved": output["retrieved"],
         "answer": output["answer"],
         "prompt_words": output["prompt_words"],

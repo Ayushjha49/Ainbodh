@@ -1,5 +1,9 @@
 # The rules for the LLM, and the text we send with each question.
 # Changing RULES changes every answer: treat it as an experiment.
+# RULES is for the Labour filter and must stay exactly as it is, so the saved Labour runs stay valid.
+
+import config
+import corpus
 
 RULES = """You answer questions about the Labour Act of Nepal (2017 / 2074).
 
@@ -12,29 +16,95 @@ Follow these rules:
 """
 
 
-def build_prompt_pieces(question, hits):
+# The Constitution filter: same rules, with Articles and the Constitution's refusal sentence.
+RULES_CONSTITUTION = """You answer questions about the Constitution of Nepal (2015 / 2072), with its First and Second Amendments.
+
+Follow these rules:
+1. Use ONLY the articles given under ARTICLES. Do not use your own knowledge of Nepali law or any other law.
+2. After each fact, name the article it came from, like [Article 17]. For a schedule write [Schedule 5], and for the preamble write [Preamble].
+3. If the articles do not contain the answer, reply with exactly this sentence: "The provided sections of the Constitution do not answer this question." After that sentence you may say in one line what the nearest articles are about.
+4. Keep the answer short and in plain English.
+5. End with this line: "This is information, not legal advice."
+"""
+
+# The "All" filter: both laws, so every citation names its law.
+RULES_ALL = """You answer questions about two laws of Nepal: the Labour Act (2017 / 2074) and the Constitution of Nepal (2015 / 2072, with its First and Second Amendments).
+
+Follow these rules:
+1. Use ONLY the sections and articles given under SECTIONS AND ARTICLES. Do not use your own knowledge of Nepali law or any other law.
+2. After each fact, name the law and the section or article it came from, like [Labour Act, Section 12] or [Constitution, Article 17]. For a schedule of the Constitution write [Constitution, Schedule 5], and for its preamble write [Constitution, Preamble].
+3. If the sections and articles do not contain the answer, reply with exactly this sentence: "The provided sections of the Labour Act and the Constitution do not answer this question." After that sentence you may say in one line what the nearest sections or articles are about.
+4. Keep the answer short and in plain English.
+5. End with this line: "This is information, not legal advice."
+"""
+
+# What each filter calls the list of texts at the top of the prompt
+LIST_HEADING = {
+    "labour": "SECTIONS:",
+    "constitution": "ARTICLES:",
+    "all": "SECTIONS AND ARTICLES:",
+}
+
+
+def rules_for(act_filter):
+    if act_filter == "constitution":
+        return RULES_CONSTITUTION
+    if act_filter == "all":
+        return RULES_ALL
+    return RULES
+
+
+def source_name(act_filter, act_id, section_no):
+    # How a text is named in the prompt, matching the citation form in the rules:
+    #   labour filter       -> "Section 42"            (exactly as before)
+    #   constitution filter -> "Article 17", "Schedule 5", "Preamble"
+    #   all filter          -> "Labour Act, Section 42", "Constitution, Article 17"
+    name = corpus.unit_name(act_id, section_no)
+    if act_filter == "all":
+        return config.ACTS[act_id]["name"] + ", " + name
+    return name
+
+
+def act_of(item):
+    # Pieces and sections made by hand in the tests have no "act_id": they are Labour Act texts
+    if "act_id" in item:
+        return item["act_id"]
+    return "labour"
+
+
+def build_prompt_pieces(question, hits, act_filter="labour"):
     # Sends only the retrieved pieces (old "pieces" mode)
-    text = "SECTIONS:\n\n"
+    text = LIST_HEADING[act_filter] + "\n\n"
     for hit in hits:
         piece = hit["piece"]
-        text = text + "[Section " + piece["section_no"] + ": " + piece["section_title"]
+        text = text + "[" + source_name(act_filter, act_of(piece), piece["section_no"]) + ": " + piece["section_title"]
         text = text + ", part " + str(piece["piece_no"]) + " of " + str(piece["pieces_in_section"]) + "]\n"
         text = text + piece["text"] + "\n\n"
     text = text + "QUESTION: " + question + "\n"
     return text
 
 
-def build_prompt_whole(question, hits, section_by_number):
+def build_prompt_whole(question, hits, section_by_key, act_filter="labour"):
     # Sends the WHOLE text of each retrieved section, each section once
-    text = "SECTIONS:\n\n"
+    text = LIST_HEADING[act_filter] + "\n\n"
     already_added = []
     for hit in hits:
-        number = hit["section_no"]
-        if number in already_added:
+        key = hit_key(hit)
+        if key in already_added:
             continue
-        already_added.append(number)
-        section = section_by_number[number]
-        text = text + "[Section " + number + ": " + section["section_title"] + "]\n"
+        already_added.append(key)
+        section = section_by_key[key]
+        name = source_name(act_filter, act_of(section), section["section_no"])
+        if section["section_title"] == "" or section["section_title"] == section["section_no"]:
+            text = text + "[" + name + "]\n"            # the Preamble has no other title
+        else:
+            text = text + "[" + name + ": " + section["section_title"] + "]\n"
         text = text + section["text"] + "\n\n"
     text = text + "QUESTION: " + question + "\n"
     return text
+
+
+def hit_key(hit):
+    if "key" in hit:
+        return hit["key"]
+    return hit["section_no"]

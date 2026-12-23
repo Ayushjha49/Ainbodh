@@ -24,10 +24,11 @@ ANSWER_MODES = {
 
 
 class Pipeline:
-    def __init__(self, retriever, section_by_number, llm=None):
+    def __init__(self, retriever, section_by_number, llm=None, act_filter="labour"):
         self.retriever = retriever
-        self.section_by_number = section_by_number
+        self.section_by_number = section_by_number   # {key: section}; key = "42" or "labour:42"
         self.llm = llm   # can be None for a dry run
+        self.act_filter = act_filter   # "labour", "constitution" or "all"
 
     def answer_question(self, question, mode="rrf", top_k=config.TOP_K, dry_run=False):
         # dry_run=True: retrieve and build the prompt, but do not call the LLM
@@ -39,13 +40,13 @@ class Pipeline:
         hits = result["hits"]
 
         if settings["whole_sections"]:
-            prompt = prompting.build_prompt_whole(question, hits, self.section_by_number)
+            prompt = prompting.build_prompt_whole(question, hits, self.section_by_number, self.act_filter)
         else:
-            prompt = prompting.build_prompt_pieces(question, hits)
+            prompt = prompting.build_prompt_pieces(question, hits, self.act_filter)
 
         retrieved = []
         for hit in hits:
-            retrieved.append(hit["section_no"])
+            retrieved.append(prompting.hit_key(hit))
 
         output = {
             "retrieved": retrieved,
@@ -65,7 +66,7 @@ class Pipeline:
         if dry_run:
             return output
 
-        reply = self.llm.ask(prompt, prompting.RULES)
+        reply = self.llm.ask(prompt, prompting.rules_for(self.act_filter))
         output["answer"] = reply["text"]
         output["input_tokens"] = reply["input_tokens"]
         output["output_tokens"] = reply["output_tokens"]
@@ -75,12 +76,35 @@ class Pipeline:
         return output
 
 
-def load_pipeline(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use_cache=True, temperature=None):
+def load_pipeline(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use_cache=True, temperature=None,
+                  act_filter="labour"):
     # Loads data, models and (unless dry run) the Gemini client
     use_reranker = ANSWER_MODES[mode]["search_mode"] in ["rerank", "rrf"]
-    retriever = retrieval.load_retriever(use_reranker)
-    section_by_number = corpus.section_lookup(corpus.load_sections())
+    pieces, vectors, section_by_key = corpus.load_act_data(act_filter)
+    reranker = None
+    if use_reranker:
+        reranker = retrieval.load_reranker()
+    retriever = retrieval.Retriever(pieces, vectors, retrieval.load_embed_model(), reranker)
     gemini = None
     if not dry_run:
         gemini = llm.GeminiLLM(llm_model_name, temperature=temperature, use_cache=use_cache)
-    return Pipeline(retriever, section_by_number, gemini)
+    return Pipeline(retriever, section_by_key, gemini, act_filter)
+
+
+def load_pipelines(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use_cache=True, temperature=None):
+    # One pipeline per Act filter ({"labour": ..., "constitution": ..., "all": ...}).
+    # The two models and the Gemini client are loaded once and shared.
+    use_reranker = ANSWER_MODES[mode]["search_mode"] in ["rerank", "rrf"]
+    embed_model = retrieval.load_embed_model()
+    reranker = None
+    if use_reranker:
+        reranker = retrieval.load_reranker()
+    gemini = None
+    if not dry_run:
+        gemini = llm.GeminiLLM(llm_model_name, temperature=temperature, use_cache=use_cache)
+    pipelines = {}
+    for act_filter in config.ACT_FILTERS:
+        pieces, vectors, section_by_key = corpus.load_act_data(act_filter)
+        retriever = retrieval.Retriever(pieces, vectors, embed_model, reranker)
+        pipelines[act_filter] = Pipeline(retriever, section_by_key, gemini, act_filter)
+    return pipelines

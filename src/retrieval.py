@@ -7,7 +7,8 @@
 #   "rrf"    : fast search and reranker lists fused with RRF, top k sections
 #
 # Every mode returns the same shape:
-#   {"hits": [{"section_no", "piece", "score"}, ...],   the top k
+#   {"hits": [{"key", "section_no", "piece", "score"}, ...],   the top k
+#                                                      (key = "42", or "labour:42" when searching several Acts)
 #    "all_sections": [...],                             the full section ranking (for the recall curve)
 #    "best_dense_score": float,                        best fast-search score (any mode)
 #    "timings": {"search_seconds", "rerank_seconds"}}  embedding + dot product, and reranker
@@ -34,11 +35,19 @@ def load_reranker(name=config.RERANKER_NAME):
     return CrossEncoder(name)
 
 
+def piece_key(piece):
+    # The section id used in search: "42", or "labour:42" when several Acts are searched.
+    # Pieces made by hand in the tests have no "key", so the plain number is used.
+    if "key" in piece:
+        return piece["key"]
+    return piece["section_no"]
+
+
 def sections_in_order(positions, pieces):
     # Walk down a list of piece positions and keep each section once, in order
     sections = []
     for position in positions:
-        section = pieces[position]["section_no"]
+        section = piece_key(pieces[position])
         if section not in sections:
             sections.append(section)
     return sections
@@ -95,10 +104,10 @@ class Retriever:
         sections_seen = []
         for i in range(len(positions)):
             piece = self.pieces[positions[i]]
-            if piece["section_no"] in sections_seen:
+            if piece_key(piece) in sections_seen:
                 continue
-            sections_seen.append(piece["section_no"])
-            hits.append({"section_no": piece["section_no"], "piece": piece, "score": scores[i]})
+            sections_seen.append(piece_key(piece))
+            hits.append({"key": piece_key(piece), "section_no": piece["section_no"], "piece": piece, "score": scores[i]})
             if len(hits) == top_k:
                 break
         return hits
@@ -120,7 +129,8 @@ class Retriever:
             hits = []
             for position in order[:top_k]:
                 piece = self.pieces[position]
-                hits.append({"section_no": piece["section_no"], "piece": piece, "score": float(scores[position])})
+                hits.append({"key": piece_key(piece), "section_no": piece["section_no"], "piece": piece,
+                             "score": float(scores[position])})
             all_sections = sections_in_order(order, self.pieces)
 
         elif mode == "dense":
@@ -146,7 +156,7 @@ class Retriever:
             fast_sections = []
             piece_for_section = {}
             for position in order:
-                section = self.pieces[position]["section_no"]
+                section = piece_key(self.pieces[position])
                 if section not in fast_sections:
                     fast_sections.append(section)
                     piece_for_section[section] = self.pieces[position]
@@ -161,7 +171,8 @@ class Retriever:
             fused = rrf_fuse([fast_sections, rerank_sections])
             hits = []
             for section, fused_score in fused[:top_k]:
-                hits.append({"section_no": section, "piece": piece_for_section[section], "score": fused_score})
+                piece = piece_for_section[section]
+                hits.append({"key": section, "section_no": piece["section_no"], "piece": piece, "score": fused_score})
             all_sections = []
             for section, fused_score in fused:
                 all_sections.append(section)
@@ -171,12 +182,15 @@ class Retriever:
                 "timings": timings}
 
 
-def load_retriever(use_reranker, reranker_name=config.RERANKER_NAME):
+def load_retriever(use_reranker, reranker_name=config.RERANKER_NAME, act_filter="labour",
+                   embed_model=None, reranker=None):
     # Loads data and models once. Used by the eval scripts and the app.
-    pieces = corpus.load_pieces()
-    vectors = corpus.load_vectors()
-    embed_model = load_embed_model()
-    reranker = None
-    if use_reranker:
+    # Models already loaded can be passed in, so several Act filters can share them.
+    pieces, vectors, section_by_key = corpus.load_act_data(act_filter)
+    if embed_model is None:
+        embed_model = load_embed_model()
+    if use_reranker and reranker is None:
         reranker = load_reranker(reranker_name)
+    if not use_reranker:
+        reranker = None
     return Retriever(pieces, vectors, embed_model, reranker)

@@ -1,5 +1,10 @@
-# Loads the processed Labour Act data and the golden set.
-# Later (Stage 5) this gets a per-Act setting.
+# Loads the processed Act data and the golden sets.
+#
+# Every piece and section gets two extra fields when loaded (not saved in the files):
+#   "act_id" : "labour" or "constitution"
+#   "key"    : the id used everywhere in search and scoring.
+#              One Act  -> the plain number: "42"   (so the Labour results stay as they were)
+#              "All"    -> Act and number:   "labour:42", "constitution:17"
 
 import csv
 import json
@@ -46,9 +51,56 @@ def section_lookup(sections):
     return by_number
 
 
-def load_golden_set():
+def section_key(act_filter, act_id, section_no):
+    if len(config.ACT_FILTERS[act_filter]) == 1:
+        return section_no
+    return act_id + ":" + section_no
+
+
+def load_act_data(act_filter="labour"):
+    # Pieces, vectors and {key: section} for every Act in the filter, in the order of ACT_FILTERS.
+    # Row i of the vectors always belongs to piece i.
+    pieces = []
+    vector_parts = []
+    section_by_key = {}
+    for act_id in config.ACT_FILTERS[act_filter]:
+        act = config.ACTS[act_id]
+        with open(act["pieces_path"], "r", encoding="utf-8") as f:
+            act_pieces = json.load(f)
+        with open(act["sections_path"], "r", encoding="utf-8") as f:
+            act_sections = json.load(f)
+        act_vectors = np.load(act["vectors_path"])
+        if len(act_pieces) != len(act_vectors):
+            raise ValueError("Pieces and vectors do not match for " + act_id)
+        for piece in act_pieces:
+            piece["act_id"] = act_id
+            piece["key"] = section_key(act_filter, act_id, piece["section_no"])
+            pieces.append(piece)
+        for section in act_sections:
+            section["act_id"] = act_id
+            section["key"] = section_key(act_filter, act_id, section["section_no"])
+            section_by_key[section["key"]] = section
+        vector_parts.append(act_vectors)
+    if len(vector_parts) == 1:
+        vectors = vector_parts[0]
+    else:
+        vectors = np.concatenate(vector_parts)
+    return pieces, vectors, section_by_key
+
+
+def gold_keys(gold_text, act_id, act_filter):
+    # The golden sets store plain numbers ("29; 31"). Under "All" they become "labour:29", "labour:31".
+    keys = []
+    for gold in gold_text.split(";"):
+        gold = gold.strip()
+        if gold != "":
+            keys.append(section_key(act_filter, act_id, gold))
+    return keys
+
+
+def load_golden_set(act_id="labour"):
     questions = []
-    with open(config.GOLDEN_PATH, "r", encoding="utf-8", newline="") as f:
+    with open(config.ACTS[act_id]["golden_path"], "r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         for row in reader:
             questions.append(row)

@@ -5,6 +5,9 @@
 #   python src/eval_retrieval.py rerank [model]   fast search top 50, re-sorted by the reranker
 #   python src/eval_retrieval.py rrf [model]      RRF of fast search + reranker
 # The reranker is config.RERANKER_NAME unless a model name is given.
+# Options (any order, after the others):
+#   act=constitution   which golden set (default labour)
+#   filter=all         which Acts are searched: labour | constitution | all (default: the same as act)
 
 import sys
 
@@ -16,19 +19,34 @@ import retrieval
 recall_k = 10
 curve_ks = [10, 15, 20, 30]   # extra Recall@k values, counted over the full ranking
 
+# Split the command line into plain words and key=value options
+words = []
+options = {}
+for argument in sys.argv[1:]:
+    if "=" in argument:
+        key, value = argument.split("=", 1)
+        options[key] = value
+    else:
+        words.append(argument)
+
 mode = "dense"
-if len(sys.argv) > 1 and sys.argv[1] == "rerank":
+if len(words) > 0 and words[0] == "rerank":
     mode = "rerank"
-if len(sys.argv) > 1 and sys.argv[1] == "rrf":
+if len(words) > 0 and words[0] == "rrf":
     mode = "rrf"
 reranker_name = config.RERANKER_NAME
-if len(sys.argv) > 2:
-    reranker_name = sys.argv[2]
+if len(words) > 1:
+    reranker_name = words[1]
+act_id = options.get("act", "labour")
+act_filter = options.get("filter", act_id)
+if act_id not in config.ACTS or act_filter not in config.ACT_FILTERS:
+    raise SystemExit("Unknown act or filter. Acts: " + ", ".join(config.ACTS) + " | filters: " + ", ".join(config.ACT_FILTERS))
 
 # ---------- Load everything ----------
 use_reranker = mode in ["rerank", "rrf"]
-retriever = retrieval.load_retriever(use_reranker, reranker_name)
-questions = corpus.load_golden_set()
+retriever = retrieval.load_retriever(use_reranker, reranker_name, act_filter=act_filter)
+questions = corpus.load_golden_set(act_id)
+print("Golden set:", act_id, "| searched in:", act_filter)
 
 if mode == "rrf":
     print("Loaded", len(questions), "questions | RRF of fast search + reranker:", reranker_name)
@@ -56,7 +74,7 @@ for row in questions:
     rerank_times.append(result["timings"]["rerank_seconds"])
     retrieved = []
     for hit in result["hits"]:
-        retrieved.append(hit["section_no"])
+        retrieved.append(hit["key"])
     all_sections_ranked = result["all_sections"]
     best_score = result["best_dense_score"]
 
@@ -66,7 +84,7 @@ for row in questions:
         print(row["id"].ljust(2), "|", row["type"].ljust(10), "|    -     |   -    | (no gold section) |", round(best_score, 3))
         continue
 
-    gold_list = metrics.gold_sections(row["gold_sections"])
+    gold_list = corpus.gold_keys(row["gold_sections"], act_id, act_filter)
 
     where_text = ""
     for gold in gold_list:
