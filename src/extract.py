@@ -1,9 +1,15 @@
+# Usage: python src/extract.py [act]     act = labour (default) or constitution
 import json
+import sys
+
 import pymupdf
 
-pdf_path = "data/raw/labour_act_2074_en.pdf"
-json_path = "data/clean/labour_act_2074_raw.json"
-txt_path = "data/clean/labour_act_2074_raw.txt"
+import config
+
+act = config.ACTS[config.act_from_command_line(sys.argv)]
+pdf_path = act["pdf_path"]
+json_path = act["raw_json"]
+txt_path = act["raw_txt"]
 
 # Open the PDF
 doc = pymupdf.open(pdf_path)

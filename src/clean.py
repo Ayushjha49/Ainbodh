@@ -1,9 +1,29 @@
+# Usage: python src/clean.py [act]     act = labour (default) or constitution
 import json
 import re
+import sys
 
-in_path = "data/clean/labour_act_2074_raw.json"
-out_json = "data/clean/labour_act_2074_lines.json"
-out_txt = "data/clean/labour_act_2074_lines.txt"
+import config
+
+act = config.ACTS[config.act_from_command_line(sys.argv)]
+in_path = act["raw_json"]
+out_json = act["lines_json"]
+out_txt = act["lines_txt"]
+
+# Footnotes added by the amendments, e.g. "Amended by the First Amendment."
+# (the Constitution has these at the bottom of some pages)
+footnote_pattern = re.compile(r"^(Amended|Inserted|Substituted|Deleted|Repealed) by the (First|Second) Amendment\.?$")
+
+
+def remove_private_characters(line):
+    # Footnote markers are drawn with symbols from the Unicode "private use" area
+    # (U+E000 to U+F8FF). They show up as boxes and are not part of the law's words.
+    kept = ""
+    for character in line:
+        if "\ue000" <= character <= "\uf8ff":
+            continue
+        kept = kept + character
+    return kept
 
 # A marker is a line that holds only a number or letter label
 # Examples: "1."   "5A."   "(1)"   "(2a)"   "(a)"   "(ii)"
@@ -35,6 +55,7 @@ with open(in_path, "r", encoding="utf-8") as f:
 all_lines = []
 headers_removed = 0
 page_numbers_removed = 0
+footnotes_removed = 0
 
 for p in pages:
     page_number = p["page"]
@@ -43,7 +64,7 @@ for p in pages:
     # Step 1: strip spaces and throw away empty lines
     lines = []
     for raw in raw_lines:
-        line = raw.strip()
+        line = remove_private_characters(raw).strip()
         if line != "":
             lines.append(line)
 
@@ -54,6 +75,10 @@ for p in pages:
 
         if "lawcommission.gov.np" in line:
             headers_removed = headers_removed + 1
+            continue
+
+        if footnote_pattern.match(line):
+            footnotes_removed = footnotes_removed + 1
             continue
 
         if index < 4 and line == str(page_number):
@@ -68,6 +93,7 @@ for p in pages:
 print("Lines before joining:", len(all_lines))
 print("Website lines removed:", headers_removed)
 print("Page numbers removed:", page_numbers_removed)
+print("Amendment footnotes removed:", footnotes_removed)
 
 # Step 3: join marker lines with the line that follows them
 joined = []

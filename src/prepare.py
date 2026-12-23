@@ -1,8 +1,14 @@
+# Usage: python src/prepare.py [act]     act = labour (default) or constitution
 import json
 import re
+import sys
 
-in_path = "data/clean/labour_act_2074_chunks.json"
-out_path = "data/clean/labour_act_2074_ready.json"
+import config
+import corpus
+
+act_id = config.act_from_command_line(sys.argv)
+in_path = config.ACTS[act_id]["chunks_path"]
+out_path = config.ACTS[act_id]["sections_path"]
 
 with open(in_path, "r", encoding="utf-8") as f:
     chunks = json.load(f)
@@ -37,7 +43,7 @@ for c in chunks:
     label = (
         c["act"] + " " + str(c["year_bs"]) + " | "
         + c["chapter"] + " | "
-        + "Section " + c["section_no"] + ": " + c["section_title"] + " | "
+        + corpus.unit_heading(act_id, c["section_no"], c["section_title"]) + " | "
     )
 
     new_record = dict(c)
@@ -55,6 +61,9 @@ for r in ready:
     if "\n" in r["text_for_embedding"]:
         lines_left = lines_left + 1
 print("Records that still contain a line break (should be 0):", lines_left)
+
+if act_id != "labour":
+    sys.exit()
 
 print("")
 print("Section 183 as the search will see it:")

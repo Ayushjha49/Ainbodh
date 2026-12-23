@@ -22,6 +22,22 @@ def load_vectors():
     return np.load(config.VECTORS_PATH)
 
 
+def unit_name(act_id, section_no):
+    # "42" in the Labour Act -> "Section 42"; "17" in the Constitution -> "Article 17".
+    # The Constitution's "Preamble" and "Schedule 5" are already full names.
+    if section_no == "Preamble" or section_no.startswith("Schedule "):
+        return section_no
+    return config.ACTS[act_id]["unit"] + " " + section_no
+
+
+def unit_heading(act_id, section_no, title):
+    # "Section 42: Maternity leave" (the title is left out when it only repeats the name: "Preamble")
+    name = unit_name(act_id, section_no)
+    if title == "" or title == name:
+        return name
+    return name + ": " + title
+
+
 def section_lookup(sections):
     # {"42": {...section 42...}, ...}
     by_number = {}

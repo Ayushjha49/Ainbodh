@@ -1,10 +1,16 @@
+# Usage: python src/embed_pieces.py [act]     act = labour (default) or constitution
 import json
+import sys
+
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-pieces_path = "data/clean/labour_act_2074_pieces.json"
-out_path = "data/index/labour_act_pieces_embeddings.npy"
-model_name = "BAAI/bge-small-en-v1.5"
+import config
+
+act = config.ACTS[config.act_from_command_line(sys.argv)]
+pieces_path = act["pieces_path"]
+out_path = act["vectors_path"]
+model_name = config.EMBED_MODEL_NAME
 
 with open(pieces_path, "r", encoding="utf-8") as f:
     pieces = json.load(f)

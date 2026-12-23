@@ -18,6 +18,70 @@ VECTORS_PATH = project_path("data/index/labour_act_pieces_embeddings.npy")
 EVAL_DIR = project_path("eval")
 LLM_CACHE_PATH = project_path("eval/llm_cache.json")
 
+# ---------- Acts ----------
+# One entry per Act. "unit" is the word for its numbered parts (Section or Article).
+# "heading" is the word of its big divisions (Chapter-3, Part-3).
+# The Labour paths are the same files as above, so nothing about the Labour Act moved.
+ACTS = {
+    "labour": {
+        "name": "Labour Act",               # used in citations under the "All" filter
+        "full_name": "Labour Act",          # used in the search labels (kept as before)
+        "year_bs": 2074,
+        "unit": "Section",
+        "heading": "Chapter",
+        "has_preamble": False,
+        "has_schedules": False,
+        "pdf_path": project_path("data/raw/labour_act_2074_en.pdf"),
+        "raw_json": project_path("data/clean/labour_act_2074_raw.json"),
+        "raw_txt": project_path("data/clean/labour_act_2074_raw.txt"),
+        "lines_json": project_path("data/clean/labour_act_2074_lines.json"),
+        "lines_txt": project_path("data/clean/labour_act_2074_lines.txt"),
+        "chunks_path": project_path("data/clean/labour_act_2074_chunks.json"),
+        "chunk_id_prefix": "labour_act_2074_s",
+        "sections_path": SECTIONS_PATH,
+        "pieces_path": PIECES_PATH,
+        "vectors_path": VECTORS_PATH,
+        "golden_path": GOLDEN_PATH,
+    },
+    "constitution": {
+        "name": "Constitution",
+        "full_name": "Constitution of Nepal",
+        "year_bs": 2072,
+        "unit": "Article",
+        "heading": "Part",
+        "has_preamble": True,
+        "has_schedules": True,
+        "pdf_path": project_path("data/raw/constitution_2072_en_official.pdf"),
+        "raw_json": project_path("data/clean/constitution_2072_raw.json"),
+        "raw_txt": project_path("data/clean/constitution_2072_raw.txt"),
+        "lines_json": project_path("data/clean/constitution_2072_lines.json"),
+        "lines_txt": project_path("data/clean/constitution_2072_lines.txt"),
+        "chunks_path": project_path("data/clean/constitution_2072_chunks.json"),
+        "chunk_id_prefix": "constitution_2072_a",
+        "sections_path": project_path("data/clean/constitution_2072_ready.json"),
+        "pieces_path": project_path("data/clean/constitution_2072_pieces.json"),
+        "vectors_path": project_path("data/index/constitution_pieces_embeddings.npy"),
+        "golden_path": project_path("eval/golden_constitution.csv"),
+    },
+}
+
+# The Act filter: which Acts one question is searched in
+ACT_FILTERS = {
+    "labour": ["labour"],
+    "constitution": ["constitution"],
+    "all": ["labour", "constitution"],
+}
+
+
+def act_from_command_line(arguments, default="labour"):
+    # The offline scripts take an optional Act id: python src/extract.py constitution
+    if len(arguments) > 1:
+        act_id = arguments[1]
+        if act_id not in ACTS:
+            raise SystemExit("Unknown Act: " + act_id + ". Choose one of: " + ", ".join(ACTS))
+        return act_id
+    return default
+
 # ---------- Search ----------
 EMBED_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
