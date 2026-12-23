@@ -232,3 +232,37 @@ def test_multi_with_one_gold_missing_is_flagged():
 
 def test_no_answer_question_answered_is_flagged():
     assert needs_review(make_item("not_in_act", "", ["9"], "Yes [Section 9].")) is True
+
+
+# ---------- Decisions from the Stage 2 checkpoint (23 Dec 2026) ----------
+from metrics import is_clean_refusal
+
+
+def test_mixed_answer_counts_as_answered_not_refused():
+    # Decision 1: content first, refusal sentence later = an ANSWER, labelled like any answer
+    assert is_clean_refusal(ROW_94_RERUN) is False
+    score = score_answer(make_item("single", "66", ["2", "66"], ROW_94_RERUN))
+    assert score["refused"] is False
+    summary = summarize_scores([("94", score)])
+    assert summary["wrong_refusals"] == []
+
+
+def test_mixed_answer_to_no_answer_question_is_not_a_right_refusal():
+    score = score_answer(make_item("not_in_act", "", ["2"], ROW_94_RERUN))
+    assert score["refused"] is False
+    assert summarize_scores([("x", score)])["no_answer_answered"] == ["x"]
+
+
+def test_refusal_pointer_earns_no_cited_credit():
+    # Decision 2: a clean refusal's "nearest sections" line names 16 and 85; even if one is gold,
+    # cited only counts for answers
+    assert is_clean_refusal(ROW_8_REFUSAL) is True
+    score = score_answer(make_item("single", "16", ["16"], ROW_8_REFUSAL))
+    assert score["refused"] is True
+    assert score["cited"] == 0.0
+
+
+def test_mixed_answer_keeps_its_citations():
+    # A mixed answer is an answer, so its citations count (2(m) cited, gold 2 -> cited 1.0)
+    score = score_answer(make_item("single", "2", ["2"], ROW_94_RERUN))
+    assert score["cited"] == 1.0

@@ -310,7 +310,7 @@ def label_by_code(item):
     # 35, 44, 60, 64). Returns None when the answer must be judged (or read by a human).
     # Limit: the "nearest section" line after the refusal sentence is not checked.
     answer = item["answer"]
-    if metrics.is_refusal(answer) and not metrics.is_mixed(answer):
+    if metrics.is_clean_refusal(answer):
         if item["type"] == "not_in_act":
             return "Correct refusal"
         return "Wrong refusal"
@@ -321,7 +321,7 @@ def final_labels(results, judged, ids):
     # Combines code labels and judge labels for a whole run.
     # Returns (labels, for_human, not_judged):
     #   labels     : {id: {"label", "note"}} for clean refusals (by code) and judged real answers
-    #   for_human  : mixed answers (answers, then refuses): never left to the judge
+    #   for_human  : mixed answers (answers, then refuses): answers, labelled by a human, never by the judge
     #   not_judged : real answers the judge has not labelled yet
     labels = {}
     for_human = []

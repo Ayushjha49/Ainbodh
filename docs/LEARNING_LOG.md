@@ -770,3 +770,40 @@ So I report faithfulness from hand labels, and I use the judge only to point me 
 **Interview version:**
 I hand-labelled all 100 baseline answers: 66% were fully correct and supported, and 2 in 100 could mislead a user, both while quoting real text from the Act.
 My LLM judge had said 75% with 1 harmful answer: it was too lenient on new answers, which is why the reported numbers come from hand labels.
+
+---
+
+## Step 18: Two scoring definitions decided at the Stage 2 checkpoint (23 Dec 2026)
+
+**What we decided (Ayush, at C4):**
+1. **Mixed answers count as answered.** An answer that makes a claim and then adds the refusal sentence is an *answer*, not a refusal, and it is labelled like any answer. (Open since Step 13.)
+2. **A refusal earns no "cited" credit.** The "nearest sections" pointer after a clean refusal is not a citation. "Cited" only counts for answers. (Open since Step 10.)
+
+**Why:** a user reads the claim first. If the claim is wrong, adding "the Act does not answer this" afterwards does not undo the harm, so scoring it as a safe refusal hides a risky answer. And a pointer is not an answer: if it happened to name the gold section, a refusal would score as a success.
+
+**What we changed:** one new function, `metrics.is_clean_refusal` (the refusal sentence is in the first line). `score_answer` uses it for "refused", and gives a clean refusal an empty cited set. `needs_review` and `label_faithfulness.label_by_code` use the same function, so there is one rule in one place. Four tests written first, from the real row 94 and row 8 answers; they failed before the change. 70 tests pass.
+
+**Prediction (written before re-scoring):** only rerun1 row 94 changes (refused → answered), and no cited score changes in any file.
+
+**Measured first:** in all 7 saved files, there is 1 mixed answer (rerun1 row 94) and 0 clean refusals whose pointer names a gold section.
+
+**Result (re-scored for free, no Gemini):**
+
+| File | Before | After |
+|---|---|---|
+| top10 `rrf` (baseline) | wrongly refused 2 (8, 83), cited 0.96 | **unchanged** |
+| top10 `rrf` rerun1 | wrongly refused 3 (8, 83, 94) | **2 (8, 83)** |
+| top10 `rrf` rerun1 vs baseline | outcomes flipped 1 / 100 | **0 / 100** |
+| top10, whole, unique, top5, 3.5-flash top5 | – | unchanged (checked with a diff of the full `compare.py` output) |
+| Baseline hand labels | 48 / 73 = 66%, harmful 2 | **unchanged** (no mixed answer in the baseline) |
+
+**What it means:**
+- Decision 2 changes no number today. It protects later runs, for example the agent in Stage 4, which may write longer pointers.
+- Under decision 1, rerun1 row 94 is an answer that cites 2(m) and not 66, so it is still flagged for a human, and a human would label it Faithful but wrong, as in the baseline.
+- **Noise floor:** with the new definition the scored outcomes flip 0 / 100 between the two identical runs. We keep the noise floor at **about 1 in 100**: row 94 did behave differently (it added a refusal), and a cautious floor is safer than one that says the system never moves.
+
+**Also decided: how the README describes the dev set (Milestone S).** The README does not describe the 23 / 25 agreement as "two labellers". The dev set is described neutrally: "written while reading the law, so its wording may be closer to the Act than real users' questions; final numbers come from a blind set of 75 questions written by four people who never saw the law or the system." It does not say who wrote which questions.
+
+**Interview version:**
+I decided that an answer which makes a claim and then refuses counts as an answer, because the user has already read the claim, and that a refusal's pointer to nearby sections earns no citation credit.
+I predicted it would change one outcome in one rerun, re-scored all saved runs for free, and that is exactly what happened.

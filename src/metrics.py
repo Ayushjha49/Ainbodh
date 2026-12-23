@@ -60,12 +60,17 @@ def is_mixed(answer):
     return "do not answer this question" not in first_line.lower()
 
 
+def is_clean_refusal(answer):
+    # The refusal sentence comes first. Only this counts as "refused" in the scores.
+    # A mixed answer (content first, refusal later) counts as an answer.
+    return is_refusal(answer) and not is_mixed(answer)
+
+
 def needs_review(item):
     # Flag for a human: the answer gives content (not a clean refusal) but does not cite
     # every gold section, or it answers a question the Act does not answer.
     # Catches answers that the "cited" score cannot judge, like row 94 (cites 2(m), gold 66).
-    gives_content = (not is_refusal(item["answer"])) or is_mixed(item["answer"])
-    if not gives_content:
+    if is_clean_refusal(item["answer"]):
         return False
     if item["type"] == "not_in_act":
         return True
@@ -131,13 +136,17 @@ def cost_per_thousand_queries(input_tokens, output_tokens, thinking_tokens, pric
 def score_answer(item):
     # item = one saved result. For not_in_act questions, pile, cited and reciprocal_rank are None.
     # item["retrieved"] is in rank order, so its reciprocal rank gives the run's MRR.
-    refused = is_refusal(item["answer"])
+    # "refused" means a clean refusal; a mixed answer counts as answered.
+    refused = is_clean_refusal(item["answer"])
     if item["type"] == "not_in_act":
         return {"type": item["type"], "refused": refused, "pile": None, "cited": None, "reciprocal_rank": None}
 
     gold_list = gold_sections(item["gold"])
     pile = recall_at_k(gold_list, item["retrieved"], len(item["retrieved"]))
-    cited = cited_sections(item["answer"])
+    # Cited only counts for answers: a refusal's "nearest sections" pointer earns nothing
+    cited = set()
+    if not refused:
+        cited = cited_sections(item["answer"])
     in_cited = 0
     for gold in gold_list:
         if gold in cited:
