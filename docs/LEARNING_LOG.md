@@ -877,3 +877,8 @@ Reproducing the saved prompts is a cheap regression test for any dependency upgr
 **Interview version:**
 I built a small Gradio demo on the same pipeline as my evaluation, with the logic in a separate module tested without the model or the API key.
 Because it spends my own free quota, it has a daily cap and a length limit, and it never stores what users type.
+
+**Packaging for Hugging Face (same step, 23 Dec):** `src/make_space.py` copies only what the demo needs (9 code files, 3 data files, 1.9 MB) into `../nepal-law-rag-space`, with its own `requirements.txt` and a Space README that starts with the settings block Hugging Face reads. The GitHub README stays clean.
+- **Problem:** on Linux, a plain `torch` install is the GPU build with several GB of NVIDIA libraries, which a free CPU Space cannot use. **Fix:** the Space installs `torch==2.15.0+cpu` from the PyTorch CPU index, the same version as the tested `requirements.txt`. Checked first that the CPU build exists for Python 3.12, 3.13 and 3.14.
+- **Check:** loading the pipeline from the Space folder (no Gemini call) gives the same 10 sections as the repo for the same question.
+- **Not checked yet:** whether the Space builds with Python 3.14, and whether rankings on its CPU match this Mac exactly (small number differences between CPU and GPU could change a close ranking).
