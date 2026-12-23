@@ -1,4 +1,4 @@
-# Learning log: Nepal Law RAG
+# Learning log: Ainbodh (Nepal Law RAG)
 
 One entry per step. For each step: what we did, why, the problem, the fix, and how I would explain it in an interview.
 

@@ -1,4 +1,4 @@
-# Nepal Law RAG: project plan
+# Ainbodh (Nepal Law RAG): project plan
 
 > **Working agreement (from 11 Dec 2026):**
 > - Work autonomously inside each stage, and commit after each completed step (plain message, no trailers; pushing is done by hand after each checkpoint).
