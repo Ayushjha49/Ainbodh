@@ -51,6 +51,8 @@ ACTS = {
         "heading": "Part",
         "has_preamble": True,
         "has_schedules": True,
+        # Tables printed in side-by-side columns that the PDF text reads row by row
+        "column_tables": ["Schedule 4"],
         "pdf_path": project_path("data/raw/constitution_2072_en_official.pdf"),
         "raw_json": project_path("data/clean/constitution_2072_raw.json"),
         "raw_txt": project_path("data/clean/constitution_2072_raw.txt"),

@@ -147,9 +147,31 @@ def split_schedule(lines):
     return pieces
 
 
+def split_by_province(lines):
+    # Schedule 4 (Provinces and their districts): one piece per Province, the Province as
+    # the group heading. The schedule's own heading lines go with the first Province.
+    # The district numbers start again at 1 in every Province, so the 8-item cut does not fit.
+    groups = []
+    intro = []
+    for line in lines:
+        if line.startswith("Province No. "):
+            groups.append((line, [line]))
+        elif len(groups) == 0:
+            intro.append(line)
+        else:
+            groups[-1][1].append(line)
+    if len(groups) > 0:
+        first_heading, first_lines = groups[0]
+        groups[0] = (first_heading, intro + first_lines)
+    return groups
+
+
 def split_section(s):
-    # Returns a list of (group heading, lines). The group heading is "" except in Article 51.
+    # Returns a list of (group heading, lines). The group heading is "" except in Article 51
+    # and Schedule 4.
     lines = s["text"].split("\n")
+    if s["section_no"] == "Schedule 4":
+        return split_by_province(lines)
     if s["section_no"].startswith("Schedule "):
         pieces = split_schedule(lines)
     elif is_grouped(lines):
