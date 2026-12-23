@@ -12,7 +12,8 @@ import StartScreen from "./components/StartScreen.tsx";
 
 // The law the user last chose is remembered in this browser (never "Both laws" by default).
 // Questions and answers live only in memory: nothing is stored.
-const SAVED_FILTER_KEY = "nepal-law-qa-act";
+// The key was renamed from "nepal-law-qa-act", so each browser starts once on the Labour Act again.
+const SAVED_FILTER_KEY = "ainbodh-act";
 const SAVED_THEME_KEY = "ainbodh-theme";
 
 function savedFilter(): ActFilterId {
@@ -32,6 +33,21 @@ export default function App() {
   const [panel, setPanel] = useState<PanelState | null>(null);
   const [dark, setDark] = useState(document.documentElement.classList.contains("dark"));
   const nextId = useRef(1);
+  // The input bar at the bottom is fixed and grows with the text, so the thread
+  // gets bottom space equal to the bar's real height (plus a little extra)
+  const inputBar = useRef<HTMLDivElement>(null);
+  const [barHeight, setBarHeight] = useState(0);
+
+  const hasTurns = turns.length > 0;
+  useEffect(() => {
+    const bar = inputBar.current;
+    if (!bar) {
+      return;
+    }
+    const watcher = new ResizeObserver(() => setBarHeight(bar.offsetHeight));
+    watcher.observe(bar);
+    return () => watcher.disconnect();
+  }, [hasTurns]);
 
   useEffect(() => {
     getActs()
@@ -170,7 +186,7 @@ export default function App() {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-44">
+          <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8" style={{ paddingBottom: barHeight + 32 }}>
             <div className="space-y-12">
               {turns.map((turn, i) => (
                 <div key={turn.id} id={"turn-" + turn.id} className={i > 0 ? "border-t border-stone-200 pt-12 dark:border-navy-800" : ""}>
@@ -185,12 +201,12 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="mt-16">
-              <Footer />
-            </div>
           </main>
 
-          <div className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-stone-50 via-stone-50/95 to-transparent pt-8 pb-[max(1rem,env(safe-area-inset-bottom))] dark:from-navy-950 dark:via-navy-950/95">
+          <div
+            ref={inputBar}
+            className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-stone-50 via-stone-50/95 to-transparent pt-8 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:from-navy-950 dark:via-navy-950/95"
+          >
             <div className="mx-auto max-w-3xl px-4">
               <SearchBox
                 question={question}
@@ -204,6 +220,9 @@ export default function App() {
                 size="compact"
                 placeholder="Ask a follow-up or a new question…"
               />
+              <p className="mt-1.5 text-center text-[11px] text-navy-400 dark:text-navy-400">
+                Ainbodh gives information, not legal advice. Not an official government service.
+              </p>
             </div>
           </div>
         </>

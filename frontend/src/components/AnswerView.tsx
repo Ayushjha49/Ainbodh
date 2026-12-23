@@ -51,7 +51,7 @@ export default function TurnView({ turn, filterLabel, unitOfAct, openSource, ret
         <BookIcon className="h-3.5 w-3.5" />
         {filterLabel}
       </div>
-      <h2 className="text-[1.35rem] font-semibold leading-snug tracking-tight text-navy-950 sm:text-[1.7rem] dark:text-white">
+      <h2 className="text-lg font-semibold leading-snug tracking-tight text-navy-950 sm:text-xl dark:text-white">
         {turn.question}
       </h2>
       <div className="mt-5">
@@ -277,7 +277,7 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
       </div>
       {related.length > 0 && (
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">Closest sections</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">Sections we checked</p>
           <div className="flex flex-wrap gap-2">
             {related.map((section) => (
               <button
