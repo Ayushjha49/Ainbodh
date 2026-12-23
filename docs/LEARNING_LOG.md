@@ -1066,7 +1066,7 @@ Giving each law its own reranker candidates fixed the reranker but not the resul
 | Page tests (`npm test`) | 7 passed (citation finding) |
 | Type check + build | passed; page 72 KB gzipped (JS) + 4 KB (CSS) |
 | Real data, read-only endpoints | all work; startup about 13 s |
-| Real `/ask` with Gemini | not run yet (Ayush) |
+| Real `/ask` with Gemini | not run yet (Ayush); done 23 Dec, see Step 27 |
 
 **Interview version:**
 I wrapped the RAG pipeline in a FastAPI service that loads its models once, never logs questions, and returns each citation with the exact law text, so the React page can show the source beside the answer.
@@ -1146,3 +1146,45 @@ The refusals never showed chips (the API sends no citations for a clean refusal)
 **Interview version:**
 When one rule exists in Python and in TypeScript, I keep the examples in one shared file that both test suites read, so neither side can change alone.
 I measured the gap on all 660 saved answers first: 67 disagreed, and after the change none did.
+
+## Step 27: The real end-to-end check, lone citations, and Stage B closed (23 Dec 2026)
+
+**What:** Ayush ran the app in his browser with the real Gemini model. One small display bug came out of it and was fixed. Stage B is closed.
+
+**The end-to-end check (Ayush, real Gemini, built page served by FastAPI):**
+
+| Filter | Question | Result |
+|---|---|---|
+| Labour Act | Overtime | Answered, cites Sections 31 and 19 |
+| Constitution | Arrest | Answered, cites Article 20 |
+| Constitution | Speed limit | Refused (the Constitution does not cover it) |
+| Both laws | Maternity | Answered, cites Section 45, 3.0 s |
+
+**Why it mattered:** every API test uses a fake pipeline (C4 question at B.C). Only a real call shows how the real model writes its answers, and this one found a format the tests had never seen.
+
+**Problem:** in the maternity answer, Gemini put the citation in its own paragraph after the text, so chip "1" stood alone on a new line. The saved runs have the same shape in 15 answers, all from the "Both laws" run, for example:
+
+```
+...inform the local administration and the concerned Labour Office.
+
+[Labour Act, Section 121]
+```
+
+**Fix (`toBlocks` in `frontend/src/answerText.ts`):**
+- A paragraph that is only citations joins the end of the block before it (the paragraph, or the last bullet of a list).
+- A line that is only citations joins the line before it, so a citation on its own line inside a list no longer breaks the list.
+- "Only citations" means bracketed citations plus spaces and end punctuation. "[note]" or a sentence does not count. A citation that is the whole answer stays where it is.
+
+**Results:**
+
+| Check | Result |
+|---|---|
+| Page tests | 36 passed (4 new) |
+| Lone citations left in the 660 saved answers after the change | 0 |
+| Page vs scoring citation reading on the 660 answers | still 0 differ (the scoring code is unchanged) |
+
+**Stage B summary:** a FastAPI backend and a React page around the same pipeline the evaluation uses. The page is named Ainbodh. Citations open the exact law text beside the answer, and the page reads citations by the scoring code's rules. Every endpoint is tested with fakes, and one real check runs with Gemini.
+
+**Interview version:**
+My unit tests used a fake model, so I always finish with one real end-to-end run. It found a format the fakes never produced: a citation on its own line.
+I fixed it on the page, without changing the prompt or the scoring, and checked it against 660 saved real answers.
