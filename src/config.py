@@ -39,3 +39,8 @@ RATE_LIMIT_WAIT_SECONDS = 60               # after a per-minute 429: wait once, 
 PRICE_PER_MILLION = {
     "gemini-3.1-flash-lite": {"input": 0.25, "output": 1.50},
 }
+
+# ---------- Web demo (src/app.py) ----------
+DEMO_DAILY_LIMIT = 100          # questions sent to Gemini per day, so strangers cannot use up the
+                                # free quota. Keep it below the daily limit shown in Google AI Studio.
+DEMO_MAX_QUESTION_CHARS = 500   # longer questions are refused before any search or Gemini call

@@ -145,6 +145,7 @@ Run every command from the project folder.
 |---|---|---|
 | `python src/answer.py` | Ask questions in the terminal | 1 per question |
 | `python src/answer.py dry` | Show which sections would be sent, without calling Gemini | 0 |
+| `python src/app.py` | Web demo at http://127.0.0.1:7860 (needs `pip install gradio==6.34.0`) | 1 per question |
 | `python src/eval_retrieval.py rrf` | Recall@10, MRR and the recall curve for the pipeline above | 0 |
 | `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf` | Full evaluation on the 100 questions; resumes if stopped | up to 100 |
 | `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf dry` | Re-check and re-score a saved run | 0 |

@@ -852,3 +852,28 @@ Accepted. A newer torch and transformers give exactly the same rankings here.
 **Interview version:**
 I pinned dependency versions and accepted a newer torch only after a fresh environment reproduced my results exactly: same recall and MRR, and 100 of 100 prompts rebuilt identically.
 Reproducing the saved prompts is a cheap regression test for any dependency upgrade, because it needs no LLM calls.
+
+---
+
+## Step 20: A web demo that runs locally (Milestone S.3, 23 Dec 2026)
+
+**What we did:** installed Gradio 6.34.0 (about 50 MB, as measured before installing) and built a small web page on the same pipeline as the evaluation.
+- `src/demo.py` holds the logic and has no Gradio in it, so it is tested without models or an API key (8 tests): a daily limit on questions sent to Gemini, a length limit, friendly messages for errors, and the list of sections the model was given, with the cited ones in bold and their full text below.
+- `src/app.py` is only the page.
+- Settings are in `config.py`: at most 100 questions a day and 500 characters per question.
+
+**Why these limits:** a public page uses my free Gemini quota. Without a daily cap, one stranger could use it all up.
+
+**Choices for a web visitor (different from the evaluation scripts):**
+- No waiting loop for a busy server (`waits = []`). The evaluation waits up to 8 minutes; a visitor should get a message at once.
+- No answer cache, so the page never writes to `eval/llm_cache.json`.
+- The question is never printed or saved. Only the kind of error is printed.
+- A refusal's "nearest sections" pointer is not shown as a citation, the same rule as in the scores.
+
+**Result (local, this Mac):** one real question took 5.2 s (search 3.6 s, Gemini 1.6 s) and cited the right section. An empty question was turned away without any search or Gemini call. 78 tests pass.
+
+**Problem:** the server's "Running on" line did not appear in the log. Python buffers printed output when it is not writing to a terminal. Checking the port directly showed the server was already up.
+
+**Interview version:**
+I built a small Gradio demo on the same pipeline as my evaluation, with the logic in a separate module tested without the model or the API key.
+Because it spends my own free quota, it has a daily cap and a length limit, and it never stores what users type.
