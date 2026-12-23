@@ -139,17 +139,51 @@ GEMINI_API_KEY=your-key-here
 
 On first use, the two models download from Hugging Face: bge-small-en-v1.5 (about 130 MB) and bge-reranker-base (about 1.1 GB).
 
-Run every command from the project folder.
+### Web app
+
+The web app is a FastAPI server (`src/api.py`) and a React page (`frontend/`). The models load once when the server starts (about 15 s).
+
+Build the page once (needs Node.js 22 or newer; the packages are about 90 MB on disk):
+
+```bash
+cd frontend
+npm install
+npm run build      # type check, then the page goes to frontend/dist
+cd ..
+```
+
+Then start the server and open http://127.0.0.1:8000:
+
+```bash
+uvicorn api:app --app-dir src
+```
+
+The same server answers the API and serves the page. The API is described at http://127.0.0.1:8000/docs:
+
+| Endpoint | What it does |
+|---|---|
+| `POST /ask` | `{"question": "...", "act_filter": "labour"}` (or `constitution`, `all`) → the answer, its citations with the full text of each cited section, cited numbers that do not exist (`invalid_citations`), the sections searched, and the time taken |
+| `GET /acts` | The laws, the Act filters and example questions |
+| `GET /section/{act}/{number}` | The text of one section, e.g. `/section/labour/31`, `/section/constitution/17`, `/section/constitution/Schedule 5` |
+| `GET /health` | Whether the server is up and the models are loaded |
+
+Questions are never logged or saved. Questions over 500 characters are refused, and a daily limit (`DEMO_DAILY_LIMIT` in `src/config.py`) protects the Gemini quota. The API key stays on the server.
+
+To change the page with live reloading, run the server as above and, in a second terminal, `cd frontend && npm run dev`, then open http://127.0.0.1:5173. The page's tests: `cd frontend && npm test`.
+
+### Commands
+
+Run every command from the project folder. Most commands take `act=labour` or `act=constitution` (which question set) and `filter=labour`, `filter=constitution` or `filter=all` (which laws are searched). The default is the Labour Act.
 
 | Command | What it does | Gemini calls |
 |---|---|---|
-| `python src/answer.py` | Ask questions in the terminal | 1 per question |
+| `python src/answer.py` | Ask questions in the terminal (`filter=` picks the laws) | 1 per question |
 | `python src/answer.py dry` | Show which sections would be sent, without calling Gemini | 0 |
-| `python src/app.py` | Web demo at http://127.0.0.1:7860 (needs `pip install gradio==6.34.0`) | 1 per question |
-| `python src/eval_retrieval.py rrf` | Recall@10, MRR and the recall curve for the pipeline above | 0 |
-| `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf` | Full evaluation on the 100 questions; resumes if stopped | up to 100 |
+| `python src/eval_retrieval.py rrf` | Recall@10, MRR and the recall curve, e.g. `rrf act=constitution` or `rrf act=labour filter=all` | 0 |
+| `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf` | Full evaluation on the 100 Labour questions (`act=` / `filter=` as above); resumes if stopped | up to 100 |
 | `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf dry` | Re-check and re-score a saved run | 0 |
 | `python src/compare.py <run A> <run B>` | Scoreboard for two saved runs, and every question that changed | 0 |
+| `python src/app.py` | The older Gradio demo for the Labour Act (needs `pip install gradio==6.34.0`) | 1 per question |
 | `python -m pytest` | Tests | 0 |
 
 The processed sections and the embeddings are already in `data/`, so the offline pipeline is only needed to rebuild them:
@@ -163,17 +197,20 @@ python src/make_pieces.py    # 547 sub-section pieces
 python src/embed_pieces.py   # embeddings -> data/index/
 ```
 
+Each script takes the Act as its argument, e.g. `python src/split.py constitution` (Preamble, 308 Articles and 9 Schedules; 1,130 pieces). Without one it uses the Labour Act.
+
 Rebuilding from the PDFs also needs PyMuPDF: `pip install pymupdf==2.0`.
 
 ## Project layout
 
 ```
-src/     pipeline modules (config, corpus, retrieval, prompting, llm, pipeline, metrics),
-         offline scripts, evaluation scripts, the terminal app
-tests/   unit tests (no models, no API key)
-eval/    development set, blind set, saved runs, hand labels
-data/    raw PDFs, processed sections, embeddings
-docs/    project plan and a step-by-step log of every experiment
+src/       pipeline modules (config, corpus, retrieval, prompting, llm, pipeline, metrics),
+           offline scripts, evaluation scripts, the terminal app, the web API (api.py)
+frontend/  the React web page (Vite, TypeScript, Tailwind)
+tests/     unit tests, one per API endpoint included (no models, no API key)
+eval/      development sets, blind set, saved runs, hand labels
+data/      raw PDFs, processed sections, embeddings
+docs/      project plan and a step-by-step log of every experiment
 ```
 
 ## Roadmap

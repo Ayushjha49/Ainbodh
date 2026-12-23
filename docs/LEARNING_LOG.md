@@ -1027,3 +1027,47 @@ The p95 values are still not clean. A few Gemini calls took 20–56 s with no re
 **Interview version:**
 When a question can be answered by two laws, I score a hit for a correct section from either, and I report the strict score next to it.
 Giving each law its own reranker candidates fixed the reranker but not the result, because rank fusion still leaned on the weaker first-stage search.
+
+## Step 24: A web app: FastAPI backend and a React page (Stage B, 23 Dec 2026)
+
+**What:** A FastAPI server (`src/api.py`) around the same pipeline the evaluation uses, and a React + Vite + TypeScript + Tailwind page in `frontend/`. One server answers the API and serves the built page.
+
+**Why:** The Gradio demo could only show one law and plain text. A real API with a separate page lets the citations open the exact law text beside the answer, lets the user pick a law, and is what a deployed product would look like.
+
+**The API:**
+- `POST /ask` (question + Act filter, default Labour) returns:
+  - the answer and whether it is a refusal;
+  - the citations, each with its law's name and full text;
+  - `invalid_citations` (cited numbers that do not exist, kept out of the citations but never lost);
+  - the 10 sections searched, with the cited ones marked;
+  - the time taken without retry waits.
+- `GET /acts` lists the laws and filters, with three example questions each from the dev sets (never the blind set).
+- `GET /section/{act}/{number}` returns any section, Article, Schedule or the Preamble.
+- `GET /health` says whether the server is up and the models are loaded.
+
+**Design choices:**
+- `create_app(load_system)` takes the function that loads the pipelines. The real server loads both models once at startup (about 13 s) and shares them across the three filters. The tests pass fake pipelines, so they need no models or key.
+- **Questions are answered one at a time (a lock).** The models and the daily count are shared, and for one small server this is simpler and safer than running in parallel. The cost: a second visitor waits for the first.
+- Errors: empty or too-long questions and unknown filters get 400 before any search; the daily limit and Gemini's 429 get 429; other Gemini failures get 503. The server prints only the kind of error, never the question (a test checks this).
+- The page remembers the law the user last chose, and starts on the Labour Act, never on "Both laws" ("All" is weaker than either law alone, Step 23).
+- The page finds citations in the answer with the same rules as `metrics.numbers_after` in Python, so the page and the scoring read citations the same way. A citation of a section that does not exist is shown struck through, with a warning under the answer.
+- During development, Vite forwards the API paths to FastAPI, so there are no cross-origin settings to get wrong.
+
+**Problems and fixes:**
+- **Download size.** I looked up every package's size in the npm registry before installing: 97 packages, 93 MB on disk (the estimate was about 88 MB). Most of it is three native binaries for this Mac: the TypeScript 7 compiler (30 MB), Vite's bundler (23 MB) and the CSS tool (9 MB).
+- **The type check failed twice.** The page's tests use Node's own test runner (no extra packages), whose modules the browser settings do not know, so the test file is left out of the type check (Node runs it directly). The CSS import needed Vite's type declarations (`vite-env.d.ts`).
+- **Testing without the key.** A real `/ask` would read `.env` and call Gemini, which Ayush starts himself. Instead, a scratch server used the real models and data with a fake model. Over real HTTP, the built page loaded; a "Both laws" maternity question found Labour Section 45; the made-up Section 999 came back in `invalid_citations`; and the server log did not contain the question.
+
+**Results:**
+
+| Check | Result |
+|---|---|
+| Python tests | 125 passed (16 for the API) |
+| Page tests (`npm test`) | 7 passed (citation finding) |
+| Type check + build | passed; page 72 KB gzipped (JS) + 4 KB (CSS) |
+| Real data, read-only endpoints | all work; startup about 13 s |
+| Real `/ask` with Gemini | not run yet (Ayush) |
+
+**Interview version:**
+I wrapped the RAG pipeline in a FastAPI service that loads its models once, never logs questions, and returns each citation with the exact law text, so the React page can show the source beside the answer.
+Every endpoint is tested with fake pipelines, so the tests run in a second without models or an API key.
