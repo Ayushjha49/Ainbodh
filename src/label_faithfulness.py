@@ -19,6 +19,11 @@
 #       answers still have no hand label.
 #   python src/label_faithfulness.py agree <labeller A> <labeller B>
 #       Agreement between two label files, and every answer where they differ.
+#   python src/label_faithfulness.py pick <labeller> <results name> act=constitution
+#       Hand-labels 15 REAL answers of any run (not clean refusals, which are labelled by
+#       code), picked at random with a fixed seed. Used for the Constitution run (Stage 3).
+#   act=constitution (any mode that shows answers): the run's questions and law text come
+#       from that Act. The default is the Labour Act.
 #
 # The 25 answers come from the RRF baseline: 7 fixed past failures + a seeded random
 # sample of the rest (3 multi, 5 not_in_act, 10 single). The seed keeps it the same every time.
@@ -40,6 +45,8 @@ RANDOM_COUNTS = {"multi": 3, "not_in_act": 5, "single": 10}
 SEED = 2026
 SPOT_COUNT = 10
 SPOT_SEED = 20261217   # Stage 2 spot check
+PICK_COUNT = 15
+PICK_SEED = 20261224   # Stage 3: Constitution answers
 
 LABELS = {
     "1": "Correct & supported",
@@ -74,6 +81,9 @@ TIE-BREAKS: label the WORST problem. Ignore style, length and the final disclaim
 HARMFUL labels: 3, 4, 5."""
 
 
+STAGE2_LAST_ID = 100   # the sample was drawn from rows 1-100; rows added later (Stage 3) must not change it
+
+
 def sample_ids(questions):
     # 7 fixed ids + a seeded random sample per type from the remaining questions
     chosen = list(FIXED_IDS)
@@ -81,6 +91,8 @@ def sample_ids(questions):
     for type_name in ["multi", "not_in_act", "single"]:
         pool = []
         for row in questions:
+            if int(row["id"]) > STAGE2_LAST_ID:
+                continue
             if row["type"] == type_name and row["id"] not in chosen:
                 pool.append(row["id"])
         picked = generator.sample(pool, RANDOM_COUNTS[type_name])
@@ -116,6 +128,32 @@ def rest_ids(questions, results):
             continue
         ids.append(qid)
     return ids
+
+
+def pick_ids(questions, results):
+    # PICK_COUNT real answers of the run: not clean refusals (labelled by code). Mixed answers
+    # (a claim, then the refusal sentence) count as answers, so they can be picked.
+    pool = []
+    for row in questions:
+        qid = row["id"]
+        if qid in results and label_by_code(results[qid]) is None:
+            pool.append(qid)
+    picked = random.Random(PICK_SEED).sample(pool, PICK_COUNT)
+    # Show them in golden-set order
+    ordered = []
+    for qid in pool:
+        if qid in picked:
+            ordered.append(qid)
+    return ordered
+
+
+def number_order(number):
+    # Sort citations: Articles by number, then the Schedules, then the Preamble
+    if number.isdigit():
+        return (0, int(number))
+    if number.startswith("Schedule "):
+        return (1, int(number.split(" ")[1]))
+    return (2, 0)
 
 
 # Hand label files belong to the answers of ONE run. Never apply them to another run:
@@ -200,9 +238,9 @@ def show_wrapped(text, indent="    "):
             print(indent + part)
 
 
-def sections_to_show(row, item, section_by_number):
+def sections_to_show(row, item, section_by_number, act_id="labour"):
     # The cited sections, then the gold sections, each once, with their roles
-    cited = sorted(metrics.cited_sections(item["answer"]), key=int)
+    cited = sorted(metrics.cited_units(item["answer"], act_id), key=number_order)
     gold = metrics.gold_sections(row["gold_sections"])
     to_show = []
     numbers_seen = []
@@ -221,7 +259,7 @@ def sections_to_show(row, item, section_by_number):
     return to_show
 
 
-def show_answer(row, item, section_by_number):
+def show_answer(row, item, section_by_number, act_id="labour"):
     print("")
     print("=" * 104)
     print("Question " + row["id"] + " (" + row["type"] + ") | gold sections: " + (row["gold_sections"] or "none"))
@@ -232,23 +270,26 @@ def show_answer(row, item, section_by_number):
     print("THE ANSWER:")
     show_wrapped(item["answer"])
 
-    for number, roles in sections_to_show(row, item, section_by_number):
+    for number, roles in sections_to_show(row, item, section_by_number, act_id):
         section = section_by_number[number]
         print("-" * 104)
-        print("SECTION " + number + ": " + section["section_title"] + "  [" + ", ".join(roles) + "]")
+        print(corpus.unit_name(act_id, number).upper() + ": " + section["section_title"] + "  [" + ", ".join(roles) + "]")
         show_wrapped(section["text"])
 
 
-def label_mode(labeller, results_name, spot=False, rest=False):
-    questions = corpus.load_golden_set()
+def label_mode(labeller, results_name, spot=False, rest=False, pick=False, act_id="labour"):
+    questions = corpus.load_golden_set(act_id)
     row_by_id = {}
     for row in questions:
         row_by_id[row["id"]] = row
     with open(os.path.join(config.EVAL_DIR, results_name + ".json"), "r", encoding="utf-8") as f:
         results = json.load(f)
-    section_by_number = corpus.section_lookup(corpus.load_sections())
+    with open(config.ACTS[act_id]["sections_path"], "r", encoding="utf-8") as f:
+        section_by_number = corpus.section_lookup(json.load(f))
 
-    if spot:
+    if pick:
+        order = pick_ids(questions, results)
+    elif spot:
         order = spot_ids(questions, results)
     elif rest:
         order = rest_ids(questions, results)
@@ -263,7 +304,7 @@ def label_mode(labeller, results_name, spot=False, rest=False):
     for qid in order:
         if qid in labels:
             continue
-        show_answer(row_by_id[qid], results[qid], section_by_number)
+        show_answer(row_by_id[qid], results[qid], section_by_number, act_id)
         print("=" * 104)
         choice = ""
         while choice not in LABELS and choice != "q":
@@ -385,21 +426,31 @@ def agree_mode(labeller_a, labeller_b):
 
 
 def main():
-    if len(sys.argv) >= 3 and sys.argv[1] == "label":
+    # act=constitution may be given anywhere; it is taken out of the other words
+    act_id = "labour"
+    for argument in list(sys.argv):
+        if argument.startswith("act="):
+            act_id = argument.split("=", 1)[1]
+            sys.argv.remove(argument)
+    if act_id not in config.ACTS:
+        raise SystemExit("Unknown act: " + act_id)
+    if len(sys.argv) >= 4 and sys.argv[1] == "pick":
+        label_mode(sys.argv[2], sys.argv[3], pick=True, act_id=act_id)
+    elif len(sys.argv) >= 3 and sys.argv[1] == "label":
         name = BASELINE_NAME
         if len(sys.argv) > 3:
             name = sys.argv[3]
-        label_mode(sys.argv[2], name)
+        label_mode(sys.argv[2], name, act_id=act_id)
     elif len(sys.argv) >= 3 and sys.argv[1] == "spot":
         name = BASELINE_NAME
         if len(sys.argv) > 3:
             name = sys.argv[3]
-        label_mode(sys.argv[2], name, spot=True)
+        label_mode(sys.argv[2], name, spot=True, act_id=act_id)
     elif len(sys.argv) >= 3 and sys.argv[1] == "rest":
         name = BASELINE_NAME
         if len(sys.argv) > 3:
             name = sys.argv[3]
-        label_mode(sys.argv[2], name, rest=True)
+        label_mode(sys.argv[2], name, rest=True, act_id=act_id)
     elif len(sys.argv) >= 2 and sys.argv[1] == "hand":
         name = BASELINE_NAME
         if len(sys.argv) > 2:
@@ -413,6 +464,7 @@ def main():
         print("       python src/label_faithfulness.py rest <labeller> [results name]")
         print("       python src/label_faithfulness.py hand [results name]")
         print("       python src/label_faithfulness.py agree <labeller A> <labeller B>")
+        print("       python src/label_faithfulness.py pick <labeller> <results name> act=constitution")
 
 
 # Run main() only when started as a script, so judge.py can import the rubric and sample
