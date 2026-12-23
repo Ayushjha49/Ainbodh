@@ -36,7 +36,7 @@ for qid in wanted_ids:
     scores = vectors @ question_vector
     order = np.argsort(scores)[::-1]
 
-    # Walk down ALL 547 pieces, best first.
+    # Walk down ALL pieces, best first.
     # piece_rank   = position among pieces (1 = best piece)
     # section_rank = position among different sections (each section counted once)
     sections_seen = []

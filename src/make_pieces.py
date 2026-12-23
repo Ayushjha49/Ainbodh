@@ -147,6 +147,23 @@ def split_schedule(lines):
     return pieces
 
 
+def split_definitions(lines):
+    # The Labour Act's Section 2 (Definitions): one piece per definition, (a) to (z).
+    # As one piece it was 1,028 tokens, so the search model never read past the first half
+    # (row 8, "who counts as a labour", is definition (x)). Expected-next-letter rule: after (a)
+    # only a line starting "(b) " starts the next definition. The intro line goes with (a).
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    pieces = [[lines[0]]]
+    letter_index = 0
+    for line in lines[1:]:
+        if letter_index < len(letters) and line.startswith("(" + letters[letter_index] + ") "):
+            if letter_index > 0:
+                pieces.append([])
+            letter_index = letter_index + 1
+        pieces[-1].append(line)
+    return pieces
+
+
 def split_by_province(lines):
     # Schedule 4 (Provinces and their districts): one piece per Province, the Province as
     # the group heading. The schedule's own heading lines go with the first Province.
@@ -174,6 +191,10 @@ def split_section(s):
         return split_by_province(lines)
     if s["section_no"].startswith("Schedule "):
         pieces = split_schedule(lines)
+    elif act_id == "labour" and s["section_title"] == "Definitions":
+        # Only the Labour Act: the Constitution's Article 306 fits the model's limit, and
+        # changing it would be a separate experiment
+        pieces = split_definitions(lines)
     elif is_grouped(lines):
         return split_grouped(lines)
     else:
