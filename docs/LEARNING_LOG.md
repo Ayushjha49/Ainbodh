@@ -807,3 +807,19 @@ My LLM judge had said 75% with 1 harmful answer: it was too lenient on new answe
 **Interview version:**
 I decided that an answer which makes a claim and then refuses counts as an answer, because the user has already read the claim, and that a refusal's pointer to nearby sections earns no citation credit.
 I predicted it would change one outcome in one rerun, re-scored all saved runs for free, and that is exactly what happened.
+
+---
+
+## Stage 2 checkpoint: corrections to my own understanding (23 Dec 2026)
+
+Three check questions, all answered essentially right. What got sharpened:
+
+- **A tuning score is not evidence.** Judge v2's 24 / 25 was measured on the same 25 answers used to fix its prompt, and they held only one harmful answer. Keep the evidence sets apart: the **10-answer spot check** was the first unseen test (8 / 10, caught **0 of 1** harmful: row 16); the **45 fresh answers** gave 37 / 45 but contained no harmful answer, so they say nothing about catching harm; "1 of 2 harmful" is over all 73 answers, and the 1 caught (row 94) is the answer the fix was written for. The judge also failed on a second new kind: 7 of 27 refusals labelled as answers.
+- **The noise floor belongs to Gemini, not to retrieval.** A one-question gain can still be real if it is predicted in advance and has a deterministic cause visible in the free retrieval eval. Report the two layers separately: "Recall@10 0.960 → 0.973 (deterministic); row 8 correct in 3 of 3 runs". Also check side effects of the change (for a Section 2 split: other questions near Section 2, especially row 94), not only the target row.
+- **The reranker shifts the whole latency distribution.** It adds about 3.5–4.8 s to every question, so removing it cuts both p50 (about 6.2 → 3 s) and p95 (about 11.8 → 7–8 s, estimated). What it does not change is the *spread*, which comes from Gemini.
+- **Piece rank, not section rank, decides what a reranker can rescue.** Rows 75, 86 and 15 were sections 11, 15 and 14, but pieces 16, 20 and 32. Reranking 20 pieces would lose row 15.
+- **A trade-off needs a target.** New target: **p95 under 10 s end to end, on the deployment hardware** (Stage 8). The baseline is 11.8 s on this Mac. Rule: the cheapest setup that adds no harmful answers and meets the target.
+
+**Interview version:**
+My judge's 24 of 25 was a tuning score; on new answers it missed the only harmful one, so my reported numbers come from hand labels.
+And because retrieval is deterministic, I can confirm a small retrieval gain for free and with certainty, while end-to-end gains need repeat runs to beat Gemini's noise.
