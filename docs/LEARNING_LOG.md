@@ -1071,3 +1071,49 @@ Giving each law its own reranker candidates fixed the reranker but not the resul
 **Interview version:**
 I wrapped the RAG pipeline in a FastAPI service that loads its models once, never logs questions, and returns each citation with the exact law text, so the React page can show the source beside the answer.
 Every endpoint is tested with fake pipelines, so the tests run in a second without models or an API key.
+
+## Step 25: The Ainbodh redesign, small fixes after review, and a README for both laws (Stage B, 23 Dec 2026)
+
+**What:** The page was redesigned and named **Ainbodh** (ऐन "Act" + बोध "understanding"). After Ayush reviewed it, six small fixes followed. Then the README was rewritten for both laws and the web app, with a screenshot.
+
+**Why:** The first page worked but looked like a form. A user needs the answer, the source and the exact law text close together. The README still described only the Labour Act.
+
+**The redesign (no new npm packages; icons are inline SVG, fonts are system fonts):**
+- A start screen with the law picker inside the search box and example questions per law.
+- Answers with numbered chips [1][2] and source cards. A chip opens a panel beside the answer with the law text.
+- The law text is reflowed into real paragraphs (`frontend/src/reflow.ts`). The PDF breaks lines in the middle of sentences, so the page joins them back and starts a new paragraph only at a marker like (1) or (a). The cited sub-sections are highlighted.
+- Refusals are a calm card, not an error, with the sections that were checked and a "Search both laws instead" button.
+- Follow-up questions in one thread (in memory only), loading skeletons, dark mode, a phone layout.
+
+**Fixes after review:**
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | The "not legal advice" text floated between the answer and the input bar | One small line under the input bar; the full footer stays on the start screen |
+| 2 | Long questions pushed the answer down | Question heading 18 px on phones, 20 px on desktop (was 22 / 27 px) |
+| 3 | On phones the last source card stayed under the fixed input bar | The thread's bottom space now follows the bar's real height (a `ResizeObserver`), because the text box grows as you type |
+| 4 | "Closest sections" on a refusal suggested the sections were related | "Sections we checked": they are only the top search results |
+| 5 | The saved law used the old project name as its key | `ainbodh-act`; each browser starts once on the Labour Act again |
+| 6 | Dark mode should start from the system setting and remember a switch | Already worked this way; checked rather than changed |
+
+**Problem:** the first padding fix idea was a bigger fixed number. It would break again as soon as someone typed a long follow-up, because the box grows to 220 px. **Fix:** measure the bar instead of guessing.
+
+**How it was checked (no API key):** a scratch server ran the real search on the real data, with Gemini replaced by the saved real answers from the evaluation runs. A script drove headless Chrome and checked each fix.
+
+| Check | Result |
+|---|---|
+| Dark mode: no saved choice, system dark / light | dark / light |
+| Dark mode: switched, then reloaded with the opposite system setting | the choice is kept, both ways |
+| Old key `nepal-law-qa-act` set to Constitution | ignored, starts on Labour |
+| Choice saved as `ainbodh-act` and kept after reload | yes |
+| One advice line, inside the input bar (desktop and phone) | yes |
+| Last source card ends above the input box (phone, scrolled to the end) | yes (card ends at 591 px, box starts at 699 px) |
+| Refusal label | "Sections we checked" |
+| Python tests / page tests | 125 / 26 passed |
+| Reflowed text vs. original, word for word | same words in all 501 sections and Articles |
+
+**README:** now named Ainbodh, with both laws. The Labour Act numbers stay the main results. The Constitution has its own section, marked dev set and in progress, because its answers are not hand-labelled yet. It adds a table of citation styles and refusal sentences per filter, the "both laws" cost, the web app's features and the screenshot (`docs/screenshot.png`).
+
+**Interview version:**
+I designed the page around checking the source: every citation opens the exact law text beside the answer, with the cited sub-section highlighted.
+I tested the UI fixes in a headless browser against the real search and saved model answers, so the checks cost nothing and needed no API key.
