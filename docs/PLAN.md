@@ -222,6 +222,37 @@ Estimated total: about 250–325 hours, so roughly 8.5–11 weeks at 30 h/week, 
 
 ---
 
+## Current order (changed 23 Dec 2026): Stage A, then Stage B
+
+Stages 3 and 4 are on hold, and so is S.3 (the Hugging Face Space; `src/make_space.py` stays as it is). Stage A takes the parts of Stages 5 and 6 that are needed to add the Constitution. Stage B brings forward the API part of Stage 8 and replaces the Gradio page with a real web app. The RAG code stays plain Python, with no LangChain.
+
+### Stage A: Add the Constitution (≈35–45 h)
+
+**Steps**
+- A.1 Source: the official English text from the Nepal Law Commission (it includes the second amendment), recorded in `sources.csv`. The file size is stated before downloading.
+- A.2 Per-Act layout and settings (proposed for approval, as in 5.1). Every section, piece and vector is tagged with its Act. The Labour Act files and results must stay identical.
+- A.3 Extract, clean and split the Constitution by Article with the expected-next-number rule, then into pieces by clause. Gap check: the Preamble, every Article, Parts and Schedules. Token audit.
+- A.4 Act-named citations: `[Constitution, Article N]` and `[Labour Act, Section N]`. Update the prompt rules, the citation checks, refusal detection and tests.
+- A.5 Act filter: Labour / Constitution / All.
+- A.6 Constitution dev set for tuning: single, multi and not_in_act questions, labelled by reading the text and searching the whole Constitution, never with the search system. The 37 blind Constitution questions stay untouched for the final test.
+- A.7 Measure Recall@10 and MRR on the Constitution dev set (free).
+- A.8 Labour regression: the 100 Labour questions with the Labour filter and with "All", compared with the baseline (Recall@10 0.960, MRR 0.766, the same refusals). The end-to-end runs need Gemini; Ayush starts them.
+
+**Exit:** gap check clean; Constitution Recall@10 and MRR measured; Labour numbers unchanged within noise, under both filters.
+**A.C Learning checkpoint.** Wait for approval before Stage B.
+
+### Stage B: Web app (≈30–40 h, only after Stage A is approved)
+
+**Steps**
+- B.1 FastAPI backend wrapping the existing pipeline: `POST /ask` (question + Act filter → answer, citations, cited section texts, timing), `GET /acts`, `GET /section/{act}/{number}`, `GET /health`. Models load once at startup. Keep the daily limit and the 500-character cap. User questions are never logged or saved. The Gemini key stays on the server. Tests for every endpoint, with a fake LLM.
+- B.2 React + Vite + TypeScript + Tailwind frontend in `frontend/`: question box, Act picker, example questions, clickable citations that open the exact law text beside the answer, a friendly look for refusals, loading and error states, response time, and a "not legal advice" note. No extra frameworks.
+- B.3 README run instructions and the learning log.
+
+Download sizes (Node.js, npm packages) are stated before installing.
+**B.C Learning checkpoint.**
+
+---
+
 ## Stage 3: Retrieval fixes on the Labour Act (≈25–35 h)
 
 **Goal:** fix the known misses one change at a time, without overfitting the dev set.
@@ -425,3 +456,4 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-23 | **Stage 2 checkpoint (C1–C6) done.** C4: three check questions answered (judge tuning score vs unseen test; a predicted one-question retrieval gain vs the noise floor; dropping the reranker for latency), with corrections logged. **Latency target set: p95 under 10 s end to end, measured on the deployment hardware (Stage 8)**; Stage 4 reports p95 against it. Learning log Step 12 reworded to match the README rule (done 23 Dec, Milestone S). | The baseline p95 is 11.8 s on this Mac, already over the target; the reranker adds about 3.5 s to every question, while the tail's spread comes from Gemini | A latency trade-off can only be decided against a stated target |
 | 2026-12-23 | Milestone S started. Wording made literally true and neutral in the log and plan: the 23 / 25 agreement is "a second, independent labelling pass (done blind, before seeing my labels)"; no wording that says who wrote the dev questions. S.2 reuses the pip cache instead of downloading torch again. README reports latency p50 6.2 s / p95 11.8 s measured on a laptop, next to the 10 s target, and says p95 is over the target today. | Committed docs become public with the repo | The README and the log must say the same thing, and only what is true |
 | 2026-12-23 | S.1–S.2 done. README v1 committed; every free command in it checked. `requirements.txt` pins torch 2.15.0, transformers 5.27.1 and numpy 2.5.5 (the versions in the pip cache, newer than the measured environment), accepted because a fresh environment reproduced Recall@10 0.960, MRR 0.766 and 100 / 100 identical prompts. PyMuPDF is optional (only to rebuild from the PDFs). The fresh install downloaded about 190 MB, not the 52 MB estimated: pip did not reuse the cached torch. Next: S.3 demo decision (Gradio size stated before installing). | A cached file is not a promise that pip will use it; for big packages, install offline from a wheel folder so it fails instead of downloading | Dependency upgrades are accepted only when the saved prompts are rebuilt identically |
+| 2026-12-23 | **Order changed.** Stage 3 (retrieval fixes) and Stage 4 (agent) are on hold. S.3 (Hugging Face Space) is paused; `src/make_space.py` stays as it is. Next: **Stage A**, add the Constitution (from Stages 5 and 6: Act-tagged data, Act-named citations, an Act filter Labour / Constitution / All, a Constitution dev set, Labour regression under both filters). Then **Stage B**, a FastAPI + React web app instead of improving the Gradio page (API part of Stage 8 brought forward). RAG code stays plain Python, no LangChain. Source for the Constitution: the official Law Commission English text, which includes the second amendment, instead of the 2015 unofficial translation in `data/raw/` (this settles 6.1). | — | Ayush's decision: the Constitution and a real web app make the project more useful and more showable than further tuning on one Act |
