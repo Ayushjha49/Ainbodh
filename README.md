@@ -1,10 +1,14 @@
-# Nepal Law RAG: cited answers from Nepal's Labour Act
+# Ainbodh: cited answers from Nepal's laws
 
-Ask a plain-English question about Nepal's Labour Act 2074. The system finds the relevant sections, and Gemini answers **only from those sections**, citing them as `[Section N]`. If the Act does not answer the question, it says so with a fixed refusal sentence instead of guessing.
+**Ainbodh** (ऐन *ain*, "Act" + बोध *bodh*, "understanding") lets you ask a plain-English question about two of Nepal's laws: the **Labour Act 2074 (2017)** and the **Constitution of Nepal 2072 (2015)**. It finds the relevant sections or Articles, and Gemini answers **only from that text**, with a citation after each fact. If the law does not answer the question, it says so instead of guessing.
 
-> **Status: development-set numbers; blind evaluation in progress.** Everything below is measured on a 100-question development set that was also used for tuning. Final numbers will come from a blind set (see [Evaluation data](#evaluation-data)).
+![Ainbodh: an answer about notice periods, with the cited sub-sections of Section 144 highlighted in the law panel](docs/screenshot.png)
 
-## Results at a glance
+Built from scratch in plain Python (no RAG framework), with a FastAPI backend and a React page. Every design choice below was measured.
+
+> **Status: development-set numbers; blind evaluation in progress.** Every number below is measured on development sets that were also used for tuning. The **Labour Act** numbers are the main results. The **Constitution** was added later: its numbers come from a smaller dev set, are not hand-labelled yet, and are a work in progress. Final numbers will come from a blind set (see [Evaluation data](#evaluation-data)).
+
+## Results at a glance: Labour Act
 
 | What | Result (100 dev questions: 75 answerable, 25 not answered by the Act) |
 |---|---|
@@ -16,7 +20,9 @@ Ask a plain-English question about Nepal's Labour Act 2074. The system finds the
 | Latency per question, p50 / p95 | 6.2 s / **11.8 s** on a laptop (target: p95 under 10 s; **over the target today**) |
 | Cost per 1,000 questions | $0.88 at the published paid price (runs on the free tier today) |
 
-## Examples (real answers from the evaluation run)
+The Constitution's numbers (dev set, in progress) are in [Constitution](#constitution-dev-set-in-progress).
+
+## Examples (real answers from the evaluation runs)
 
 **Q:** Can my employer move me from a full-time job to part-time work without asking me?
 **A:** No, an employer may not employ a full-time worker in part-time work without his or her consent [Section 19].
@@ -27,9 +33,13 @@ This is information, not legal advice.
 The nearest sections are those regarding leave and general employer obligations, but they do not mention daycare or creche facilities.
 This is information, not legal advice.
 
+**Q (Constitution):** How soon must the police take someone they arrested in front of a judge?
+**A:** Any person who is arrested must be produced before the adjudicating authority within twenty-four hours of the arrest, excluding the time necessary for the journey to such authority [Article 20].
+This is information, not legal advice.
+
 ## How it works
 
-Built without a RAG framework, so every step (chunking, retrieval, fusion, prompting, evaluation) is visible and measurable.
+Built without a RAG framework, so every step (chunking, retrieval, fusion, prompting, evaluation) is visible and measurable. The diagram shows the Labour Act; the Constitution goes through the same steps (Preamble, 308 Articles and 9 Schedules, split by Article and clause into 1,130 pieces).
 
 ```
 Offline (run once)
@@ -49,6 +59,16 @@ Per question
     ──> answer with citations, or the refusal
 ```
 
+**Which law is searched.** The user picks the Labour Act, the Constitution, or both. Each filter has its own citation style and refusal sentence:
+
+| Filter | Citations | Refusal sentence |
+|---|---|---|
+| Labour Act | `[Section 42]` | "The provided sections of the Labour Act do not answer this question." |
+| Constitution | `[Article 17]`, `[Schedule 5]`, `[Preamble]` | "The provided sections of the Constitution do not answer this question." |
+| Both laws | `[Labour Act, Section 42]`, `[Constitution, Article 17]` | "The provided sections of the Labour Act and the Constitution do not answer this question." |
+
+The Labour Act prompt is unchanged from before the Constitution was added: all 100 Labour prompts are text-identical, so the Labour baseline still holds.
+
 Design choices, each measured on the development set:
 
 - **Sub-section pieces for search, whole sections for the LLM.** Small pieces make search precise. But when the LLM saw only a piece, it sometimes saw the wrong half of a section, so it gets each section's full text.
@@ -56,7 +76,7 @@ Design choices, each measured on the development set:
 - **Fusion instead of choosing.** The fast search and the reranker fail on different questions. Reciprocal Rank Fusion (score = Σ 1 / (60 + rank)) uses only ranks, so the two score scales never need matching.
 - **The section text is never changed.** Cleaning and labels apply only to the copy used for search.
 
-## Results in detail
+## Results in detail: Labour Act
 
 ### Retrieval (free to run, no LLM; 75 answerable questions)
 
@@ -115,11 +135,26 @@ Measured over 100 fresh calls on a laptop (Apple Silicon Mac, models on its GPU,
 
 Planned fixes: split Section 2 into one piece per definition; rewrite the user's question into legal terms and retry when the retrieved sections are not enough.
 
+## Constitution (dev set, in progress)
+
+A separate development set of 60 questions (`eval/golden_constitution.csv`): 40 with one gold Article, 8 with several, 12 the Constitution does not answer. Same pipeline and model. These answers are **not hand-labelled yet**, so there is no faithfulness number.
+
+| Setting | Recall@10 | MRR |
+|---|---|---|
+| Fast search only, Constitution filter | 0.812 | 0.661 |
+| **Fusion, Constitution filter (used)** | **0.906** | **0.710** |
+| Fusion, both laws searched (strict gold) | 0.865 | 0.665 |
+
+End to end with Gemini (Constitution filter): the answers cite 0.885 of the gold Articles (0.906 were among the 10 sent), **12 of 12** unanswerable questions were correctly refused, and 3 of 48 answerable questions were wrongly refused (all three are retrieval misses).
+
+**Searching both laws** costs little on Labour questions: Recall@10 stays 0.960 (MRR 0.757), and 25 of 25 refusals stay correct. It costs more on Constitution questions (0.906 → 0.865), because the Labour Act's pieces compete in the same fast search and push the right Article down (in one question, from rank 1 to rank 56). Giving each law its own reranker candidates was tried and **rejected**: the reranker then put that Article first, but fusion still gave weight to its low fast-search rank. This is why the page starts on one law, never on both.
+
 ## Evaluation data
 
-- **Development set** (`eval/golden_set_draft.csv`): 100 questions in everyday words: 67 with one gold section, 8 with several, and 25 that the Act does not answer and must be refused. Each label was checked by reading the section and searching the whole Act, never by using the system. The questions were written while reading the law, so their wording may be closer to the Act than real users' questions. Final numbers come from a blind set of 75 questions written by four people who never saw the law or the system.
+- **Labour development set** (`eval/golden_set_draft.csv`): 100 questions in everyday words: 67 with one gold section, 8 with several, and 25 that the Act does not answer and must be refused. Each label was checked by reading the section and searching the whole Act, never by using the system. The questions were written while reading the law, so their wording may be closer to the Act than real users' questions. Final numbers come from a blind set of 75 questions written by four people who never saw the law or the system.
+- **Constitution development set** (`eval/golden_constitution.csv`): 60 questions, labelled the same way against the official text. A `gold_all` column in both sets marks questions the other law also answers, for scoring "both laws".
 - **Blind set** (`eval/blind/`): 75 questions, 38 about the Labour Act and 37 about the Constitution. The Labour Act questions are split at random into two halves of 19. One half is run once for an interim result; the other stays untouched until the final evaluation. The system is never run on blind questions during development.
-- **Source text:** an English translation of the Labour Act 2074 from FAOLEX (see `sources.csv`). It is not an official version and may lack later amendments.
+- **Source texts** (see `sources.csv`): the Labour Act 2074 is an unofficial English translation from FAOLEX and may lack later amendments. The Constitution is the official English text from the Nepal Law Commission, with the First (2016) and Second (2020) Amendments.
 
 ## Run it
 
@@ -139,9 +174,15 @@ GEMINI_API_KEY=your-key-here
 
 On first use, the two models download from Hugging Face: bge-small-en-v1.5 (about 130 MB) and bge-reranker-base (about 1.1 GB).
 
-### Web app
+### Web app (Ainbodh)
 
-The web app is a FastAPI server (`src/api.py`) and a React page (`frontend/`). The models load once when the server starts (about 15 s).
+The web app is a FastAPI server (`src/api.py`) and a React page (`frontend/`, React + Vite + TypeScript + Tailwind). The models load once when the server starts (about 15 s).
+
+What the page does:
+- A start screen with the law picker inside the search box and example questions for each law. The page remembers the law you last chose.
+- Answers with numbered citation chips and source cards. Clicking one opens the law text beside the answer, in its paragraphs, with the cited sub-sections highlighted.
+- Refusals look calm, not like errors. They list the sections that were checked and offer to search both laws instead.
+- Follow-up questions in one thread (kept in memory only), dark mode (starts from your system setting), and a layout for phones.
 
 Build the page once (needs Node.js 22 or newer; the packages are about 90 MB on disk):
 
@@ -217,10 +258,11 @@ docs/      project plan and a step-by-step log of every experiment
 
 1. Retrieval fixes: split Section 2 into its definitions.
 2. An agent step: check whether the retrieved sections are enough; if not, rewrite the question into legal terms and retry (at most twice). Compared against the plain pipeline on quality, LLM calls, latency and cost.
-3. More Acts: the Constitution of Nepal, then the Consumer Protection Act and the Privacy Act, with the Act's name in each citation.
-4. An API (FastAPI), Docker, CI and a public deployment, with p95 measured against the 10 s target.
-5. Final numbers on the blind set.
+3. Constitution: hand-label its answers for a faithfulness number, and fix "both laws" retrieval (the fast search's ranking holds back the right Article).
+4. More Acts: the Consumer Protection Act and the Privacy Act.
+5. Docker, CI and a public deployment of the web app, with p95 measured against the 10 s target.
+6. Final numbers on the blind set.
 
 ## Disclaimer
 
-This is information, not legal advice. Answers are based on an unofficial English translation that may not include later amendments.
+This is information, not legal advice. Ainbodh is not an official government service. The Labour Act answers are based on an unofficial English translation that may not include later amendments.
