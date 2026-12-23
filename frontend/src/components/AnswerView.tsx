@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ActFilterId, AskResult, Section } from "../api.ts";
 import {
-  chipsForBracket,
+  chipsForCitation,
   numberSources,
   refusalExplanation,
   snippet,
@@ -108,7 +108,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
     const tokens = toTokens(line);
     // A chip sits right after its word: "health¹", not "health ¹"
     for (let i = 0; i + 1 < tokens.length; i++) {
-      if (tokens[i].kind === "text" && tokens[i + 1].kind === "bracket" && chipsForBracket(tokens[i + 1].text, sources, unitOfAct).length > 0) {
+      if (tokens[i].kind === "text" && tokens[i + 1].kind === "bracket" && chipsForCitation(tokens[i + 1].text, sources, unitOfAct).length > 0) {
         tokens[i] = { kind: "text", text: tokens[i].text.replace(/\s+$/, "") };
       }
     }
@@ -119,7 +119,19 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
       if (token.kind === "text") {
         return <span key={i}>{token.text}</span>;
       }
-      const chips = chipsForBracket(token.text, sources, unitOfAct);
+      if (token.kind === "mention") {
+        // A citation outside brackets, like "(Section 45)": keep the words, add the chip after them
+        const words = token.bold ? <strong className="font-semibold">{token.text}</strong> : token.text;
+        return (
+          <span key={i} className="whitespace-nowrap">
+            {words}
+            {chipsForCitation(token.text, sources, unitOfAct).map((chip) => (
+              <Chip key={chip.source.index} chip={chip} onOpen={() => openSource(chip.source.section, [chip.parts])} />
+            ))}
+          </span>
+        );
+      }
+      const chips = chipsForCitation(token.text, sources, unitOfAct);
       if (chips.length === 0) {
         // Not a citation, or a section that does not exist: keep the words, quietly
         const isInvalid = result.invalid_citations.some((label) => token.text.includes(label.split(", ").pop() ?? "~"));

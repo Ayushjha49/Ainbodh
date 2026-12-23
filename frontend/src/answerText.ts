@@ -1,7 +1,7 @@
 // Turning Gemini's answer text into what the page shows. No React here, so it can be tested.
 
 import type { Section } from "./api.ts";
-import { sameUnit, unitOfSection, unitsInText } from "./citations.ts";
+import { citationRuns, sameUnit, unitOfSection, unitsInText } from "./citations.ts";
 
 const DISCLAIMER = /\s*This is information, not legal advice\.?\s*$/;
 
@@ -24,7 +24,7 @@ export interface Source {
   partsList: string[][]; // every sub-section the answer cites: [["1","a"], ["1","b"]]; [] = the whole section
 }
 
-// One chip in the text: which source, and the sub-section that bracket names
+// One chip in the text: which source, and the sub-section that citation names
 export interface Chip {
   source: Source;
   parts: string[];
@@ -45,8 +45,8 @@ function addParts(source: Source, parts: string[]) {
 // unitOfAct: "labour" -> "Section", "constitution" -> "Article"
 export function numberSources(answer: string, citations: Section[], unitOfAct: Record<string, string>): Source[] {
   const sources: Source[] = [];
-  for (const bracket of answer.match(/\[[^\]]*\]/g) ?? []) {
-    for (const unit of unitsInText(bracket)) {
+  for (const citation of citationTexts(answer)) {
+    for (const unit of unitsInText(citation)) {
       const section = findSection(citations, unit, unitOfAct);
       if (section === null) {
         continue;
@@ -59,7 +59,7 @@ export function numberSources(answer: string, citations: Section[], unitOfAct: R
       addParts(source, unit.parts);
     }
   }
-  // A cited section the brackets did not name in a way we could read still gets a number
+  // A cited section the text did not name in a way we could read still gets a number
   for (const section of citations) {
     if (!sources.some((s) => s.section.label === section.label)) {
       sources.push({ index: sources.length + 1, section: section, partsList: [] });
@@ -77,11 +77,11 @@ function findSection(citations: Section[], unit: ReturnType<typeof unitsInText>[
   return null;
 }
 
-// The chips that one [bracket] becomes; [] when it names no real section.
+// The chips that one citation becomes ("[Section 144(1)(a)]" or "Section 45"); [] when it names no real section.
 // "[Section 144(1)(a)]" -> one chip for source 144 that highlights (1)(a) only.
-export function chipsForBracket(bracket: string, sources: Source[], unitOfAct: Record<string, string>): Chip[] {
+export function chipsForCitation(citation: string, sources: Source[], unitOfAct: Record<string, string>): Chip[] {
   const result: Chip[] = [];
-  for (const unit of unitsInText(bracket)) {
+  for (const unit of unitsInText(citation)) {
     for (const source of sources) {
       const own = unitOfSection(source.section.number, unitOfAct[source.section.act]);
       if (sameUnit(own, unit) && !result.some((chip) => chip.source === source)) {
@@ -113,7 +113,10 @@ export function toBlocks(text: string): Block[] {
   return blocks;
 }
 
-export type Token = { kind: "text" | "bold" | "bracket"; text: string };
+// "bracket": a [bracketed] group; if it names real sections, its chips replace it.
+// "mention": a citation outside brackets, like "Section 45" in "(Section 45)"; its words stay
+// and the chips go after them. "bold" marks a mention inside **bold**.
+export type Token = { kind: "text" | "bold" | "bracket" | "mention"; text: string; bold?: boolean };
 
 export function toTokens(text: string): Token[] {
   const tokens: Token[] = [];
@@ -122,19 +125,83 @@ export function toTokens(text: string): Token[] {
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > position) {
-      tokens.push({ kind: "text", text: text.slice(position, match.index) });
+      addWithMentions(tokens, text.slice(position, match.index), false);
     }
     if (match[1] !== undefined) {
-      tokens.push({ kind: "bold", text: match[1] });
+      addWithMentions(tokens, match[1], true);
     } else {
       tokens.push({ kind: "bracket", text: match[0] });
     }
     position = match.index + match[0].length;
   }
   if (position < text.length) {
-    tokens.push({ kind: "text", text: text.slice(position) });
+    addWithMentions(tokens, text.slice(position), false);
   }
   return tokens;
+}
+
+// Plain or bold text, cut into text tokens and the citation mentions inside it
+function addWithMentions(tokens: Token[], text: string, bold: boolean) {
+  // Runs in reading order; a run that starts inside an earlier one ("Section 52(6), Section 53(6)") is part of it
+  const runs = citationRuns(text).sort((a, b) => a.start - b.start);
+  const plainKind = bold ? "bold" : "text";
+  let position = 0;
+  for (const run of runs) {
+    if (run.start < position) {
+      continue;
+    }
+    if (run.start > position) {
+      tokens.push({ kind: plainKind, text: text.slice(position, run.start) });
+    }
+    tokens.push({ kind: "mention", text: text.slice(run.start, run.end), bold: bold });
+    position = run.end;
+  }
+  if (position < text.length) {
+    tokens.push({ kind: plainKind, text: text.slice(position) });
+  }
+}
+
+// The text of every citation in the answer, in reading order: [brackets] and mentions,
+// read through the same blocks and tokens the page shows
+export function citationTexts(answer: string): string[] {
+  const found: string[] = [];
+  for (const block of toBlocks(answer)) {
+    const lines = block.kind === "paragraph" ? [block.text] : block.items;
+    for (const line of lines) {
+      for (const token of toTokens(line)) {
+        if (token.kind === "bracket" || token.kind === "mention") {
+          found.push(token.text);
+        }
+      }
+    }
+  }
+  return found;
+}
+
+// What the page counts as cited, in the same keys as metrics.cited_units in Python:
+//   labour -> {"42"};  constitution -> {"17", "Schedule 5", "Preamble"};  all -> {"labour:42", "constitution:17"}
+// tests/citation_cases.json holds the examples both sides must agree on.
+export function citedKeys(answer: string, actFilter: string): Set<string> {
+  const keys = new Set<string>();
+  for (const citation of citationTexts(answer)) {
+    for (const unit of unitsInText(citation)) {
+      let key = unit.number;
+      if (unit.unit === "Schedule") {
+        key = "Schedule " + unit.number;
+      }
+      const isLabour = unit.unit === "Section";
+      if (actFilter === "labour" && isLabour) {
+        keys.add(key);
+      }
+      if (actFilter === "constitution" && !isLabour) {
+        keys.add(key);
+      }
+      if (actFilter === "all") {
+        keys.add((isLabour ? "labour:" : "constitution:") + key);
+      }
+    }
+  }
+  return keys;
 }
 
 // A short snippet for a source card: the cited sub-section if we can find it, else the start

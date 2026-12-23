@@ -1117,3 +1117,32 @@ Every endpoint is tested with fake pipelines, so the tests run in a second witho
 **Interview version:**
 I designed the page around checking the source: every citation opens the exact law text beside the answer, with the cited sub-section highlighted.
 I tested the UI fixes in a headless browser against the real search and saved model answers, so the checks cost nothing and needed no API key.
+
+## Step 26: The page reads citations exactly like the scoring code (Stage B, 23 Dec 2026)
+
+**What:** The page now finds a citation anywhere in the answer, not only inside square brackets, with the same patterns as `metrics.numbers_after`. The citation examples live in one file, `tests/citation_cases.json` (24 cases), and both the Python tests and the page tests read it.
+
+**Why:** The scoring code counts "(Section 45)" or "matters in Schedule-6" as citations, but the page made chips only from `[...]`. The API still sent those sections, so a source card appeared, but the text had no chip next to the words. The page and the numbers described slightly different systems.
+
+**Measured before changing (all 660 saved answers in `eval/`):**
+
+| Reading | Answers where page and scoring disagree |
+|---|---|
+| Before (page reads only brackets) | 67 of 660 (66 refusals that name the nearest section in plain words, 1 real answer: Constitution row 38, "Schedule-6") |
+| After | **0 of 660** |
+
+The refusals never showed chips (the API sends no citations for a clean refusal), so the one real answer was the visible effect.
+
+**How:**
+- `citations.ts` copies the Python patterns exactly. Two small differences were removed: the page allowed a hyphen after "Section" and "Article" (Python allows it only for "Schedule"), and it needed a word boundary before the unit word.
+- A citation outside brackets keeps its words, and its chip goes right after them: "(Section 45 ¹)". A citation inside `[...]` is still replaced by its chips.
+- Sources are numbered in reading order across brackets and plain mentions.
+- `metrics.py` is unchanged, so every evaluation number stays the same.
+
+**Problem noticed, not fixed here:** in row 38 the bullets come straight after a normal line with no blank line, so the page shows them inline as "* If the Bill…". `toBlocks` makes a list only when every line of a paragraph is a bullet.
+
+**Results:** Python tests 126 passed, page tests 32 passed, build passed, row 38 checked in headless Chrome (chip 2 after "Schedule-6").
+
+**Interview version:**
+When one rule exists in Python and in TypeScript, I keep the examples in one shared file that both test suites read, so neither side can change alone.
+I measured the gap on all 660 saved answers first: 67 disagreed, and after the change none did.

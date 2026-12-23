@@ -1,8 +1,9 @@
 // Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chipsForBracket, numberSources, refusalExplanation, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
+import { chipsForCitation, citedKeys, numberSources, refusalExplanation, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
 import type { Section } from "./api.ts";
+import { readFileSync } from "node:fs";
 
 const UNITS = { labour: "Section", constitution: "Article" };
 
@@ -26,7 +27,7 @@ test("sources are numbered by first mention and collect every cited sub-section"
 test("each chip highlights only the sub-section its bracket names", () => {
   const answer = "One day [Section 144(1)(a)]. Seven days [Section 144(1)(b)].";
   const sources = numberSources(answer, [section("labour", "144")], UNITS);
-  const chips = chipsForBracket("[Section 144(1)(b)]", sources, UNITS);
+  const chips = chipsForCitation("[Section 144(1)(b)]", sources, UNITS);
   assert.equal(chips.length, 1);
   assert.equal(chips[0].source.index, 1);
   assert.deepEqual(chips[0].parts, ["1", "b"]);
@@ -34,7 +35,7 @@ test("each chip highlights only the sub-section its bracket names", () => {
 
 test("a bracket that names no real section gives no chip", () => {
   const sources = numberSources("[Section 7]", [section("labour", "7")], UNITS);
-  assert.deepEqual(chipsForBracket("[Section 999]", sources, UNITS), []);
+  assert.deepEqual(chipsForCitation("[Section 999]", sources, UNITS), []);
 });
 
 test("Section and Article with the same number are told apart under Both laws", () => {
@@ -53,4 +54,41 @@ test("bullets, paragraphs and bold", () => {
 test("a refusal's explanation is what follows the refusal sentence", () => {
   const answer = "The provided sections of the Labour Act do not answer this question.\n\nThe nearest sections are about leave.\n\nThis is information, not legal advice.";
   assert.equal(refusalExplanation(answer), "The nearest sections are about leave.");
+});
+
+// ---------- Citations outside brackets, and the examples shared with the Python tests ----------
+
+test("every shared citation case is read the same way as metrics.cited_units", () => {
+  const path = new URL("../../tests/citation_cases.json", import.meta.url);
+  const cases: { text: string; filter: string; cited: string[] }[] = JSON.parse(readFileSync(path, "utf8")).cases;
+  assert.ok(cases.length > 0);
+  for (const item of cases) {
+    assert.deepEqual([...citedKeys(item.text, item.filter)].sort(), item.cited, item.text);
+  }
+});
+
+test("a citation in round brackets keeps its words and gets a chip", () => {
+  const answer = "Leave is 98 days (Section 45).";
+  assert.deepEqual(toTokens(answer).map((t) => t.kind), ["text", "mention", "text"]);
+  assert.equal(toTokens(answer)[1].text, "Section 45");
+  const sources = numberSources(answer, [section("labour", "45")], UNITS);
+  const chips = chipsForCitation("Section 45", sources, UNITS);
+  assert.equal(chips.length, 1);
+  assert.equal(chips[0].source.index, 1);
+});
+
+test("sources are numbered in reading order across brackets and mentions", () => {
+  // Constitution row 38: "Schedule-6" is named in the text, the Article in brackets
+  const answer = "Matters in Schedule-6 need the provinces' consent [Article 274].";
+  const sources = numberSources(answer, [section("constitution", "274"), section("constitution", "Schedule 6")], UNITS);
+  assert.deepEqual(sources.map((s) => s.section.number), ["Schedule 6", "274"]);
+});
+
+test("a mention inside bold stays bold", () => {
+  const tokens = toTokens("**Section 45** gives leave.");
+  assert.deepEqual(tokens.map((t) => [t.kind, t.bold ?? false]), [["mention", true], ["text", false]]);
+});
+
+test("a list with a repeated unit word is one mention", () => {
+  assert.deepEqual(toTokens("See Section 52(6), Section 53(6) too").map((t) => t.text), ["See ", "Section 52(6), Section 53(6)", " too"]);
 });

@@ -1,0 +1,29 @@
+{
+  "about": "Citation examples shared by the Python tests (metrics.cited_units) and the page tests (citedKeys in frontend/src/answerText.ts). metrics.py decides what counts as a citation; the page must read every case the same way. 'cited' uses the scoring keys: '45' for a Labour section or a Constitution article, 'Schedule 5', 'Preamble', and 'labour:45' / 'constitution:17' under the 'all' filter.",
+  "cases": [
+    {"text": "[Section 163(2)(d)]", "filter": "labour", "cited": ["163"]},
+    {"text": "Sections 40, 41, and 45", "filter": "labour", "cited": ["40", "41", "45"]},
+    {"text": "[Sections 29 and 31]", "filter": "labour", "cited": ["29", "31"]},
+    {"text": "[Sections 29, 30 and 31]", "filter": "labour", "cited": ["29", "30", "31"]},
+    {"text": "[Section 52(6), Section 53(6)]", "filter": "labour", "cited": ["52", "53"]},
+    {"text": "[Section 141 (2) and (3)]", "filter": "labour", "cited": ["141"]},
+    {"text": "Leave is 98 days (Section 45).", "filter": "labour", "cited": ["45"]},
+    {"text": "Under Section 45 of the Act, leave is paid.", "filter": "labour", "cited": ["45"]},
+    {"text": "**Section 45** gives paid leave.", "filter": "labour", "cited": ["45"]},
+    {"text": "Sections 5 and [Section 6]", "filter": "labour", "cited": ["5", "6"]},
+    {"text": "*   One day [Section 144(1)(a)].\n*   Seven days (Section 144(1)(b)).", "filter": "labour", "cited": ["144"]},
+    {"text": "Section-5 with a hyphen is not read as a section.", "filter": "labour", "cited": []},
+    {"text": "A made-up number still counts as cited [Section 999].", "filter": "labour", "cited": ["999"]},
+    {"text": "See [note].", "filter": "labour", "cited": []},
+    {"text": "[Article 17]", "filter": "labour", "cited": []},
+    {"text": "[Constitution, Article 18(4)]", "filter": "constitution", "cited": ["18"]},
+    {"text": "[Articles 16 and 17]", "filter": "constitution", "cited": ["16", "17"]},
+    {"text": "[Schedule 5]", "filter": "constitution", "cited": ["Schedule 5"]},
+    {"text": "matters in Schedule-6 need consent [Article 274].", "filter": "constitution", "cited": ["274", "Schedule 6"]},
+    {"text": "[Preamble]", "filter": "constitution", "cited": ["Preamble"]},
+    {"text": "[Section 7]", "filter": "constitution", "cited": []},
+    {"text": "[Labour Act, Section 7]", "filter": "all", "cited": ["labour:7"]},
+    {"text": "[Labour Act, Section 18] and [Constitution, Article 18(4)]", "filter": "all", "cited": ["constitution:18", "labour:18"]},
+    {"text": "Article 34 defines a labourer (see also Section 2).", "filter": "all", "cited": ["constitution:34", "labour:2"]}
+  ]
+}

@@ -266,3 +266,17 @@ def test_mixed_answer_keeps_its_citations():
     # A mixed answer is an answer, so its citations count (2(m) cited, gold 2 -> cited 1.0)
     score = score_answer(make_item("single", "2", ["2"], ROW_94_RERUN))
     assert score["cited"] == 1.0
+
+
+# ---------- Citation examples shared with the page tests (frontend/src/answerText.test.ts) ----------
+
+def test_shared_citation_cases():
+    # The same file is read by the page's tests, so the two parsers cannot drift apart
+    import json
+    import os
+    from metrics import cited_units
+    path = os.path.join(os.path.dirname(__file__), "citation_cases.json")
+    cases = json.load(open(path))["cases"]
+    assert len(cases) > 0
+    for case in cases:
+        assert sorted(cited_units(case["text"], case["filter"])) == case["cited"], case["text"]

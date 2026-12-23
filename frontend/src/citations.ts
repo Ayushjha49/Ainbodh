@@ -1,10 +1,12 @@
 // Finding citations inside the answer text, so they can be made clickable.
-// Same rules as metrics.numbers_after in Python:
+// The same rules as metrics.numbers_after in Python, which decides what the scoring counts.
+// The examples both sides are tested on are in tests/citation_cases.json.
 //   "[Section 163(2)(d)]"             -> Section 163
 //   "[Sections 40, 41, and 45]"       -> Section 40, 41, 45
+//   "(Section 45)", "under Section 45" -> Section 45 (brackets are not needed)
 //   "[Labour Act, Section 7]"         -> Section 7
 //   "[Constitution, Article 18(4)]"   -> Article 18
-//   "[Schedule 5]", "[Preamble]"
+//   "[Schedule 5]", "Schedule-6", "[Preamble]"
 // The unit word tells the law apart: only the Labour Act has Sections,
 // only the Constitution has Articles, Schedules and a Preamble.
 
@@ -14,20 +16,34 @@ export interface CitedUnit {
   parts: string[]; // the sub-section path: "163(2)(d)" -> ["2", "d"]; [] when none is given
 }
 
-const UNIT_WORDS: CitedUnit["unit"][] = ["Section", "Article", "Schedule"];
+// One citation in the text: where it starts and ends, and what it names.
+// "Sections 29 and 31" is one run with two units.
+export interface CitationRun {
+  start: number;
+  end: number;
+  units: CitedUnit[];
+}
 
-export function unitsInText(text: string): CitedUnit[] {
-  const found: CitedUnit[] = [];
-  for (const unit of UNIT_WORDS) {
-    // The word, then a number with optional sub-parts, then more numbers joined by "," / "and" / "&"
-    const wordPattern = new RegExp("\\b" + unit + "s?[\\s-]+", "g");
-    const numberPattern = /^(\d+)(\s*\([0-9a-zA-Z]+\))*/;
-    const joinerPattern = new RegExp("^\\s*(,\\s*and|,|and|&)\\s+(" + unit + "[\\s-]+)?");
+// The patterns copied from metrics.py. Only Schedule allows a hyphen ("Schedule-6").
+const UNIT_PATTERNS: { unit: CitedUnit["unit"]; word: string; joiner: string }[] = [
+  { unit: "Section", word: "Sections?\\s+", joiner: "^\\s*(,\\s*and|,|and|&)\\s+(Section\\s+)?" },
+  { unit: "Article", word: "Articles?\\s+", joiner: "^\\s*(,\\s*and|,|and|&)\\s+(Article\\s+)?" },
+  { unit: "Schedule", word: "Schedules?[\\s-]+", joiner: "^\\s*(,\\s*and|,|and|&)\\s+(Schedule[\\s-]+)?" },
+];
+const NUMBER_PATTERN = /^(\d+)(\s*\([0-9a-zA-Z]+\))*/;
+
+// Every citation run, grouped by unit word (Sections first), as metrics.numbers_after reads them
+export function citationRuns(text: string): CitationRun[] {
+  const runs: CitationRun[] = [];
+  for (const pattern of UNIT_PATTERNS) {
+    const wordPattern = new RegExp(pattern.word, "g");
+    const joinerPattern = new RegExp(pattern.joiner);
     let word: RegExpExecArray | null;
     while ((word = wordPattern.exec(text)) !== null) {
-      let rest = text.slice(word.index + word[0].length);
+      const run: CitationRun = { start: word.index, end: word.index, units: [] };
+      let position = word.index + word[0].length;
       while (true) {
-        const number = numberPattern.exec(rest);
+        const number = NUMBER_PATTERN.exec(text.slice(position));
         if (number === null) {
           break;
         }
@@ -35,18 +51,36 @@ export function unitsInText(text: string): CitedUnit[] {
         for (const part of number[0].matchAll(/\(([0-9a-zA-Z]+)\)/g)) {
           parts.push(part[1]);
         }
-        addOnce(found, { unit: unit, number: number[1], parts: parts });
-        rest = rest.slice(number[0].length);
-        const joiner = joinerPattern.exec(rest);
+        run.units.push({ unit: pattern.unit, number: number[1], parts: parts });
+        position = position + number[0].length;
+        run.end = position;
+        // Continue only if a joiner (", " / " and ") is followed by another number
+        const joiner = joinerPattern.exec(text.slice(position));
         if (joiner === null) {
           break;
         }
-        rest = rest.slice(joiner[0].length);
+        position = position + joiner[0].length;
+      }
+      if (run.units.length > 0) {
+        runs.push(run);
       }
     }
   }
-  if (/\bPreamble\b/.test(text)) {
-    addOnce(found, { unit: "Preamble", number: "Preamble", parts: [] });
+  const preamble = /\bPreamble\b/g;
+  let match: RegExpExecArray | null;
+  while ((match = preamble.exec(text)) !== null) {
+    runs.push({ start: match.index, end: match.index + match[0].length, units: [{ unit: "Preamble", number: "Preamble", parts: [] }] });
+  }
+  return runs;
+}
+
+// Every unit the text cites, each once
+export function unitsInText(text: string): CitedUnit[] {
+  const found: CitedUnit[] = [];
+  for (const run of citationRuns(text)) {
+    for (const unit of run.units) {
+      addOnce(found, unit);
+    }
   }
   return found;
 }
