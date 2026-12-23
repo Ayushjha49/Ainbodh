@@ -14,7 +14,7 @@ import shutil
 import config
 
 SPACE_DIR = os.path.join(os.path.dirname(config.PROJECT_DIR), "nepal-law-rag-space")
-GITHUB_URL = "https://github.com/Ayushjha49/nepal-law-rag"
+GITHUB_URL = "https://github.com/Ayushjha49/Ainbodh"
 
 CODE_FILES = ["app.py", "demo.py", "config.py", "corpus.py", "retrieval.py",
               "prompting.py", "llm.py", "metrics.py", "pipeline.py"]
