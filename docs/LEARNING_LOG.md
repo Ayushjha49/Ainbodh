@@ -882,3 +882,67 @@ Because it spends my own free quota, it has a daily cap and a length limit, and 
 - **Problem:** on Linux, a plain `torch` install is the GPU build with several GB of NVIDIA libraries, which a free CPU Space cannot use. **Fix:** the Space installs `torch==2.15.0+cpu` from the PyTorch CPU index, the same version as the tested `requirements.txt`. Checked first that the CPU build exists for Python 3.12, 3.13 and 3.14.
 - **Check:** loading the pipeline from the Space folder (no Gemini call) gives the same 10 sections as the repo for the same question.
 - **Not checked yet:** whether the Space builds with Python 3.14, and whether rankings on its CPU match this Mac exactly (small number differences between CPU and GPU could change a close ranking).
+
+## Step 21: The official Constitution text, split by Article and clause (Stage A.1–A.3, 23 Dec 2026)
+
+**What we did:** downloaded the official English text from the Nepal Law Commission (3.9 MB, 202 pages, size checked before downloading). It includes the First (2016) and Second (2020) Amendments, unlike the 2015 unofficial translation already in `data/raw/`, which stays as it was. The offline scripts now take an Act id (`python src/split.py constitution`); with no id they build the Labour Act as before. Each Act's settings (unit word, heading word, file paths) are in one table, `config.ACTS`.
+
+**Why:** the Constitution has been amended twice; answers must quote the text in force.
+
+**Problems and fixes (each found by the gap check or the token audit, not by eye):**
+- The title page lists the two amendments as "1. ..." and "2. ...", which the expected-next-number rule took as Articles 1 and 2, so the real Articles 1 and 2 were skipped and the Preamble was not found. **Fix:** for an Act with a Preamble, numbered units only start after the first Part heading.
+- Amendment footnotes ("Amended by the First Amendment.") sit at the bottom of pages, and their markers are drawn with Unicode "private use" characters inside the text. **Fix:** remove those characters and the five footnote lines in `clean.py`. I first also squeezed double spaces, but that changed 6 Labour lines (text the prompts use), so I took it out again.
+- Articles 242 and 245 have no colon after their title, and Article 158 has two spaces before "(1)", so the title and the first clause were not found. **Fix:** a title can also end at " (1)", and any spacing after the colon is accepted.
+- Article 51 (2,506 words) has letter groups (a)–(m), "Policies relating to ...", each with its own clauses (1), (2), ... The clause counter got lost, and three pieces were 665–1,221 tokens, past the 512-token limit. **Fix:** cut Article 51 into its letter groups (expected-next-letter rule), then each group by its clauses, with the group heading in the piece label. The Schedules are numbered lists; they are cut every 8 items.
+- The Preamble and the 9 Schedules are units of their own, cited as `[Preamble]` and `[Schedule 5]`.
+
+**Results:**
+
+| Check | Labour Act (rebuilt) | Constitution |
+|---|---|---|
+| Units | 183 sections, identical files | Preamble + 308 Articles + 9 Schedules = 318, no gaps |
+| Headings | 24 Chapters | 35 Parts |
+| Number lines skipped | as before | only the 2 amendment lines on the title page |
+| Pieces | 547, identical | 1,125 |
+| Pieces over 512 tokens | 2 (as before) | 0 (largest 484, median 78) |
+| Vectors | byte-identical | 1,125 × 384 |
+
+**Known flaw:** Schedule 4 (districts of each province) is a two-column table, and the PDF text reads its columns interleaved, so the district lists are mixed between provinces.
+
+**Interview version:**
+I made the offline pipeline work for any Act through a settings table, and proved it by rebuilding the Labour Act byte for byte.
+The Constitution's gap check caught a title page that looked like Articles 1 and 2, and a token audit caught one Article whose nested lists made pieces too long for the embedder.
+
+## Step 22: An Act filter, Act-named citations, a Constitution dev set and the first numbers (Stage A.4–A.8, 23 Dec 2026)
+
+**What we did:**
+- Every piece and section gets a `key` when loaded. With one Act it is the plain number (`"42"`), so the Labour results stay exactly as they were. With "All" it names the Act (`"labour:17"`, `"constitution:17"`), so Labour Section 17 and Constitution Article 17 never merge.
+- One prompt per filter. **Labour: unchanged**, `[Section N]`. Constitution: `[Article N]` (also `[Schedule 5]`, `[Preamble]`). All: `[Labour Act, Section N]` / `[Constitution, Article N]`. Each filter has its own refusal sentence; refusal detection already looks only for "do not answer this question".
+- Citation checks per filter. Under "All" the unit word decides the Act: only the Labour Act has Sections, only the Constitution has Articles and Schedules.
+- `eval_retrieval.py` and `eval_answers.py` take `act=` (which golden set) and `filter=` (which Acts are searched). `answer.py` takes `filter=`. 18 new tests (96 in total).
+- `eval/golden_constitution.csv`: 60 questions (40 single, 8 multi, 12 not_in_act), labelled by reading each Article and searching the whole Constitution text for the key words, never with the search system. The blind Constitution questions were not opened.
+
+**Problem: proving the Labour prompts did not change.** The dry check compares retrieved sections and prompt word counts (100 / 100 identical). For a stronger check I looked up each rebuilt prompt in the Gemini cache: 0 / 100 found. That looked like a change, but the baseline run is older than the cache's current key format (its answers are not in the cache at all), so the check could not work. **Fix:** built all 100 prompts with the code from before this step and with the new code and compared the texts: **100 / 100 identical, rules identical.** No new Gemini calls are needed for the Labour baseline.
+
+**Results (retrieval, free):**
+
+| Questions | Searched in | Recall@10 | MRR |
+|---|---|---|---|
+| Labour (75 answerable) | Labour | 0.960 | 0.766 (unchanged) |
+| Labour | All | 0.960 | 0.757 |
+| Constitution (48 answerable) | Constitution, fast search only | 0.812 | 0.661 |
+| Constitution | Constitution, RRF | **0.906** | **0.710** |
+| Constitution | All, RRF | 0.875 | 0.665 |
+
+**What the misses show (Constitution filter):**
+- The same topic-word trap as on the Labour Act. "Refused treatment ... in an emergency" (row 7) finds Article 273, Emergency Provisions, not Article 35, health (rank 43). "How it spent money on a road project" (row 13) finds the budget Articles, not 27, information (rank 110). "Throw a citizen out ... as a punishment" (row 54) finds penalty Articles; Article 45 is only 9 words ("No citizen shall be exiled").
+- Schedule 5 (federal powers, a long list) is missed for the police question (row 45); Schedule 6 is found.
+- Article 46 ("remedies in the manner of Article 133 or 144") is a one-line pointer; 133 is found at rank 1.
+
+**What "All" changes:**
+- Labour: no question lost; rows 19 and 96 drop one rank each. Constitution commissions ("commission" in row 19) and an Annual Report Article ("yearly reviews" in row 96) move in above them.
+- Constitution: row 48 (child in a factory) goes from rank 1 to rank 56, row 3's Article 22 from 8 to a miss. The reranker only reads the top 50 pieces from the fast search, and in the combined pool the Labour Act's many "work / employ" pieces fill those 50 places, so Article 39 never reaches the reranker. Not changed yet: it is an experiment for after the checkpoint.
+
+**Interview version:**
+I added the Constitution behind an Act filter without changing a single Labour prompt, and proved it by comparing all 100 prompt texts, after a cache-based check turned out not to apply.
+On a new 60-question dev set the Constitution gets Recall@10 0.906; searching both Acts together costs it 0.03, because one Act's pieces can fill the reranker's candidate list.

@@ -64,6 +64,12 @@ for row in corpus.load_golden_set():
     if row["id"] in results_a and row["id"] in results_b:
         common.append(row["id"])
 
+# The Labour and Constitution golden sets both use ids 1, 2, 3, ...: never compare across them
+for qid in results_a:
+    if qid in results_b and results_a[qid]["question"] != results_b[qid]["question"]:
+        print("Question", qid, "is a different question in the two files (different golden sets?). Stopped.")
+        sys.exit()
+
 print("A:", os.path.basename(path_a), "(" + str(len(results_a)) + " answers)")
 print("B:", os.path.basename(path_b), "(" + str(len(results_b)) + " answers)")
 print("Compared on", len(common), "questions that both files have")
