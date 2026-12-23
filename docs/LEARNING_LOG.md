@@ -24,7 +24,7 @@ These were done before this log started. One line each.
 
 ## Step 1: Set up git (5 Dec 2026)
 
-**What we did:** `git init`, renamed the branch to `main`, added `.DS_Store` to `.gitignore`, then made the first commit (`03986eb`, 45 files).
+**What we did:** `git init`, renamed the branch to `main`, added `.DS_Store` to `.gitignore`, then made the first commit (`92f9ee7`, 45 files).
 
 **Why:** git keeps save points (commits) of the project. Before changing working code, we want a save point we can go back to. Commits stay on my Mac. Nothing goes to GitHub until I run `git push`.
 

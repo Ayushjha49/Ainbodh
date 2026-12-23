@@ -15,7 +15,7 @@
 **Where we are (checked in the repo, 11 Dec 2026):**
 - The Labour Act pipeline works end to end: 183 sections, 547 pieces, bge-small, bge-reranker-base, RRF, and the top 10 different sections sent whole to `gemini-3.1-flash-lite`.
 - Dev set: 100 questions (67 single, 8 multi, 25 not_in_act). Retrieval with RRF: Recall@10 0.960, MRR 0.766.
-- The RRF end-to-end run is stopped at **14 of 100** (Gemini 503 errors). The RRF code is already committed (`15859aa`), and the working tree is clean.
+- The RRF end-to-end run is stopped at **14 of 100** (Gemini 503 errors). The RRF code is already committed (`25e3dc7`), and the working tree is clean.
 - Learning log has Steps 1–4. Steps 5 (recall curve), 6 (rerankers) and 7 (RRF) are missing.
 - **The same RRF logic is written twice** (`src/eval_retrieval.py:113-135` and `src/eval_answers.py:122-163`). This is the kind of drift that caused the Step 3 bug.
 - **A trap:** `eval_retrieval.py rrf` uses the MiniLM reranker by default; `eval_answers.py` uses bge-reranker-base.
