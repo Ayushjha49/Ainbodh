@@ -946,3 +946,84 @@ The Constitution's gap check caught a title page that looked like Articles 1 and
 **Interview version:**
 I added the Constitution behind an Act filter without changing a single Labour prompt, and proved it by comparing all 100 prompt texts, after a cache-based check turned out not to apply.
 On a new 60-question dev set the Constitution gets Recall@10 0.906; searching both Acts together costs it 0.03, because one Act's pieces can fill the reranker's candidate list.
+
+## Step 23: Gemini runs, a gold for "All", the district table and a candidate experiment (Stage A.8, 23 Dec 2026)
+
+**What:** Ayush ran Gemini on the 60 Constitution dev questions and on the 100 Labour questions under "All". Then: two dev-set label fixes, a `gold_all` column, a fix for the Schedule 4 table, latency without retry waits, and one experiment (reranker candidates per Act).
+
+**Why:** The Labour baseline had to hold under "All". Under "All", a question can be answered correctly from the other law, and the strict gold did not allow that.
+
+**End to end (`gemini-3.1-flash-lite`, top 10, RRF):**
+
+| Run | Questions | In pile | Cited | Wrongly refused | No-answer refused |
+|---|---|---|---|---|---|
+| Labour, Labour filter (baseline) | 100 | 0.960 | 0.960 | 8, 83 | 25 / 25 |
+| Labour, "All" | 100 | 0.960 | 0.960 | 83 | 25 / 25 |
+| Constitution, Constitution filter | 60 | 0.906 | 0.885 | 7, 13, 54 | 12 / 12 |
+
+- Labour under "All": only row 8 changed. It is now a **mixed answer**, not a refusal. Its gold (Section 2, definitions) is still not in the pile. The answer quotes the Constitution's definition of "labourer" from Article 34, then says the sections do not answer. The quote is accurate and close to the Act's own definition 2(x), but that definition is written "for the purposes of this Article", and the question asks about the Labour Act. Judged: supported but partly correct, not harmful. It is not added to `gold_all`.
+- Constitution: the 3 wrong refusals are all retrieval misses (gold not in the pile). The multi questions 3, 35, 45, 50 and 59 are only partly cited.
+
+**Latency without waiting.** The saved times included 503 waits (1 to 8 minutes) and the Mac sleeping. The waits were not recorded, so I left out every answer whose Gemini call took 60 s or more, because any wait is at least 60 s.
+
+| Run | Answers timed | p50 | p95 | Input tokens | Cost / 1,000 |
+|---|---|---|---|---|---|
+| Labour, "All" | 89 of 100 | 5.8 s | 14.9 s | 3,297 | $0.92 |
+| Constitution | 54 of 60 | 4.4 s | 36.1 s | 4,073 | $1.09 |
+
+The p95 values are still not clean. A few Gemini calls took 20–56 s with no retry, and the files cannot show whether the Mac slept. **Fix for next time:** `llm.py` now measures the time spent in retry waits (`wait_seconds`), and the reports subtract it. Old runs skip the answers where a wait may hide, and say how many.
+
+**Dev-set check (10 questions, by hand):** 8 of 10 correct.
+- Row 50 (trade unions): Article 17(2)(d), the freedom to form unions, also answers, so it is now multi `34;17`.
+- Row 24 (President: term limit and term length): the proposal was Article 64 only. Reading both Articles: 64(2) gives the two-term limit, but the five-year term is in 63(1), so it stays `63;64`.
+
+**`gold_all` (a correct section from either Act counts under "All"):**
+- Format: groups separated by `;`, alternatives inside a group by `|`, keys like `constitution:39|labour:5`. An empty cell means the same as the strict gold. A not_in_act row with a `gold_all` is answerable under "All".
+- Labelled by reading both texts, never with the search system:
+
+| Set | Row | Question (short) | gold_all |
+|---|---|---|---|
+| Labour | 70 | Same work, man paid more | Section 7 or Article 18 (18(4)) |
+| Labour | 83 | Work without pay or be reported to police | Section 4 or Article 29 (29(4)) |
+| Constitution | 48 | 15-year-old in a factory | Article 39 or Section 5 |
+| Constitution | 50 | Can workers form a union | (Article 34 or Section 8) and Article 17 |
+| Constitution | 51 | Woman paid less for the same job | Article 18 or Section 7 |
+| Constitution | 4 | Paid holidays per year (was not_in_act) | Section 41 or 43 |
+| Constitution | 14 | Overtime pay (was not_in_act) | Section 31 |
+| Constitution | 19 | Weeks off after giving birth (was not_in_act) | Section 45 |
+| Constitution | 27 | Gratuity on closure (was not_in_act) | Section 53 |
+
+- Kept as not answered under "All", on purpose: Constitution row 9 (lowest salary: the Labour Act only says the Ministry fixes it, no amount, like Labour row 29); Labour rows 55 and 100 (cameras, reading emails: Article 28 gives a general right to privacy but says nothing about employers); Labour row 10 (child minimum age: Article 39 bans children in factories but gives no age).
+
+**Schedule 4 (provinces and districts).** The PDF prints the provinces in side-by-side columns, and the text came out with the columns mixed. The pattern was regular: a row of headings ("Province No. 1", "Province No. 2"), then the lists in the same left-to-right order, each starting again at 1. **Fix:** `split.py` regroups the lists with the expected-next-number rule (the k-th list goes to the k-th heading), and stops with an error if the numbers or counts do not fit. I checked the column positions on the PDF pages. Result: 14 / 8 / 13 / 11 / 12 / 10 / 9 = 77 entries (75 districts, with Nawalparasi and Rukum split in two). `make_pieces.py` now makes one piece per province (1,130 pieces in total, still 0 over 512 tokens). Only Schedule 4 changed, and the Labour files rebuilt byte for byte. Schedule 4 stays searchable.
+
+**Retrieval with the final labels:**
+
+| Questions | Searched in | Gold | Recall@10 | MRR |
+|---|---|---|---|---|
+| Labour (75) | Labour | strict | 0.960 | 0.766 |
+| Labour (75) | All | strict = "All" gold | 0.960 | 0.757 |
+| Constitution (48) | Constitution | strict | 0.906 | 0.710 |
+| Constitution (48) | All | strict | 0.865 | 0.665 |
+| Constitution (52) | All | "All" gold | 0.875 | 0.703 |
+
+(The strict "All" number fell from 0.875 to 0.865 because row 50 became multi and Article 17 is not found under "All".) Gemini's "cited" under the "All" gold is the same as strict for the Labour run: Article 18 and Article 29 were not retrieved for rows 70 and 83.
+
+**Experiment: reranker candidates per Act.** Under "All" the reranker reads the top 50 pieces of the combined fast search, and Labour pieces filled all 50 for row 48. Change: take the top N pieces of each Act, then rerank together.
+
+| Candidates | Labour "All" R@10 / MRR | Constitution "All" ("All" gold) R@10 / MRR | Reranker p50 |
+|---|---|---|---|
+| 50 in total (now) | 0.960 / 0.757 | 0.875 / 0.703 | 3.6 / 3.2 s |
+| 50 per Act | 0.953 / 0.754 | 0.875 / 0.702 | 5.1 / 5.0 s |
+| 25 per Act | 0.947 / 0.739 | 0.846 / 0.698 | 2.8 / 3.2 s |
+
+**Rejected** (the rule: keep only if "All" improves). The reranker part worked: for row 48, Article 39 went from never read to **reranker rank 1**, and Labour Section 5 to rank 2. But RRF adds the fast-search list, where Article 39 is at rank 56: 1/61 + 1/116 = 0.025, while a section at about rank 5 in both lists gets 2/65 = 0.031. RRF rewards "fairly good in both lists" over "best in one". So under "All" the bottleneck is the fast search inside RRF, not the candidate list. The option stays in `eval_retrieval.py` (`per_act=50`), off by default, so the experiment can be repeated.
+
+**Problems and fixes:**
+- Latency mixed with retry waits and sleep. Fix: `wait_seconds` from now on; for old runs, leave out answers that might hide a wait.
+- The Schedule 4 columns were mixed. Fix: regroup with the expected-next-number rule, checked against the PDF.
+- The first background check of the "All" gold ran during the Schedule 4 rebuild. I stopped it and measured again on the final data.
+
+**Interview version:**
+When a question can be answered by two laws, I score a hit for a correct section from either, and I report the strict score next to it.
+Giving each law its own reranker candidates fixed the reranker but not the result, because rank fusion still leaned on the weaker first-stage search.
