@@ -12,6 +12,11 @@ test("a list of sections", () => {
   assert.deepEqual(numbers, ["40", "41", "45"]);
 });
 
+test("a list joined by 'and', the same cases as the Python tests", () => {
+  assert.deepEqual(unitsInText("[Sections 29 and 31]").map((u) => u.number), ["29", "31"]);
+  assert.deepEqual(unitsInText("[Sections 29, 30 and 31]").map((u) => u.number), ["29", "30", "31"]);
+});
+
 test("sub-section numbers are not sections", () => {
   assert.deepEqual(unitsInText("[Section 141 (2) and (3)]"), [{ unit: "Section", number: "141", parts: ["2"] }]);
 });
