@@ -4,19 +4,15 @@ interface Props {
   filters: ActFilter[];
   selected: ActFilterId;
   onSelect: (id: ActFilterId) => void;
-  disabled: boolean;
+  disabled?: boolean;
 }
 
-// Labour Act / Constitution / Both laws, as one row of buttons
+// Labour Act / Constitution / Both laws, as a row of small pills
 export default function ActPicker({ filters, selected, onSelect, disabled }: Props) {
   return (
-    <div role="radiogroup" aria-label="Which law to search" className="inline-flex rounded-lg border border-stone-300 bg-white p-1">
+    <div role="radiogroup" aria-label="Which law to search" className="inline-flex flex-wrap gap-1">
       {filters.map((filter) => {
         const isSelected = filter.id === selected;
-        let style = "text-stone-700 hover:bg-stone-100";
-        if (isSelected) {
-          style = "bg-red-800 text-white";
-        }
         return (
           <button
             key={filter.id}
@@ -25,7 +21,12 @@ export default function ActPicker({ filters, selected, onSelect, disabled }: Pro
             aria-checked={isSelected}
             disabled={disabled}
             onClick={() => onSelect(filter.id)}
-            className={"rounded-md px-4 py-1.5 text-sm font-medium transition disabled:opacity-60 " + style}
+            className={
+              "rounded-full px-3 py-1 text-[13px] font-medium transition-colors disabled:cursor-not-allowed " +
+              (isSelected
+                ? "bg-navy-900 text-white dark:bg-white dark:text-navy-950"
+                : "text-navy-700 hover:bg-navy-100 dark:text-navy-200 dark:hover:bg-navy-800")
+            }
           >
             {filter.label}
           </button>

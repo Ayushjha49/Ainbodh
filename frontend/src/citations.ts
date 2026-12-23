@@ -11,6 +11,7 @@
 export interface CitedUnit {
   unit: "Section" | "Article" | "Schedule" | "Preamble";
   number: string; // "163", "5", or "Preamble"
+  parts: string[]; // the sub-section path: "163(2)(d)" -> ["2", "d"]; [] when none is given
 }
 
 const UNIT_WORDS: CitedUnit["unit"][] = ["Section", "Article", "Schedule"];
@@ -30,7 +31,11 @@ export function unitsInText(text: string): CitedUnit[] {
         if (number === null) {
           break;
         }
-        addOnce(found, { unit: unit, number: number[1] });
+        const parts: string[] = [];
+        for (const part of number[0].matchAll(/\(([0-9a-zA-Z]+)\)/g)) {
+          parts.push(part[1]);
+        }
+        addOnce(found, { unit: unit, number: number[1], parts: parts });
         rest = rest.slice(number[0].length);
         const joiner = joinerPattern.exec(rest);
         if (joiner === null) {
@@ -41,7 +46,7 @@ export function unitsInText(text: string): CitedUnit[] {
     }
   }
   if (/\bPreamble\b/.test(text)) {
-    addOnce(found, { unit: "Preamble", number: "Preamble" });
+    addOnce(found, { unit: "Preamble", number: "Preamble", parts: [] });
   }
   return found;
 }
@@ -82,10 +87,14 @@ export function splitAnswer(answer: string): AnswerPart[] {
 // The unit word and number of a section from the API: "Schedule 5" -> Schedule / 5
 export function unitOfSection(sectionNumber: string, actUnit: string): CitedUnit {
   if (sectionNumber === "Preamble") {
-    return { unit: "Preamble", number: "Preamble" };
+    return { unit: "Preamble", number: "Preamble", parts: [] };
   }
   if (sectionNumber.startsWith("Schedule ")) {
-    return { unit: "Schedule", number: sectionNumber.slice("Schedule ".length) };
+    return { unit: "Schedule", number: sectionNumber.slice("Schedule ".length), parts: [] };
   }
-  return { unit: actUnit as CitedUnit["unit"], number: sectionNumber };
+  return { unit: actUnit as CitedUnit["unit"], number: sectionNumber, parts: [] };
+}
+
+export function sameUnit(a: CitedUnit, b: CitedUnit): boolean {
+  return a.unit === b.unit && a.number === b.number;
 }

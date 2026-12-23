@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test src/citations.test.ts"
+    "test": "node --experimental-strip-types --test src/citations.test.ts src/reflow.test.ts src/answerText.test.ts"
   },
   "dependencies": {
     "react": "19.3.1",

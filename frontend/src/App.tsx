@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ask, getActs, getSection } from "./api.ts";
-import type { ActFilterId, ActsInfo, AskResult, Section } from "./api.ts";
-import ActPicker from "./components/ActPicker.tsx";
-import AnswerView from "./components/AnswerView.tsx";
-import QuestionForm from "./components/QuestionForm.tsx";
-import SectionPanel from "./components/SectionPanel.tsx";
+import type { ActFilterId, ActsInfo, Section } from "./api.ts";
+import TurnView from "./components/AnswerView.tsx";
+import type { Turn } from "./components/AnswerView.tsx";
+import { MoonIcon, PlusIcon, SunIcon } from "./components/Icons.tsx";
+import { Wordmark } from "./components/Logo.tsx";
+import SearchBox from "./components/QuestionForm.tsx";
+import LawPanel from "./components/SectionPanel.tsx";
+import type { PanelState } from "./components/SectionPanel.tsx";
+import StartScreen from "./components/StartScreen.tsx";
 
-// The user's last chosen law is remembered in this browser (never "All" by default)
+// The law the user last chose is remembered in this browser (never "Both laws" by default).
+// Questions and answers live only in memory: nothing is stored.
 const SAVED_FILTER_KEY = "nepal-law-qa-act";
+const SAVED_THEME_KEY = "ainbodh-theme";
 
 function savedFilter(): ActFilterId {
   const saved = localStorage.getItem(SAVED_FILTER_KEY);
@@ -22,18 +28,15 @@ export default function App() {
   const [startError, setStartError] = useState<string | null>(null);
   const [actFilter, setActFilter] = useState<ActFilterId>(savedFilter());
   const [question, setQuestion] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<AskResult | null>(null);
-
-  const [openSection, setOpenSection] = useState<Section | null>(null);
-  const [sectionLoading, setSectionLoading] = useState(false);
-  const [sectionError, setSectionError] = useState<string | null>(null);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [panel, setPanel] = useState<PanelState | null>(null);
+  const [dark, setDark] = useState(document.documentElement.classList.contains("dark"));
+  const nextId = useRef(1);
 
   useEffect(() => {
     getActs()
       .then(setInfo)
-      .catch(() => setStartError("Could not reach the server. Is the API running?"));
+      .catch(() => setStartError("Ainbodh can't reach its server right now. Please try again in a moment."));
   }, []);
 
   function chooseFilter(id: ActFilterId) {
@@ -41,118 +44,185 @@ export default function App() {
     localStorage.setItem(SAVED_FILTER_KEY, id);
   }
 
-  async function onAsk() {
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    setOpenSection(null);
-    setSectionError(null);
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem(SAVED_THEME_KEY, next ? "dark" : "light");
+  }
+
+  const busy = turns.some((turn) => turn.status === "loading");
+
+  async function runTurn(id: number, text: string, filter: ActFilterId) {
     try {
-      const answer = await ask(question, actFilter);
-      setResult(answer);
-      // Open the first cited section right away, so the law text is beside the answer
-      if (answer.citations.length > 0) {
-        setOpenSection(answer.citations[0]);
-      }
+      const result = await ask(text, filter);
+      setTurns((old) => old.map((t) => (t.id === id ? { ...t, status: "done", result: result } : t)));
     } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
+      const message = problem instanceof Error ? problem.message : "Something went wrong. Please try again.";
+      setTurns((old) => old.map((t) => (t.id === id ? { ...t, status: "error", error: message } : t)));
     }
   }
 
-  async function showSection(section: Section) {
-    setSectionError(null);
+  function askQuestion(text: string, filter: ActFilterId = actFilter) {
+    const trimmed = text.trim();
+    if (trimmed === "" || busy) {
+      return;
+    }
+    const id = nextId.current;
+    nextId.current = id + 1;
+    setTurns((old) => [...old, { id: id, question: trimmed, actFilter: filter, status: "loading" }]);
+    setQuestion("");
+    setPanel(null);
+    // Show the new question at the top of the screen
+    setTimeout(() => document.getElementById("turn-" + id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    runTurn(id, trimmed, filter);
+  }
+
+  function retry(turn: Turn) {
+    setTurns((old) => old.map((t) => (t.id === turn.id ? { ...t, status: "loading", error: undefined } : t)));
+    runTurn(turn.id, turn.question, turn.actFilter);
+  }
+
+  function newQuestion() {
+    setTurns([]);
+    setQuestion("");
+    setPanel(null);
+    window.scrollTo({ top: 0 });
+  }
+
+  async function openSource(section: Section, partsList: string[][]) {
     if (section.text) {
-      setOpenSection(section);
+      setPanel({ section: section, partsList: partsList, loading: false, error: null });
       return;
     }
     // A section that was searched but not cited: fetch its text
-    setSectionLoading(true);
-    setOpenSection(null);
+    setPanel({ section: section, partsList: partsList, loading: true, error: null });
     try {
-      setOpenSection(await getSection(section.act, section.number));
+      const full = await getSection(section.act, section.number);
+      setPanel({ section: full, partsList: partsList, loading: false, error: null });
     } catch (problem) {
-      setSectionError(problem instanceof Error ? problem.message : "Could not load the section.");
-    } finally {
-      setSectionLoading(false);
+      const message = problem instanceof Error ? problem.message : "Could not load this section.";
+      setPanel({ section: section, partsList: partsList, loading: false, error: message });
     }
   }
 
+  const closePanel = useCallback(() => setPanel(null), []);
+
+  const themeButton = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="rounded-full p-2 text-navy-500 hover:bg-stone-200/60 hover:text-navy-900 dark:text-navy-300 dark:hover:bg-navy-800 dark:hover:text-white"
+    >
+      {dark ? <SunIcon /> : <MoonIcon />}
+    </button>
+  );
+
   if (startError) {
-    return <p className="p-8 text-red-700">{startError}</p>;
+    return <p className="mx-auto max-w-md p-10 text-center text-navy-700 dark:text-navy-200">{startError}</p>;
   }
   if (!info) {
-    return <p className="animate-pulse p-8 text-stone-500">Loading...</p>;
+    return <div className="flex min-h-screen items-center justify-center"><Wordmark size="md" /></div>;
   }
 
   const unitOfAct: Record<string, string> = {};
   for (const act of info.acts) {
     unitOfAct[act.id] = act.unit;
   }
-  const selected = info.filters.find((f) => f.id === actFilter) ?? info.filters[0];
-  const resultFilter = result ? info.filters.find((f) => f.id === result.act_filter) : undefined;
+  const labelOf = (id: ActFilterId) => info.filters.find((f) => f.id === id)?.label ?? id;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold text-stone-900">Ask Nepal's laws</h1>
-        <p className="mt-1 max-w-2xl text-sm text-stone-600">
-          Ask a question in plain English. The app finds the relevant parts of the Labour Act 2074 or the
-          Constitution of Nepal, answers only from them, and shows the exact text it relied on.
-        </p>
-      </header>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <main className="space-y-5">
-          <ActPicker filters={info.filters} selected={actFilter} onSelect={chooseFilter} disabled={loading} />
-          <QuestionForm
-            question={question}
-            onChange={setQuestion}
-            onSubmit={onAsk}
-            examples={selected.examples}
-            maxChars={info.max_question_chars}
-            loading={loading}
-          />
-
-          {loading && (
-            <div className="animate-pulse rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-600">
-              Searching the law and writing the answer. This usually takes 5 to 10 seconds...
-            </div>
-          )}
-          {error && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
-          {result && (
-            <AnswerView
-              result={result}
-              unitOfAct={unitOfAct}
-              filterLabel={resultFilter ? resultFilter.label : ""}
-              openSection={showSection}
-              openedLabel={openSection ? openSection.label : null}
+    <div className="flex min-h-screen flex-col">
+      {turns.length === 0 ? (
+        <>
+          <div className="flex justify-end px-4 pt-3">{themeButton}</div>
+          <main className="flex-1">
+            <StartScreen
+              question={question}
+              setQuestion={setQuestion}
+              ask={(text) => askQuestion(text)}
+              filters={info.filters}
+              actFilter={actFilter}
+              setActFilter={chooseFilter}
+              maxChars={info.max_question_chars}
             />
-          )}
-        </main>
+          </main>
+        </>
+      ) : (
+        <>
+          <header className="sticky top-0 z-20 border-b border-stone-200/70 bg-stone-50/85 backdrop-blur dark:border-navy-800 dark:bg-navy-950/85">
+            <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-2.5">
+              <button type="button" onClick={newQuestion} aria-label="Ainbodh home">
+                <Wordmark size="sm" />
+              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={newQuestion}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 px-3 py-1.5 text-sm font-medium text-navy-800 hover:bg-white dark:border-navy-700 dark:text-navy-100 dark:hover:bg-navy-900"
+                >
+                  <PlusIcon className="h-4 w-4" />
+                  New question
+                </button>
+                {themeButton}
+              </div>
+            </div>
+          </header>
 
-        <div className="lg:sticky lg:top-8 lg:self-start">
-          <SectionPanel
-            section={openSection}
-            loading={sectionLoading}
-            error={sectionError}
-            onClose={() => {
-              setOpenSection(null);
-              setSectionError(null);
-            }}
-          />
-        </div>
-      </div>
+          <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-44">
+            <div className="space-y-12">
+              {turns.map((turn, i) => (
+                <div key={turn.id} id={"turn-" + turn.id} className={i > 0 ? "border-t border-stone-200 pt-12 dark:border-navy-800" : ""}>
+                  <TurnView
+                    turn={turn}
+                    filterLabel={labelOf(turn.actFilter)}
+                    unitOfAct={unitOfAct}
+                    openSource={openSource}
+                    retry={() => retry(turn)}
+                    askBothLaws={() => askQuestion(turn.question, "all")}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="mt-16">
+              <Footer />
+            </div>
+          </main>
 
-      <footer className="mt-10 border-t border-stone-200 pt-4 text-xs text-stone-500">
-        <p className="font-medium text-stone-700">This is information, not legal advice.</p>
-        <p className="mt-1">
-          Labour Act 2074: unofficial English translation, which may not include later amendments. Constitution of
-          Nepal 2072: official English translation by the Nepal Law Commission, with the First and Second Amendments.
-          Questions are not stored.
-        </p>
-      </footer>
+          <div className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-stone-50 via-stone-50/95 to-transparent pt-8 pb-[max(1rem,env(safe-area-inset-bottom))] dark:from-navy-950 dark:via-navy-950/95">
+            <div className="mx-auto max-w-3xl px-4">
+              <SearchBox
+                question={question}
+                onChange={setQuestion}
+                onSubmit={() => askQuestion(question)}
+                filters={info.filters}
+                actFilter={actFilter}
+                onSelectFilter={chooseFilter}
+                maxChars={info.max_question_chars}
+                busy={busy}
+                size="compact"
+                placeholder="Ask a follow-up or a new question…"
+              />
+            </div>
+          </div>
+        </>
+      )}
+
+      {turns.length === 0 && <Footer />}
+      <LawPanel state={panel} onClose={closePanel} />
     </div>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="mx-auto w-full max-w-3xl px-4 pb-8 text-center text-xs leading-relaxed text-navy-400 dark:text-navy-400">
+      <p className="font-medium text-navy-600 dark:text-navy-200">Ainbodh gives information, not legal advice.</p>
+      <p className="mt-1">
+        Not an official government service. Labour Act 2074: unofficial English translation. Constitution of Nepal 2072:
+        official English translation by the Nepal Law Commission, with the First and Second Amendments. Questions are not stored.
+      </p>
+    </footer>
   );
 }
