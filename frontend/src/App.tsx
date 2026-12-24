@@ -268,7 +268,7 @@ export default function App() {
                 maxChars={info.max_question_chars}
                 busy={busy}
                 size="compact"
-                placeholder="Ask a follow-up or a new question…"
+                placeholder="Ask another question…"
               />
               <p className="mt-1.5 text-center text-[11px] text-navy-400 dark:text-navy-400">
                 Ainbodh gives information, not legal advice. Not an official government service.
