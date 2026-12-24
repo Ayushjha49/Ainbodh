@@ -238,3 +238,63 @@ def test_every_request_has_a_30_second_timeout(tmp_path):
     assert reply["text"] == "Answer [Section 31]."
     assert client.models.calls == 2
     assert client.models.last_config.http_options.timeout == 30000   # milliseconds
+
+
+# ---------- Eval runs: timeouts wait and retry like a 503, and stop at the 6th in a row ----------
+
+def test_eval_timeouts_wait_like_503_then_succeed():
+    import httpx
+    waits_used = []
+    attempts = []
+
+    def hangs_twice():
+        attempts.append(1)
+        if len(attempts) <= 2:
+            raise httpx.ReadTimeout("The read operation timed out")
+        return "ok"
+
+    result = call_with_backoff(hangs_twice, [60, 120], waits_used.append, timeout_waits=[60, 120, 240, 480, 960])
+    assert result == "ok"
+    assert waits_used == [60, 120]   # 1 minute, then 2 minutes
+
+
+def test_eval_run_stops_at_the_sixth_timeout_in_a_row():
+    import config
+    import httpx
+    waits_used = []
+    attempts = []
+
+    def always_hangs():
+        attempts.append(1)
+        raise httpx.ReadTimeout("The read operation timed out")
+
+    with pytest.raises(httpx.ReadTimeout):
+        call_with_backoff(always_hangs, [60], waits_used.append, timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS)
+    assert len(attempts) == 6
+    assert waits_used == [60, 120, 240, 480, 960]
+
+
+def test_eval_timeout_wait_is_left_out_of_latency(tmp_path):
+    import time
+    import httpx
+    client = FakeClient(errors=[httpx.ReadTimeout("The read operation timed out")])
+    gemini = GeminiLLM("fake-model", cache_path=str(tmp_path / "cache.json"), client=client,
+                       sleep=lambda seconds: time.sleep(0.2), timeout_waits=[60])
+    reply = gemini.ask("QUESTION: x", "rules")
+    assert reply["text"] == "Answer [Section 31]."
+    assert client.models.calls == 2
+    assert reply["wait_seconds"] >= 0.2                       # the wait was measured...
+    assert reply["llm_seconds"] - reply["wait_seconds"] < 0.2   # ...so latency can leave it out
+
+
+def test_web_app_default_still_retries_only_once_without_waiting(tmp_path):
+    import httpx
+    hang = httpx.ReadTimeout("The read operation timed out")
+    client = FakeClient(errors=[hang, hang])
+    waits_used = []
+    gemini = GeminiLLM("fake-model", cache_path=str(tmp_path / "cache.json"), client=client,
+                       sleep=waits_used.append)
+    with pytest.raises(httpx.ReadTimeout):
+        gemini.ask("QUESTION: x", "rules")
+    assert client.models.calls == 2
+    assert waits_used == []

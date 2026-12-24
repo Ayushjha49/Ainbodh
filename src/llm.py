@@ -39,15 +39,18 @@ def is_daily_quota(error):
 
 
 def call_with_backoff(call, waits=config.RETRY_WAITS_SECONDS, sleep=time.sleep,
-                      rate_limit_wait=config.RATE_LIMIT_WAIT_SECONDS, timeout_retries=config.TIMEOUT_RETRIES):
+                      rate_limit_wait=config.RATE_LIMIT_WAIT_SECONDS, timeout_retries=config.TIMEOUT_RETRIES,
+                      timeout_waits=None):
     # Try call().
     # 503 (server busy): wait 1, 2, 4, 8 minutes between tries, then give up.
     # 429 (rate limit): if it is the per-minute limit, wait 1 minute ONCE and try again.
     #   A per-day quota, or a second 429, is raised at once: waiting cannot fix it.
     #   If the message does not say which limit it is, it is treated as per-minute,
     #   so the worst case is one wasted minute before stopping.
-    # Timeout (no reply in time): try again at once, up to timeout_retries times, then raise.
-    #   No wait: a hung request says nothing about the server being busy.
+    # Timeout (no reply in time):
+    #   timeout_waits = None (web app): try again at once, up to timeout_retries times, then raise.
+    #   timeout_waits = [60, 120, ...] (eval runs): wait that long before each new try, like a 503;
+    #   after the last wait, the next timeout is raised.
     # Any other error is raised at once.
     busy_tries = 0
     timeout_tries = 0
@@ -62,10 +65,17 @@ def call_with_backoff(call, waits=config.RETRY_WAITS_SECONDS, sleep=time.sleep,
                 print("   rate limit (429), waiting", rate_limit_wait, "seconds, then trying once more")
                 sleep(rate_limit_wait)
                 waited_for_rate_limit = True
-            elif is_timeout(error):
+            elif is_timeout(error) and timeout_waits is None:
                 if timeout_tries >= timeout_retries:
                     raise error
                 print("   no reply in time, trying once more")
+                timeout_tries = timeout_tries + 1
+            elif is_timeout(error):
+                if timeout_tries >= len(timeout_waits):
+                    raise error
+                wait = timeout_waits[timeout_tries]
+                print("   Gemini timed out, waiting", wait // 60, "minute(s), then trying again")
+                sleep(wait)
                 timeout_tries = timeout_tries + 1
             elif is_server_busy(error) and busy_tries < len(waits):
                 wait = waits[busy_tries]
@@ -86,9 +96,10 @@ def cache_key(model_name, temperature, system_instruction, prompt):
 class GeminiLLM:
     def __init__(self, model_name=config.LLM_MODEL_NAME, temperature=None, use_cache=True,
                  cache_path=config.LLM_CACHE_PATH, client=None, waits=config.RETRY_WAITS_SECONDS,
-                 sleep=time.sleep, timeout_seconds=config.GEMINI_TIMEOUT_SECONDS):
+                 sleep=time.sleep, timeout_seconds=config.GEMINI_TIMEOUT_SECONDS, timeout_waits=None):
         self.model_name = model_name
         self.timeout_seconds = timeout_seconds
+        self.timeout_waits = timeout_waits   # None = web app (one quick retry); a list = eval runs
         self.temperature = temperature
         self.use_cache = use_cache
         self.cache_path = cache_path
@@ -144,7 +155,7 @@ class GeminiLLM:
             waited[0] = waited[0] + time.time() - wait_start
 
         start = time.time()
-        response = call_with_backoff(one_call, self.waits, timed_sleep)
+        response = call_with_backoff(one_call, self.waits, timed_sleep, timeout_waits=self.timeout_waits)
         seconds = time.time() - start
 
         text = response.text

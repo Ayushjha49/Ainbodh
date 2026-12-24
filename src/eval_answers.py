@@ -17,7 +17,8 @@
 #                        Constitution filter only, and it needs a tag so the file is separate
 #
 # Results go to eval/answers_<model>_top<k>[_mode][_tag].json. A stopped run
-# continues where it stopped. On 503 it waits and retries (llm.py); on 429 it stops.
+# continues where it stopped. On 503 or a timeout it waits and retries (llm.py): 1, 2, 4, 8...
+# minutes; it stops on a daily 429, after the last 503 wait, or at the 6th timeout in a row.
 
 import datetime
 import json
@@ -112,7 +113,8 @@ def run_info():
 
 # ---------- Load everything ----------
 system = pipeline.load_pipeline(mode, llm_model_name, dry_run=dry_run, use_cache=use_cache,
-                                temperature=temperature, act_filter=act_filter, rule_set=rule_set)
+                                temperature=temperature, act_filter=act_filter, rule_set=rule_set,
+                                timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS)
 questions = corpus.load_golden_set(act_id)
 
 # Load answers saved by an earlier run, so we do not repeat them

@@ -105,7 +105,10 @@ RATE_LIMIT_WAIT_SECONDS = 60               # after a per-minute 429: wait once, 
 # The longest one Gemini request may take. The client's default is no limit at all, and in the
 # Stage 3 runs 17 of 288 calls took over 30 s, 12 of them 2 to 34 minutes (normal: 1-2 s; log Step 31).
 GEMINI_TIMEOUT_SECONDS = 30
-TIMEOUT_RETRIES = 1                         # after a timeout: try once more at once, then give up
+TIMEOUT_RETRIES = 1                         # web app: after a timeout, try once more at once, then give up
+# Eval runs (eval_answers.py): after a timeout, wait like after a 503 and try again; the 6th timeout
+# in a row on one question stops the run (it resumes from there). Waits are left out of latency.
+EVAL_TIMEOUT_WAITS_SECONDS = [60, 120, 240, 480, 960]
 
 # Published paid price, standard tier, USD per 1 million tokens (we use the free tier,
 # so this is what the same traffic WOULD cost). Thinking tokens are billed as output.

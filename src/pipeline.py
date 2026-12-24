@@ -81,7 +81,8 @@ class Pipeline:
 
 
 def load_pipeline(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use_cache=True, temperature=None,
-                  act_filter="labour", rule_set="standard"):
+                  act_filter="labour", rule_set="standard", timeout_waits=None):
+    # timeout_waits: None = one quick retry after a Gemini timeout; eval runs pass waits (llm.py)
     # Loads data, models and (unless dry run) the Gemini client
     use_reranker = ANSWER_MODES[mode]["search_mode"] in ["rerank", "rrf"]
     pieces, vectors, section_by_key = corpus.load_act_data(act_filter)
@@ -92,7 +93,8 @@ def load_pipeline(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use
                                     rerank_weight=config.RERANK_WEIGHT[act_filter])
     gemini = None
     if not dry_run:
-        gemini = llm.GeminiLLM(llm_model_name, temperature=temperature, use_cache=use_cache)
+        gemini = llm.GeminiLLM(llm_model_name, temperature=temperature, use_cache=use_cache,
+                               timeout_waits=timeout_waits)
     return Pipeline(retriever, section_by_key, gemini, act_filter, rule_set)
 
 
