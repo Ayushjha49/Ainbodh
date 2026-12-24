@@ -224,7 +224,7 @@ The same server answers the API and serves the page. The API is described at htt
 | `GET /section/{act}/{number}` | The text of one section, e.g. `/section/labour/31`, `/section/constitution/17`, `/section/constitution/Schedule 5` |
 | `GET /health` | Whether the server is up and the models are loaded |
 
-Questions are never logged or saved. Questions over 500 characters are refused, and a daily limit (`DEMO_DAILY_LIMIT` in `src/config.py`) protects the Gemini quota. The API key stays on the server.
+Questions are never logged or saved. They are sent to Google's Gemini API to generate the answer. Questions over 500 characters are refused, and a daily limit (`DEMO_DAILY_LIMIT` in `src/config.py`) protects the Gemini quota. The API key stays on the server.
 
 To change the page with live reloading, run the server as above and, in a second terminal, `cd frontend && npm run dev`, then open http://127.0.0.1:5173. The page's tests: `cd frontend && npm test`.
 
