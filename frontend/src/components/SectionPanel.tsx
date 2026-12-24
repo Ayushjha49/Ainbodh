@@ -68,19 +68,67 @@ function groupParagraphs(count: number, isCited: (i: number) => boolean): { cite
 export default function LawPanel({ state, onClose, docked, dockedWidth }: Props) {
   const firstCited = useRef<HTMLParagraphElement>(null);
   const textArea = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
   const isOpen = state !== null;
   const section = state?.section ?? null;
 
-  // Close with Escape
+  // When the panel opens, focus goes to its Close button. Opening another section while
+  // it is already open does not move focus. preventScroll keeps the page from jumping.
   useEffect(() => {
+    if (isOpen && !wasOpen.current) {
+      closeButton.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = isOpen;
+  }, [isOpen]);
+
+  // If the window gets narrower while the panel is open, it becomes an overlay:
+  // focus must then be inside it, because Tab is kept inside it from now on
+  useEffect(() => {
+    if (isOpen && !docked && !panel.current?.contains(document.activeElement)) {
+      closeButton.current?.focus({ preventScroll: true });
+    }
+  }, [docked]);
+
+  // Escape closes the panel in both modes. In overlay mode, Tab and Shift+Tab stay inside the panel.
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key !== "Tab" || docked || !panel.current) {
+        return;
+      }
+      const focusable: HTMLElement[] = [];
+      for (const element of panel.current.querySelectorAll<HTMLElement>("button, a[href], [tabindex]:not([tabindex='-1'])")) {
+        if (!element.hasAttribute("disabled")) {
+          focusable.push(element);
+        }
+      }
+      if (focusable.length === 0) {
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const inside = panel.current.contains(active);
+      if (event.shiftKey && (active === first || !inside)) {
+        event.preventDefault();
+        last.focus({ preventScroll: true });
+      } else if (!event.shiftKey && (active === last || !inside)) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [isOpen, docked, onClose]);
 
   const paragraphs = section?.text ? reflowSection(section.text, section.title) : [];
   const ranges: [number, number][] = [];
@@ -120,9 +168,11 @@ export default function LawPanel({ state, onClose, docked, dockedWidth }: Props)
           (isOpen && !docked ? "opacity-100" : "pointer-events-none opacity-0")
         }
       />
+      {/* Overlay: a modal dialog. Docked: a side panel next to the answer, not modal. */}
       <aside
-        role="dialog"
-        aria-modal="true"
+        ref={panel}
+        role={docked ? undefined : "dialog"}
+        aria-modal={docked || !isOpen ? undefined : true}
         aria-label={section ? section.label : "Law text"}
         style={docked ? { width: dockedWidth } : undefined}
         className={
@@ -147,6 +197,7 @@ export default function LawPanel({ state, onClose, docked, dockedWidth }: Props)
               )}
             </nav>
             <button
+              ref={closeButton}
               type="button"
               onClick={onClose}
               aria-label="Close"

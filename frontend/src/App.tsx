@@ -51,6 +51,10 @@ export default function App() {
   const [panel, setPanel] = useState<PanelState | null>(null);
   const [dark, setDark] = useState(document.documentElement.classList.contains("dark"));
   const nextId = useRef(1);
+  // The button that last opened the law panel: focus goes back to it when the user closes the panel
+  const panelOpener = useRef<HTMLElement | null>(null);
+  // Counts section loads, so a slow load can't replace a section the user opened after it
+  const panelLoads = useRef(0);
   // The input bar at the bottom is fixed and grows with the text, so the thread
   // gets bottom space equal to the bar's real height (plus a little extra)
   const inputBar = useRef<HTMLDivElement>(null);
@@ -109,6 +113,9 @@ export default function App() {
     nextId.current = id + 1;
     setTurns((old) => [...old, { id: id, question: trimmed, actFilter: filter, status: "loading" }]);
     setQuestion("");
+    // The panel closes because of the new question, not because the user closed it: focus stays put
+    panelOpener.current = null;
+    panelLoads.current = panelLoads.current + 1; // a section still loading must not reopen the panel
     setPanel(null);
     // Show the new question at the top of the screen
     setTimeout(() => document.getElementById("turn-" + id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -123,11 +130,16 @@ export default function App() {
   function newQuestion() {
     setTurns([]);
     setQuestion("");
+    panelOpener.current = null;
+    panelLoads.current = panelLoads.current + 1; // a section still loading must not reopen the panel
     setPanel(null);
     window.scrollTo({ top: 0 });
   }
 
-  async function openSource(section: Section, partsList: string[][]) {
+  async function openSource(section: Section, partsList: string[][], opener: HTMLElement) {
+    panelOpener.current = opener;
+    panelLoads.current = panelLoads.current + 1;
+    const thisLoad = panelLoads.current;
     if (section.text) {
       setPanel({ section: section, partsList: partsList, loading: false, error: null });
       return;
@@ -136,14 +148,27 @@ export default function App() {
     setPanel({ section: section, partsList: partsList, loading: true, error: null });
     try {
       const full = await getSection(section.act, section.number);
-      setPanel({ section: full, partsList: partsList, loading: false, error: null });
+      if (thisLoad === panelLoads.current) {
+        setPanel({ section: full, partsList: partsList, loading: false, error: null });
+      }
     } catch (problem) {
       const message = problem instanceof Error ? problem.message : "Could not load this section.";
-      setPanel({ section: section, partsList: partsList, loading: false, error: message });
+      if (thisLoad === panelLoads.current) {
+        setPanel({ section: section, partsList: partsList, loading: false, error: message });
+      }
     }
   }
 
-  const closePanel = useCallback(() => setPanel(null), []);
+  // The user closed the panel (Close button, Escape or the backdrop): focus goes back to the button that opened it
+  const closePanel = useCallback(() => {
+    const opener = panelOpener.current;
+    panelOpener.current = null;
+    panelLoads.current = panelLoads.current + 1; // a section still loading must not reopen the panel
+    setPanel(null);
+    if (opener && opener.isConnected) {
+      opener.focus({ preventScroll: true });
+    }
+  }, []);
 
   const themeButton = (
     <button

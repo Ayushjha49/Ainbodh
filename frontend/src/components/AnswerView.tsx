@@ -26,7 +26,8 @@ interface Props {
   turn: Turn;
   filterLabel: string;
   unitOfAct: Record<string, string>;
-  openSource: (section: Section, partsList: string[][]) => void;
+  // opener = the button that was pressed, so focus can go back to it when the panel closes
+  openSource: (section: Section, partsList: string[][], opener: HTMLElement) => void;
   retry: () => void;
   askBothLaws: () => void;
 }
@@ -126,7 +127,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
           <span key={i} className="whitespace-nowrap">
             {words}
             {chipsForCitation(token.text, sources, unitOfAct).map((chip) => (
-              <Chip key={chip.source.index} chip={chip} onOpen={() => openSource(chip.source.section, [chip.parts])} />
+              <Chip key={chip.source.index} chip={chip} onOpen={(opener) => openSource(chip.source.section, [chip.parts], opener)} />
             ))}
           </span>
         );
@@ -145,7 +146,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
       return (
         <span key={i} className="whitespace-nowrap">
           {chips.map((chip) => (
-            <Chip key={chip.source.index} chip={chip} onOpen={() => openSource(chip.source.section, [chip.parts])} />
+            <Chip key={chip.source.index} chip={chip} onOpen={(opener) => openSource(chip.source.section, [chip.parts], opener)} />
           ))}
         </span>
       );
@@ -181,7 +182,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
           <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">Sources</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             {sources.map((source) => (
-              <SourceCard key={source.index} source={source} onOpen={() => openSource(source.section, source.partsList)} />
+              <SourceCard key={source.index} source={source} onOpen={(opener) => openSource(source.section, source.partsList, opener)} />
             ))}
           </div>
         </section>
@@ -206,7 +207,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
             <ul className="mt-1 space-y-0.5">
               {result.sections_given.map((section) => (
                 <li key={section.label}>
-                  <button type="button" onClick={() => openSource(section, [])} className="text-left hover:underline">
+                  <button type="button" onClick={(event) => openSource(section, [], event.currentTarget)} className="text-left hover:underline">
                     {section.act_name}, {section.heading}
                     {section.cited && <span className="text-crimson-700 dark:text-crimson-300"> · cited</span>}
                   </button>
@@ -220,13 +221,13 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
   );
 }
 
-function Chip({ chip, onOpen }: { chip: ChipData; onOpen: () => void }) {
+function Chip({ chip, onOpen }: { chip: ChipData; onOpen: (opener: HTMLElement) => void }) {
   const source = chip.source;
   const name = source.section.label + chip.parts.map((part) => "(" + part + ")").join("");
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onClick={(event) => onOpen(event.currentTarget)}
       title={name}
       aria-label={"Source " + source.index + ": " + name}
       className="mx-0.5 inline-flex h-[1.35rem] min-w-[1.35rem] -translate-y-px items-center justify-center rounded-md bg-navy-100 px-1 align-middle text-[11.5px] font-semibold text-navy-800 transition-colors hover:bg-crimson-700 hover:text-white dark:bg-navy-800 dark:text-navy-100 dark:hover:bg-crimson-600"
@@ -236,7 +237,7 @@ function Chip({ chip, onOpen }: { chip: ChipData; onOpen: () => void }) {
   );
 }
 
-function SourceCard({ source, onOpen }: { source: Source; onOpen: () => void }) {
+function SourceCard({ source, onOpen }: { source: Source; onOpen: (opener: HTMLElement) => void }) {
   const section = source.section;
   // One cited sub-section goes in the title ("Section 45(7)"); several are listed in the panel
   let name = section.label.split(", ").slice(1).join(", ");
@@ -253,7 +254,7 @@ function SourceCard({ source, onOpen }: { source: Source; onOpen: () => void }) 
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onClick={(event) => onOpen(event.currentTarget)}
       className="group flex flex-col rounded-xl border border-stone-200 bg-white p-4 text-left transition hover:border-navy-300 hover:shadow-sm dark:border-navy-700 dark:bg-navy-900 dark:hover:border-navy-500"
     >
       <span className="flex items-center gap-2 text-xs text-navy-500 dark:text-navy-300">
@@ -295,7 +296,7 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
               <button
                 key={section.label}
                 type="button"
-                onClick={() => openSource(section, [])}
+                onClick={(event) => openSource(section, [], event.currentTarget)}
                 className="rounded-full border border-navy-200 bg-white px-3 py-1.5 text-left text-sm text-navy-800 hover:border-navy-400 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
               >
                 {section.label.split(", ").slice(1).join(", ")} · {section.title}
