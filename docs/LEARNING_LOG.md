@@ -1439,7 +1439,7 @@ Six labels changed, all from Partly correct to Correct & supported: rows 2 (the 
 
 **Problems and caveats:**
 - **Ayush knew which round was "after".** Fix: a hidden relabel. The 6 changed questions give 12 answers (both runs), mixed in a fixed random order (`hidden` mode; order saved in `eval/hidden_order_<labeller>.json`; `reveal` mode compares). Limit: the format can still give a run away (bullet lists, "Provided that…").
-- **Option B changed two things in rule 4:** it asked for conditions and related clauses, and it dropped "short" ("Keep the answer short and in plain English" became "Keep the answer in plain English, and leave out clauses…"). The longer answers may come partly from losing "short". I wrote the rule and missed this when I proposed it.
+- **Option B changed two things in rule 4:** it asked for conditions and related clauses, and it dropped "short" ("Keep the answer short and in plain English" became "Keep the answer in plain English, and leave out clauses…"). The longer answers may come partly from losing "short". I wrote the rule and missed this when I proposed it. **Follow-up (not now):** option B with "Keep the answer short" put back, on the same 15 ids, labelled hidden. That separates the two effects: does the gain stay while answers get shorter?
 - **Less plain English:** 22 of 86 answers are more than twice as long, and some copy the clause almost word for word (row 2 quotes 20(3) with its "Provided that").
 - **Timeouts seen for real:** 6 calls hit the limit and were retried successfully (waits 60–120 s, left out of latency). Row 73 was a slow but working answer (80 s, 178 tokens) that the old 30 s limit would have cut off. Without those six, total p95 is 13.4 s (10.9 s before).
 
@@ -1468,3 +1468,5 @@ Still missed: Labour 83 (vocabulary), 94 (crowding; harmful under All), 120 (cro
 **Interview version:**
 Hand labels showed my Constitution answers were true but incomplete, and the missing provisos were already in the context, so I changed the prompt, not the search: correct and supported answers rose from 2 to 8 of 15 at about 6% more cost.
 Because I knew which answers were new, I set up a hidden relabel before trusting the gain.
+
+**Stage 3 closed (24 Dec 2026, Ayush approved).** Next: the hidden relabel's result, then the Stage 4 plan (agentic RAG in plain Python, targeting Labour 83, 94, 120 and Constitution 7, 13).
