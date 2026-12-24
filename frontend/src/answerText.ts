@@ -142,7 +142,8 @@ function partsText(parts: string[]): string {
 }
 
 // The short text on a citation button: "77(5)", or "Sec. 77(5)" / "Art. 17(2)" when the answer
-// cites both laws. Schedules always say "Sch." (so "Sch. 5" is never mistaken for Article 5),
+// cites both laws. A whole section always says "Sec. 31" / "Art. 34" (a bare "31" looks like
+// a footnote number). Schedules always say "Sch." (so "Sch. 5" is never mistaken for Article 5),
 // and the Preamble is "Preamble".
 export function shortLabel(section: Section, parts: string[], unitOfAct: Record<string, string>, bothLaws: boolean): string {
   const unit = unitOfSection(section.number, unitOfAct[section.act]);
@@ -152,7 +153,10 @@ export function shortLabel(section: Section, parts: string[], unitOfAct: Record<
   if (unit.unit === "Schedule") {
     return "Sch. " + unit.number + partsText(parts);
   }
-  const prefix = bothLaws ? (unit.unit === "Section" ? "Sec. " : "Art. ") : "";
+  let prefix = "";
+  if (bothLaws || parts.length === 0) {
+    prefix = unit.unit === "Section" ? "Sec. " : "Art. ";
+  }
   return prefix + unit.number + partsText(parts);
 }
 
@@ -162,7 +166,7 @@ export function fullLabel(section: Section, parts: string[]): string {
 }
 
 // The short labels a source card shows: the same text as its buttons, so the card can be
-// matched by reading alone ("77(5)", "77(6)"); a section cited as a whole shows "77".
+// matched by reading alone ("77(5)", "77(6)"); a section cited as a whole shows "Sec. 77".
 export function cardLabels(source: Source, unitOfAct: Record<string, string>, bothLaws: boolean): string[] {
   const labels: string[] = [];
   if (source.wholeCited || source.partsList.length === 0) {

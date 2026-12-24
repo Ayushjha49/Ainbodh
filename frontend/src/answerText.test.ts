@@ -136,12 +136,14 @@ test("what the scoring counts does not change: citedKeys still gives one key per
   assert.deepEqual([...citedKeys("[Section 77(5), 77(6)]", "labour")], ["77"]);
 });
 
-test("button labels: the place in the law, with Sec. / Art. only when both laws are cited", () => {
+test("button labels: the place in the law; Sec. / Art. when both laws are cited or no sub-section is named", () => {
   const s77 = section("labour", "77");
   const a17 = section("constitution", "17");
   assert.equal(shortLabel(s77, ["5"], UNITS, false), "77(5)");
   assert.equal(shortLabel(s77, ["1", "a"], UNITS, false), "77(1)(a)");
-  assert.equal(shortLabel(s77, [], UNITS, false), "77");
+  assert.equal(shortLabel(s77, [], UNITS, false), "Sec. 77");
+  assert.equal(shortLabel(s77, [], UNITS, true), "Sec. 77");
+  assert.equal(shortLabel(a17, [], UNITS, false), "Art. 17");
   assert.equal(shortLabel(s77, ["5"], UNITS, true), "Sec. 77(5)");
   assert.equal(shortLabel(a17, ["2"], UNITS, true), "Art. 17(2)");
   assert.equal(shortLabel(section("constitution", "Schedule 5"), [], UNITS, false), "Sch. 5");
@@ -160,7 +162,7 @@ test("both laws are detected from the cited sources, not from the filter", () =>
 test("a source card shows the same labels as its buttons", () => {
   const answer = "Whole [Section 77]. Parts [Section 77(5)] and [Section 77(6)].";
   const sources = numberSources(answer, [section("labour", "77")], UNITS);
-  assert.deepEqual(cardLabels(sources[0], UNITS, false), ["77", "77(5)", "77(6)"]);
+  assert.deepEqual(cardLabels(sources[0], UNITS, false), ["Sec. 77", "77(5)", "77(6)"]);
   const onlyParts = numberSources("[Section 77(6)]", [section("labour", "77")], UNITS);
   assert.deepEqual(cardLabels(onlyParts[0], UNITS, false), ["77(6)"]);
 });
