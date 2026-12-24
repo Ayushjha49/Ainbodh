@@ -1469,4 +1469,6 @@ Still missed: Labour 83 (vocabulary), 94 (crowding; harmful under All), 120 (cro
 Hand labels showed my Constitution answers were true but incomplete, and the missing provisos were already in the context, so I changed the prompt, not the search: correct and supported answers rose from 2 to 8 of 15 at about 6% more cost.
 Because I knew which answers were new, I set up a hidden relabel before trusting the gain.
 
+**Hidden relabel result (Ayush):** option B 6 of 6 Correct & supported, standard rules 0 of 6, harmful 0 for both; all 12 hidden labels equal the open labels. By the fixed rule, **option B wins** and is now the Constitution filter's default (`prompting.DEFAULT_RULE_SET`). Labour and "All" rules are byte for byte unchanged (a test checks their sha256). `eval_answers.py` now refuses to resume a file whose saved answers used other rules, so the old Constitution file (standard rules) can't be mixed with new answers; a non-default rule set needs a tag. README updated: Constitution numbers for 108 questions and the 15-answer sample, marked as small.
+
 **Stage 3 closed (24 Dec 2026, Ayush approved).** Next: the hidden relabel's result, then the Stage 4 plan (agentic RAG in plain Python, targeting Labour 83, 94, 120 and Constitution 7, 13).
