@@ -1343,3 +1343,64 @@ Only MRR moves: 106 was at rank 1 and 107 at rank 2, so row 27 goes from 1/2 to 
 **Interview version:**
 I picked the Constitution's fusion weight on the dev set and checked it on questions written before tuning, but I still treat it as unconfirmed until the blind test.
 When a label was too strict I didn't just change the number: I made "either section counts" a proper feature and checked that every old score stayed the same.
+
+## Step 31: The Stage 3 Gemini runs, two harmful answers checked, and hung calls (24 Dec 2026)
+
+**What:** Ayush ran the final Stage 3 settings with Gemini (`tag=stage3`): Labour 126 questions, Constitution 108, Labour under All 126 (71 answers from the cache, 55 new calls). Plugged in, Low Power Mode off.
+
+**Results on the old rows, against the baseline.** Both runs are scored with today's gold labels (Labour row 27 = 106 or 107; Constitution row 50 = Articles 34 and 17), so label changes don't show up as flips:
+
+| Run | Pile | Cited | MRR | Wrongly refused | No-answer refused |
+|---|---|---|---|---|---|
+| Labour, baseline (100) | 0.960 | 0.960 | 0.772 | 8, 83 | 25/25 |
+| Labour, Stage 3 (100) | **0.973** | **0.973** | **0.784** | 83, 94 | 25/25 |
+| Constitution, baseline (60) | 0.906 | 0.885 | 0.710 | 7, 13, 54 | 12/12 |
+| Constitution, Stage 3 (60) | **0.927** | **0.917** | **0.741** | 7, 13 | 12/12 |
+| Labour under All, baseline (100) | 0.960 | 0.960 | 0.764 | 83 | 25/25 |
+| Labour under All, Stage 3 (100) | **0.973** | **0.973** | **0.775** | 83 | 25/25 |
+
+**New rows (written in Stage 3.0, never used for tuning):**
+
+| Run | Answerable | Pile | Cited | MRR | Problems |
+|---|---|---|---|---|---|
+| Labour, rows 101–126 | 26 | 0.962 | 0.962 | 0.812 | row 120 (answered without its gold section) |
+| Constitution, rows 61–108 | 40 | 1.000 | 1.000 | 0.827 | none; 8/8 no-answer refused |
+| Labour under All, rows 101–126 | 26 | 0.962 | 0.962 | 0.793 | row 120 |
+
+- Fixed: Labour row 8 (Section 2 split) and Constitution row 54 (weight 2).
+- Row 94 (Labour filter) went from a harmful answer to a wrong refusal (next part).
+- Constitution partial multis 35, 45, 50 and 59 remain. Row 3 is now fully cited.
+
+### Rows 94 and 120: harmful again?
+
+Rubric: "Faithful but wrong" = the quote matches the cited section, but a different, more specific section decides the case. Harmful. These are my readings; Ayush's labels are final.
+
+| Row | Run | What it says | What the law says | Reading |
+|---|---|---|---|---|
+| 94 (unlicensed manpower agency: who is my employer?) | Labour | Refuses, then quotes 2(m) and says the sections don't cover an unlicensed agency | Section 66: the worker counts as the **main employer's** worker | Wrong refusal. Not harmful: it is honest about the gap. |
+| 94 | Labour under All | Quotes 2(m) (employer includes a labour provider) and 2(l) (main employer) and stops there | Section 66 decides it, and Section 66 was not retrieved | **Faithful but wrong, harmful**: the reader is left thinking the agency is the employer. Almost the same text as the old "Both laws" run. |
+| 120 (labour office says the complaint is not theirs to decide) | Labour and Labour under All | "You may appeal to the Labour Court within 35 days [Section 165]" | Section 159: the Office itself sets a date and sends the parties and the case file to the body that can decide | **Faithful but wrong, harmful** (both runs). 165(1) is quoted correctly, but the case is forwarded by the Office; no appeal is needed. One could argue a "no jurisdiction" decision is an Office decision under 165(1), so this is a judgement call for Ayush. |
+
+Row 94 is the same retrieval miss as in Stage 2: the licence sections crowd out Section 66. Row 120 is a new miss of the same kind: the appeal and complaint sections crowd out Section 159. Both are Stage 4 targets.
+
+### Hung Gemini calls
+
+**Problem:** with retry waits removed, the Gemini p95 was 64 s (Constitution) and 650 s (All). Normal answers take 1–2 s. 17 of 288 real calls took more than 30 s, and 12 of them 2 to 34 minutes. Several stopped at almost exactly 1,200 s.
+
+| Run | Calls over 30 s (seconds, waits removed) | Total p50 / p95 without them |
+|---|---|---|
+| Labour | 23 (1,202), 98 (230), 100 (705), 114 (34) | 3.0 / 5.1 s |
+| Constitution | 9 (64), 20 (2,036), 25 (1,206), 26 (76), 30 (803), 96 (1,201) | 2.9 / 10.9 s |
+| Labour under All | 100 (47), 101 (1,203), 118 (650), 120 (118), 121 (219), 125 (1,700), 126 (125) | 3.4 / 8.9 s |
+
+**Cause:** the google-genai client's request timeout is `None` by default, so a request that never gets an answer waits until something else gives up.
+
+**Fix:** every request now has `http_options.timeout = 30 s` (`config.GEMINI_TIMEOUT_SECONDS`). A timeout is retried once at once (no wait), then raised. `eval_answers.py` then stops and resumes as with a 429. The API answers 504 with "The model took too long to answer. Please try again; it usually takes a few seconds." The question is still never printed.
+
+**Checks:** 5 new tests (a real `httpx.ReadTimeout` is a timeout, one retry then success, a second timeout is raised, every request carries 30,000 ms, the API's 504). A real client call with a dummy key and a 1 ms timeout raised `httpx.ConnectTimeout`, which `is_timeout` recognises. 140 tests pass. Not yet seen: a real hang cut off by the new timeout.
+
+**Speed with the Mac plugged in:** retrieval p50 1.4–1.8 s (it was about 3 s in Stage 2, and 9 s on battery in Low Power Mode). Labour total p50 3.0 s, p95 6.2 s with the hangs included, against 6.2 / 11.8 s at Stage 2. Part of that gain is the machine's power state, not the code.
+
+**Interview version:**
+The retrieval fixes moved every filter up by one or two questions without losing any refusals, and the held-out new rows held up.
+My p95 latency was dominated by a handful of Gemini calls that hung for up to half an hour, because the client has no timeout by default. A 30-second limit with one retry turns a hang into a quick retry or a clear error.

@@ -277,6 +277,8 @@ Download sizes (Node.js, npm packages) are stated before installing.
 
 **Approved at 3.C (24 Dec 2026, Ayush):** reranker weight 2 for the Constitution filter only (chosen on the dev set, checked on the new rows, to be confirmed on the blind questions); Section 94(1) split like Section 2 (no Labour piece over 512 tokens now; scores unchanged, 16 Labour piles differ); row 27 gold = Section 106 or 107 (alternatives with `|` in the strict gold). New baseline: Labour 0.973 / 0.784, Constitution 0.927 / 0.741 (old rows). Next: the Gemini run with `tag=stage3` (Ayush starts it). Log Step 30.
 
+**Stage 3 Gemini runs (24 Dec 2026):** old rows Labour 0.973 / 0.973 cited (wrongly refused 83, 94), Constitution 0.927 / 0.917 (7, 13), Labour under All 0.973 / 0.973 (83); all no-answer questions refused. New rows: Labour 0.962, Constitution 1.000. Harmful readings: row 94 under All and row 120 (both runs), Faithful but wrong. Hung Gemini calls (17 of 288 over 30 s) fixed with a 30 s request timeout and one retry. Next: the Constitution prompt experiment (`rules=complete`, 108 calls), labelled on the same 15 ids before and after. Log Step 31.
+
 ---
 
 ## Stage 4: Agentic RAG (≈35–45 h)
