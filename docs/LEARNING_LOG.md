@@ -1443,7 +1443,7 @@ Six labels changed, all from Partly correct to Correct & supported: rows 2 (the 
 - **Less plain English:** 22 of 86 answers are more than twice as long, and some copy the clause almost word for word (row 2 quotes 20(3) with its "Provided that").
 - **Timeouts seen for real:** 6 calls hit the limit and were retried successfully (waits 60–120 s, left out of latency). Row 73 was a slow but working answer (80 s, 178 tokens) that the old 30 s limit would have cut off. Without those six, total p95 is 13.4 s (10.9 s before).
 
-**Decision (pending the hidden relabel):** keep option B for the Constitution filter if the hidden labels confirm most of the gain; the default stays the standard rules until then. The Labour prompt is not changed: a possible future experiment (Labour has 23 "Partly correct" of 73 in the Stage 2 labels).
+**Decision rule, fixed before any hidden label (Ayush):** keep option B for the Constitution filter if, in the hidden labels, the "after" answers get more Correct & supported than the "before" answers and no more harmful ones. Otherwise keep the standard rules. The default stays the standard rules until the hidden labels are done. The Labour prompt is not changed: a possible future experiment (Labour has 23 "Partly correct" of 73 in the Stage 2 labels).
 
 ### Stage 3 summary
 
