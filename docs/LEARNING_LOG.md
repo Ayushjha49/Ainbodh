@@ -1403,6 +1403,8 @@ Row 94 is the same retrieval miss as in Stage 2: the licence sections crowd out 
 
 **Checks:** 5 new tests (a real `httpx.ReadTimeout` is a timeout, one retry then success, a second timeout is raised, every request carries 30,000 ms, the API's 504). A real client call with a dummy key and a 1 ms timeout raised `httpx.ConnectTimeout`, which `is_timeout` recognises. 140 tests pass. Not yet seen: a real hang cut off by the new timeout.
 
+**Change (Ayush):** stopping after one retry is right for the web app, but it meant restarting eval runs by hand. Now only `eval_answers.py` waits after a timeout like after a 503 (1, 2, 4, 8, 16 minutes, printing "Gemini timed out, waiting N minute(s), then trying again") and stops at the 6th timeout in a row on one question, with the usual resume message. The web app (`/ask`) keeps 30 s, one quick retry, then the 504. Waits stay out of latency. The 30 s of each timed-out try is still counted, because a user would wait that long too. 4 new tests; 144 pass.
+
 **Speed with the Mac plugged in:** retrieval p50 1.4–1.8 s (it was about 3 s in Stage 2, and 9 s on battery in Low Power Mode). Labour total p50 3.0 s, p95 6.2 s with the hangs included, against 6.2 / 11.8 s at Stage 2. Part of that gain is the machine's power state, not the code.
 
 **Interview version:**
