@@ -14,6 +14,8 @@ export interface PanelState {
 interface Props {
   state: PanelState | null; // null = closed
   onClose: () => void;
+  docked: boolean; // true = beside the answer on a wide screen, false = over the page
+  dockedWidth: string;
 }
 
 const SOURCE_NOTE: Record<string, string> = {
@@ -61,9 +63,11 @@ function groupParagraphs(count: number, isCited: (i: number) => boolean): { cite
   return groups;
 }
 
-// The exact law text, in a panel that slides in from the right (full screen on a phone)
-export default function LawPanel({ state, onClose }: Props) {
+// The exact law text, in a panel that slides in from the right (full screen on a phone).
+// On a wide screen it is docked beside the answer, with no backdrop.
+export default function LawPanel({ state, onClose, docked, dockedWidth }: Props) {
   const firstCited = useRef<HTMLParagraphElement>(null);
+  const textArea = useRef<HTMLDivElement>(null);
   const isOpen = state !== null;
   const section = state?.section ?? null;
 
@@ -91,12 +95,21 @@ export default function LawPanel({ state, onClose }: Props) {
   const isCited = (i: number) => ranges.some((range) => i >= range[0] && i <= range[1]);
   const firstCitedIndex = ranges.length > 0 ? Math.min(...ranges.map((range) => range[0])) : -1;
 
-  // Bring the cited sub-section into view once the text is there
+  // Bring the cited sub-section into view once the text is there.
+  // Only the panel's own text area scrolls (scrollIntoView could also move the page behind it).
   useEffect(() => {
-    if (firstCited.current) {
-      firstCited.current.scrollIntoView({ block: "center", behavior: "smooth" });
+    const area = textArea.current;
+    const cited = firstCited.current;
+    if (!area) {
+      return;
     }
-  }, [section?.label, JSON.stringify(state?.partsList)]);
+    if (!cited) {
+      area.scrollTo({ top: 0 });
+      return;
+    }
+    const middle = cited.offsetTop + cited.offsetHeight / 2;
+    area.scrollTo({ top: Math.max(0, middle - area.clientHeight / 2), behavior: "smooth" });
+  }, [section?.label, section?.text, JSON.stringify(state?.partsList)]);
 
   return (
     <>
@@ -104,15 +117,17 @@ export default function LawPanel({ state, onClose }: Props) {
         onClick={onClose}
         className={
           "fixed inset-0 z-30 bg-navy-950/25 backdrop-blur-[1px] transition-opacity duration-200 " +
-          (isOpen ? "opacity-100" : "pointer-events-none opacity-0")
+          (isOpen && !docked ? "opacity-100" : "pointer-events-none opacity-0")
         }
       />
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={section ? section.label : "Law text"}
+        style={docked ? { width: dockedWidth } : undefined}
         className={
-          "fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-white shadow-2xl transition-transform duration-300 ease-out sm:w-[36rem] dark:bg-navy-900 " +
+          "fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-white transition-transform duration-300 ease-out sm:w-[36rem] dark:bg-navy-900 " +
+          (docked ? "border-l border-stone-200 dark:border-navy-700 " : "shadow-2xl ") +
           (isOpen ? "visible translate-x-0" : "invisible translate-x-full")
         }
       >
@@ -151,7 +166,7 @@ export default function LawPanel({ state, onClose }: Props) {
           )}
         </header>
 
-        <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7">
+        <div ref={textArea} className="relative flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
           {state?.loading && (
             <div className="space-y-3" aria-label="Loading the law text">
               {[92, 100, 85, 96, 70].map((width, i) => (

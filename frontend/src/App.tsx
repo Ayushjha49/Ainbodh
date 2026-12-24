@@ -16,6 +16,24 @@ import StartScreen from "./components/StartScreen.tsx";
 const SAVED_FILTER_KEY = "ainbodh-act";
 const SAVED_THEME_KEY = "ainbodh-theme";
 
+// From this width the law panel sits beside the answer instead of over it
+const WIDE_SCREEN_QUERY = "(min-width: 1280px)";
+const DOCKED_PANEL_WIDTH = "36rem";
+
+// True while the window is at least 1280px wide (updates when the window is resized)
+function useWideScreen(): boolean {
+  const [wide, setWide] = useState(window.matchMedia(WIDE_SCREEN_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia(WIDE_SCREEN_QUERY);
+    function onChange() {
+      setWide(query.matches);
+    }
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return wide;
+}
+
 function savedFilter(): ActFilterId {
   const saved = localStorage.getItem(SAVED_FILTER_KEY);
   if (saved === "labour" || saved === "constitution" || saved === "all") {
@@ -37,6 +55,9 @@ export default function App() {
   // gets bottom space equal to the bar's real height (plus a little extra)
   const inputBar = useRef<HTMLDivElement>(null);
   const [barHeight, setBarHeight] = useState(0);
+  const wide = useWideScreen();
+  // Docked: the panel is open on a wide screen, so the page makes room for it
+  const docked = wide && panel !== null;
 
   const hasTurns = turns.length > 0;
   useEffect(() => {
@@ -149,7 +170,10 @@ export default function App() {
   const labelOf = (id: ActFilterId) => info.filters.find((f) => f.id === id)?.label ?? id;
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div
+      className="flex min-h-screen flex-col transition-[padding] duration-300 ease-out"
+      style={{ paddingRight: docked ? DOCKED_PANEL_WIDTH : 0 }}
+    >
       {turns.length === 0 ? (
         <>
           <div className="flex justify-end px-4 pt-3">{themeButton}</div>
@@ -205,7 +229,8 @@ export default function App() {
 
           <div
             ref={inputBar}
-            className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-stone-50 via-stone-50/95 to-transparent pt-8 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:from-navy-950 dark:via-navy-950/95"
+            style={{ right: docked ? DOCKED_PANEL_WIDTH : 0 }}
+            className="fixed inset-x-0 bottom-0 z-10 transition-[right] duration-300 ease-out bg-gradient-to-t from-stone-50 via-stone-50/95 to-transparent pt-8 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:from-navy-950 dark:via-navy-950/95"
           >
             <div className="mx-auto max-w-3xl px-4">
               <SearchBox
@@ -229,7 +254,7 @@ export default function App() {
       )}
 
       {turns.length === 0 && <Footer />}
-      <LawPanel state={panel} onClose={closePanel} />
+      <LawPanel state={panel} onClose={closePanel} docked={docked} dockedWidth={DOCKED_PANEL_WIDTH} />
     </div>
   );
 }
