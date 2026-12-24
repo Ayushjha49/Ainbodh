@@ -1284,3 +1284,62 @@ Neither variant finds a new Constitution section, and both drop Labour MRR below
 **Interview version:**
 I cached cross-encoder scores once and swept fusion weights and depths offline, so dozens of settings cost no model time. Splitting the oversized definitions section was the only change that helped everywhere.
 Trusting the reranker more helped the Constitution but hurt the Labour Act, so a single global weight was the wrong idea.
+
+## Step 30: Decisions at 3.C: the Constitution weight, Section 94, and row 27 (24 Dec 2026)
+
+**What:** three changes Ayush approved at the Stage 3 checkpoint. Each is a separate commit.
+
+### 1. Reranker weight 2 for the Constitution filter only
+
+`config.RERANK_WEIGHT = {"labour": 1, "constitution": 2, "all": 1}`. Under the Constitution filter, RRF gives a section 1/(60 + fast rank) + 2/(60 + reranker rank). Depth stays at 50, so there is no speed cost.
+
+**How it was chosen:** on the dev set (the original 60 rows). It was then checked on the 48 new rows, which were written before any tuning. **It still has to be confirmed on the blind questions at the end**, because the weight was picked by looking at dev numbers.
+
+| Constitution filter (official script) | Recall@10 | MRR |
+|---|---|---|
+| Old 60 rows, weight 1 | 0.906 | 0.710 |
+| Old 60 rows, weight 2 | **0.927** | **0.741** |
+| All 108 rows, weight 1 | 0.949 | 0.748 |
+| All 108 rows, weight 2 | **0.960** | **0.780** |
+| New rows only (held out), weight 1 → 2 | 1.000 → 1.000 | 0.793 → 0.827 |
+
+Row 54 is found now. Labour and "All" keep weight 1, and their results are unchanged (a weight of 1.0 is the same arithmetic as before).
+
+### 2. Section 94 split like Section 2
+
+Section 94(1) (the Labour Office's powers, clauses (a) to (q)) was the last Labour piece over the 512-token limit (693 tokens). The same expected-next-letter rule now cuts it into one piece per clause; sub-sections (2) and (3) are unchanged. Labour pieces: 572 → 588. **No Labour piece is over the limit now.**
+
+**Checks:** the 569 other pieces are identical and their vectors differ by 0.0; the new pieces join back to the original text; the Constitution pieces are unchanged.
+
+| Section 94 split | Labour old 100 | Labour 126 | Labour under All, old 100 | Constitution under All, All gold, old 60 |
+|---|---|---|---|---|
+| Before | 0.973/0.777 | 0.970/0.786 | 0.973/0.768 | 0.875/0.703 |
+| After | 0.973/0.777 | 0.970/0.786 | 0.973/0.768 | 0.875/0.703 |
+
+**What did change:** 16 of 126 Labour top-10 lists (7 only in order; in 9 one non-gold section swapped for another), and 3 Constitution lists under All. Section 94 now appears in 9 Labour top 10s instead of 5, mostly for inspector questions (16, 18, 112, 116) and once oddly (92, Armed Police). No gold section left a top 10. So the scores are the same, but Gemini sees a slightly different pile for those questions.
+
+### 3. Row 27: Section 106 or 107
+
+"How often does the government look again at the minimum wage?" Section 106(1) says the Ministry fixes the minimum wage "in every two years"; 107(4) says the committee starts its review every two years. Both answer it. The gold is now `106|107`: **either counts**.
+
+**Code:** the strict gold can now hold alternatives with `|`, the same syntax as the "All" gold. Scoring uses the group functions (a group counts once when any of its sections is found or cited). Without `|`, this is exactly the old recall and MRR: **all 660 saved answers score identically** with the old and new code. The reference answer now mentions 106(1) as well. Ayush's Stage 2 hand label for row 27 ("Correct & supported", citing both) is unchanged.
+
+| Labour filter | Old 100 | 126 |
+|---|---|---|
+| Row 27 = 107 only | 0.973/0.777 | 0.970/0.786 |
+| Row 27 = 106 or 107 | 0.973/**0.784** | 0.970/**0.791** |
+
+Only MRR moves: 106 was at rank 1 and 107 at rank 2, so row 27 goes from 1/2 to 1/1. Under All, Labour old 100: 0.973/0.768 → 0.973/0.775.
+
+**New retrieval baseline (before the Gemini run):**
+
+| Filter | Old rows | All rows |
+|---|---|---|
+| Labour | 0.973 / 0.784 | 0.970 / 0.791 |
+| Constitution | 0.927 / 0.741 | 0.960 / 0.780 |
+| Labour under All | 0.973 / 0.775 | 0.970 / 0.779 |
+| Constitution under All (All gold) | 0.875 / 0.703 | 0.929 / 0.742 |
+
+**Interview version:**
+I picked the Constitution's fusion weight on the dev set and checked it on questions written before tuning, but I still treat it as unconfirmed until the blind test.
+When a label was too strict I didn't just change the number: I made "either section counts" a proper feature and checked that every old score stayed the same.

@@ -275,6 +275,8 @@ Download sizes (Node.js, npm packages) are stated before installing.
 
 **Stage 3 status (24 Dec 2026):** 3.0 done (Labour 126 rows, Constitution 108). 3.2 kept: Section 2 split, Labour 0.973 / 0.777 (row 8 fixed). 3.6 and 3.7: no change helps the Labour Act; a higher reranker weight helps the Constitution filter only (open decision at 3.C). Reranker input (title or text only) dropped. 3.8: rows 13 and 83 need a rewrite (Stage 4). Details in log Steps 28–29.
 
+**Approved at 3.C (24 Dec 2026, Ayush):** reranker weight 2 for the Constitution filter only (chosen on the dev set, checked on the new rows, to be confirmed on the blind questions); Section 94(1) split like Section 2 (no Labour piece over 512 tokens now; scores unchanged, 16 Labour piles differ); row 27 gold = Section 106 or 107 (alternatives with `|` in the strict gold). New baseline: Labour 0.973 / 0.784, Constitution 0.927 / 0.741 (old rows). Next: the Gemini run with `tag=stage3` (Ayush starts it). Log Step 30.
+
 ---
 
 ## Stage 4: Agentic RAG (≈35–45 h)
