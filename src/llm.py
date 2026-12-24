@@ -24,13 +24,17 @@ def is_rate_limited(error):
 
 
 def is_timeout(error):
-    # No reply within GEMINI_TIMEOUT_SECONDS. The client raises httpx.ReadTimeout (or another
-    # httpx timeout); Python's own TimeoutError counts too. Checked by class name, so the tests
-    # can use simple fake errors.
+    # No reply within the time limit. Two ways it shows up:
+    #   - on our side: the client raises httpx.ReadTimeout (or another httpx timeout), or
+    #     Python's own TimeoutError. Checked by class name, so tests can use simple fake errors.
+    #   - on Google's side: the client sends our limit as the server's deadline
+    #     ("X-Server-Timeout"), and the server answers "504 DEADLINE_EXCEEDED" (question 3 of
+    #     the Constitution prompt experiment stopped twice on this).
     for error_class in type(error).__mro__:
         if "Timeout" in error_class.__name__:
             return True
-    return "timed out" in str(error).lower()
+    text = str(error)
+    return "timed out" in text.lower() or "DEADLINE_EXCEEDED" in text or "504" in text
 
 
 def is_daily_quota(error):

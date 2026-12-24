@@ -298,3 +298,36 @@ def test_web_app_default_still_retries_only_once_without_waiting(tmp_path):
         gemini.ask("QUESTION: x", "rules")
     assert client.models.calls == 2
     assert waits_used == []
+
+
+# ---------- The server's own deadline: the client sends our limit as "X-Server-Timeout" ----------
+
+def test_server_deadline_504_is_a_timeout():
+    # The message question 3 of the prompt experiment stopped on (twice)
+    error = Exception("504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}")
+    assert is_timeout(error)
+    assert not is_rate_limited(error)
+
+
+def test_eval_run_waits_after_a_server_deadline_then_succeeds():
+    waits_used = []
+    attempts = []
+
+    def deadline_once():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise Exception("504 DEADLINE_EXCEEDED")
+        return "ok"
+
+    assert call_with_backoff(deadline_once, [60], waits_used.append, timeout_waits=[60, 120]) == "ok"
+    assert waits_used == [60]
+
+
+def test_eval_runs_can_use_a_longer_limit_per_try(tmp_path):
+    import config
+    client = FakeClient()
+    gemini = GeminiLLM("fake-model", cache_path=str(tmp_path / "cache.json"), client=client,
+                       timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
+    gemini.ask("QUESTION: x", "rules")
+    assert client.models.last_config.http_options.timeout == 120000   # eval runs: 120 s
+    assert config.GEMINI_TIMEOUT_SECONDS == 30                        # web app stays at 30 s

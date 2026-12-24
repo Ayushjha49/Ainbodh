@@ -104,7 +104,10 @@ PAUSE_BETWEEN_QUESTIONS_SECONDS = 5        # free tier: 15 requests per minute, 
 RATE_LIMIT_WAIT_SECONDS = 60               # after a per-minute 429: wait once, try once more
 # The longest one Gemini request may take. The client's default is no limit at all, and in the
 # Stage 3 runs 17 of 288 calls took over 30 s, 12 of them 2 to 34 minutes (normal: 1-2 s; log Step 31).
-GEMINI_TIMEOUT_SECONDS = 30
+# The client also sends this limit to the server ("X-Server-Timeout"), which then answers
+# "504 DEADLINE_EXCEEDED" when it runs out: that counts as a timeout too (llm.is_timeout).
+GEMINI_TIMEOUT_SECONDS = 30                 # web app: a user should not wait longer
+EVAL_GEMINI_TIMEOUT_SECONDS = 120           # eval runs: let a slow but working answer finish
 TIMEOUT_RETRIES = 1                         # web app: after a timeout, try once more at once, then give up
 # Eval runs (eval_answers.py): after a timeout, wait like after a 503 and try again; the 6th timeout
 # in a row on one question stops the run (it resumes from there). Waits are left out of latency.

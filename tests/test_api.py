@@ -234,3 +234,12 @@ def test_gemini_timeout_gives_a_friendly_504(capsys):
     assert "took too long" in response.json()["detail"]
     printed = capsys.readouterr()
     assert "my secret question" not in printed.out + printed.err
+
+
+def test_server_deadline_gives_the_same_friendly_504():
+    pipelines = {f: FakePipeline(f, error=RuntimeError("504 DEADLINE_EXCEEDED")) for f in config.ACT_FILTERS}
+    client, _ = make_client(pipelines)
+    with client:
+        response = client.post("/ask", json={"question": "a question", "act_filter": "labour"})
+    assert response.status_code == 504
+    assert "took too long" in response.json()["detail"]

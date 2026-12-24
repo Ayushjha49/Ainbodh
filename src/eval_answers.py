@@ -19,6 +19,7 @@
 # Results go to eval/answers_<model>_top<k>[_mode][_tag].json. A stopped run
 # continues where it stopped. On 503 or a timeout it waits and retries (llm.py): 1, 2, 4, 8...
 # minutes; it stops on a daily 429, after the last 503 wait, or at the 6th timeout in a row.
+# Each try may take up to 120 s (the web app allows 30 s).
 
 import datetime
 import json
@@ -114,7 +115,8 @@ def run_info():
 # ---------- Load everything ----------
 system = pipeline.load_pipeline(mode, llm_model_name, dry_run=dry_run, use_cache=use_cache,
                                 temperature=temperature, act_filter=act_filter, rule_set=rule_set,
-                                timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS)
+                                timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
+                                timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
 questions = corpus.load_golden_set(act_id)
 
 # Load answers saved by an earlier run, so we do not repeat them
