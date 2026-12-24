@@ -38,10 +38,11 @@ const SEARCHING: Record<ActFilterId, string> = {
   all: "Searching the Labour Act and the Constitution…",
 };
 
-const NOT_COVERED: Record<ActFilterId, string> = {
-  labour: "The Labour Act doesn't cover this",
-  constitution: "The Constitution doesn't cover this",
-  all: "Neither law covers this",
+// A refusal means the search did not find an answer, not that the law is silent
+const NOT_FOUND: Record<ActFilterId, string> = {
+  labour: "We couldn't find this in the Labour Act",
+  constitution: "We couldn't find this in the Constitution",
+  all: "We couldn't find this in either law",
 };
 
 // One question and its answer in the thread
@@ -281,16 +282,17 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
           <CompassIcon />
         </span>
         <div>
-          <h3 className="text-lg font-semibold text-navy-950 dark:text-white">{NOT_COVERED[result.act_filter]}</h3>
+          <h3 className="text-lg font-semibold text-navy-950 dark:text-white">{NOT_FOUND[result.act_filter]}</h3>
           <p className="mt-1 text-[15px] leading-relaxed text-navy-700 dark:text-navy-100">
-            Ainbodh answers only from the text of the law, so rather than guess, it tells you when the law is silent.
+            Ainbodh answers only from the sections its search finds. It didn't find an answer there, but the law may still
+            cover this in another section.
             {explanation !== "" && " " + explanation}
           </p>
         </div>
       </div>
       {related.length > 0 && (
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">Sections we checked</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">Closest sections we found</p>
           <div className="flex flex-wrap gap-2">
             {related.map((section) => (
               <button
