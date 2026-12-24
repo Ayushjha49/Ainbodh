@@ -5,6 +5,7 @@
 //   (1), (2), (3) ...      clauses             (the expected-next-number rule again)
 //   (a), (b), (c) ...      sub-clauses
 //   (i), (ii), (iii) ...   items inside a sub-clause
+//   (1), (2), (3) ...      items inside a lettered item (Article 51's groups, Section 2(o))
 //   "Provided that", "Explanation", "1. Taplejung" (Schedule lists), "Province No. 2"
 // Every other line continues the paragraph above. A line ending in "-" is joined without a
 // space and keeps the hyphen: in these texts it is always a real hyphen ("sub-section").
@@ -84,10 +85,18 @@ export function reflowSection(text: string, title: string = ""): Paragraph[] {
   let inProviso = false;
   let inExplanation = false;
   let nextProvisoNumber = 1;
+  let nextProvisoLetter = 0;
+  let nextLetterItem = 0; // the next number in a numbered list inside a lettered item; 0 = none open
 
   for (const line of withoutHeading(lines, title)) {
     let start: Paragraph | null = null;
-    const marker = /^\(([0-9]+|[a-z]{1,4})\)/.exec(line);
+    let marker = /^\(([0-9]+|[a-z]{1,4})\)/.exec(line);
+    // A typo in the source: Article 39 has "5) No child shall ..." without the opening bracket.
+    // Accept it only when it is exactly the next clause number.
+    const missingBracket = /^([0-9]+)\)\s/.exec(line);
+    if (!marker && missingBracket && Number(missingBracket[1]) === nextNumber && !inProviso) {
+      marker = missingBracket;
+    }
 
     if (marker) {
       const label = marker[1];
@@ -98,11 +107,15 @@ export function reflowSection(text: string, title: string = ""): Paragraph[] {
           start = { kind: "provisoItem", marker: label, text: line };
           nextProvisoNumber = value + 1;
         } else if (
-          value === nextNumber ||
-          (value === 1 && lastMarkerKind === "subclause") ||
-          (inExplanation && value > nextNumber)
+          (lastMarkerKind === "subclause" && (value === 1 || value === nextLetterItem)) ||
+          (lastMarkerKind === "item" && nextLetterItem > 0 && value === nextLetterItem)
         ) {
-          // (1) may start again under a lettered group (Article 51).
+          // A numbered list inside a lettered item: Article 51 (a) Policies ... (1) (2) ... (b) (1) ...,
+          // Section 2 (o) "Employment period" ... (1) ... (4). The letters go on after it.
+          // The numbers may restart under each letter (Article 51) or run on (Schedule 1: (5), (b), (6)).
+          start = { kind: "item", marker: label, text: line };
+          nextLetterItem = value + 1;
+        } else if (value === nextNumber || (inExplanation && value > nextNumber)) {
           // After an Explanation the next clause may skip a number: in Section 85 the
           // two definitions stand where clause (2) would be, and the clauses go on at (3).
           inProviso = false;
@@ -111,10 +124,22 @@ export function reflowSection(text: string, title: string = ""): Paragraph[] {
           nextNumber = value + 1;
           nextLetter = 0;
           nextRoman = 0;
+          nextLetterItem = 0;
         }
-      } else if (inProviso) {
+      } else if (inProviso && label === letterAt(nextProvisoLetter)) {
         // a lettered list inside a proviso: keep it as part of the proviso
         start = { kind: "provisoItem", marker: label, text: line };
+        nextProvisoLetter = nextProvisoLetter + 1;
+      } else if (inProviso && nextLetter > 0 && label === letterAt(nextLetter)) {
+        // the next letter of the list the proviso interrupted: the proviso is over (Section 2: (e), proviso, (f))
+        inProviso = false;
+        inExplanation = false;
+        start = { kind: "subclause", marker: label, text: line };
+        nextLetter = nextLetter + 1;
+        nextRoman = 0;
+      } else if (inProviso) {
+        // not the next letter of either list: the end of a sentence like "(a) or (b), ipso facto ..."
+        // (Article 114(2)), so it is joined to the paragraph above
       } else if (label === letterAt(nextLetter)) {
         start = { kind: "subclause", marker: label, text: line };
         nextLetter = nextLetter + 1;
@@ -131,6 +156,7 @@ export function reflowSection(text: string, title: string = ""): Paragraph[] {
       inProviso = true;
       inExplanation = line.startsWith("Explanation");
       nextProvisoNumber = 1;
+      nextProvisoLetter = 0;
     } else if (/^\d+\.\s*\S/.test(line) || /^Province No\. \d+$/.test(line)) {
       start = { kind: "list", marker: null, text: line };
     }
@@ -154,6 +180,12 @@ const DEPTH: Record<ParagraphKind, number> = { clause: 1, subclause: 2, item: 3,
 // The paragraphs that a citation like 45(7) or 163(2)(d) points to: [first, last] (inclusive),
 // or null when it cannot be found (then nothing is highlighted).
 // A clause includes its provisos and its own sub-clauses, up to the next clause of the same depth.
+// Each part is looked for at the highest level where it appears (clause, then sub-clause, then
+// item). If that level has it more than once, the citation is unclear and nothing is highlighted:
+// Article 51(8) could be the (8) under (b), (c), (d) ... so the panel opens at the top instead.
+// A lettered item inside a proviso counts as a sub-clause of the clause above it: Article 114(2)(a).
+// Only after that clause is found, and only lettered ones (the numbered items of an Explanation
+// are definitions, not clauses: Section 10 has no clause (3)).
 export function findCited(paragraphs: Paragraph[], parts: string[]): [number, number] | null {
   if (parts.length === 0) {
     return null;
@@ -161,16 +193,28 @@ export function findCited(paragraphs: Paragraph[], parts: string[]): [number, nu
   let from = 0;
   let to = paragraphs.length - 1;
   let found = -1;
-  for (const part of parts) {
+  for (let partIndex = 0; partIndex < parts.length; partIndex++) {
+    const part = parts[partIndex];
+    const provisoLetterAllowed = partIndex > 0 && /^[a-z]+$/.test(part);
     found = -1;
+    let foundDepth = 0;
+    let matchesAtThatDepth = 0;
     for (let i = from; i <= to; i++) {
       const p = paragraphs[i];
-      if (p.marker === part && (p.kind === "clause" || p.kind === "subclause" || p.kind === "item")) {
+      const searchable = p.kind === "clause" || p.kind === "subclause" || p.kind === "item" || (p.kind === "provisoItem" && provisoLetterAllowed);
+      if (p.marker !== part || !searchable) {
+        continue;
+      }
+      const depth = p.kind === "provisoItem" ? DEPTH.subclause : DEPTH[p.kind];
+      if (found === -1 || depth < foundDepth) {
         found = i;
-        break;
+        foundDepth = depth;
+        matchesAtThatDepth = 1;
+      } else if (depth === foundDepth) {
+        matchesAtThatDepth = matchesAtThatDepth + 1;
       }
     }
-    if (found === -1) {
+    if (found === -1 || matchesAtThatDepth > 1) {
       return null;
     }
     from = found + 1;
@@ -183,6 +227,9 @@ export function findCited(paragraphs: Paragraph[], parts: string[]): [number, nu
 // proviso after the last sub-clause qualifies the whole clause.
 function endOf(paragraphs: Paragraph[], index: number): number {
   const startKind = paragraphs[index].kind;
+  if (startKind === "provisoItem") {
+    return index;
+  }
   const depth = DEPTH[startKind];
   let end = index;
   for (let i = index + 1; i < paragraphs.length; i++) {

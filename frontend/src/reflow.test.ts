@@ -106,3 +106,91 @@ test("the real Section 45(7) of the Labour Act is found", () => {
   assert.notEqual(cited, null);
   assert.equal(paragraphs[cited![0]].text.includes("fifteen days"), true);
 });
+
+// ---------- Lettered lists that continue after a proviso or a nested numbered list ----------
+
+function realUnit(file: string, number: string) {
+  const sections = JSON.parse(readFileSync(new URL("../../data/clean/" + file + ".json", import.meta.url), "utf8"));
+  const s = sections.find((x: { section_no: string }) => x.section_no === number);
+  return reflowSection(s.text, s.section_title);
+}
+
+function citedText(paragraphs: ReturnType<typeof reflowSection>, parts: string[]): string | null {
+  const range = findCited(paragraphs, parts);
+  if (range === null) {
+    return null;
+  }
+  return paragraphs.slice(range[0], range[1] + 1).map((p) => p.text).join(" ");
+}
+
+test("Section 2(m) is found: the proviso after (e) ends when (f) starts", () => {
+  const section2 = realUnit("labour_act_2074_ready", "2");
+  assert.equal(citedText(section2, ["m"])?.startsWith('(m) "Employer" means'), true);
+  assert.equal(citedText(section2, ["f"])?.startsWith("(f) “Prescribed”"), true);
+  assert.equal(citedText(section2, ["l"])?.startsWith('(l) "Main employer"'), true);
+  assert.equal(citedText(section2, ["x"])?.startsWith('(x) "Labour" means'), true);
+  // (e) keeps its proviso apart from (f): the proviso is a separate paragraph, not inside (f)
+  assert.equal(citedText(section2, ["f"])?.includes("Provided that"), false);
+});
+
+test("Section 2(o) owns its numbered list (1)-(4), and the letters go on with (p)", () => {
+  const section2 = realUnit("labour_act_2074_ready", "2");
+  const o = citedText(section2, ["o"]) ?? "";
+  assert.equal(o.startsWith('(o) "Employment period"'), true);
+  assert.equal(o.includes("(4) Period of leave taken for medical treatment"), true);
+  assert.equal(citedText(section2, ["o", "3"])?.startsWith("(3) Period of unpaid leave"), true);
+  assert.equal(citedText(section2, ["p"])?.startsWith("(p)"), true);
+});
+
+test("a lettered list after a proviso is found (Section 72(1)(e))", () => {
+  const section72 = realUnit("labour_act_2074_ready", "72");
+  assert.equal(citedText(section72, ["1", "e"])?.startsWith("(e) To prepare a manual"), true);
+});
+
+test("Article 51: the policy groups (a) to (n) each own their numbered list", () => {
+  const article51 = realUnit("constitution_2072_ready", "51");
+  assert.equal(citedText(article51, ["h", "3"])?.startsWith("(3)"), true);
+  assert.equal(citedText(article51, ["i"])?.startsWith("(i) Policies relating to Labour and Employment"), true);
+});
+
+test("an unclear citation highlights nothing: Article 51(8) could be the (8) of several groups", () => {
+  const article51 = realUnit("constitution_2072_ready", "51");
+  assert.equal(findCited(article51, ["8"]), null);
+  // the same number under one named group is clear
+  assert.equal(citedText(article51, ["h", "8"])?.startsWith("(8)"), true);
+});
+
+test("a bare letter that several clauses have is unclear too (Section 163(a)), but 163(2)(a) is clear", () => {
+  const section163 = realUnit("labour_act_2074_ready", "163");
+  assert.equal(findCited(section163, ["a"]), null);
+  assert.notEqual(findCited(section163, ["2", "a"]), null);
+});
+
+test("(1) that is both a main clause and a nested item: the main clause wins", () => {
+  // No real section has this, so a small made-up one: clause (1), lettered (a) with its own (1), clause (2)
+  const text = "9. Example: (1) The main clause one.\n(a) A lettered group:\n(1) a nested item one,\n(2) a nested item two.\n(2) The main clause two.";
+  const paragraphs = reflowSection(text, "Example");
+  assert.deepEqual(paragraphs.map((p) => p.kind + ":" + p.marker), ["clause:1", "subclause:a", "item:1", "item:2", "clause:2"]);
+  assert.equal(citedText(paragraphs, ["1"])?.startsWith("(1) The main clause one."), true);
+  assert.equal(citedText(paragraphs, ["1", "a", "1"]), "(1) a nested item one,");
+  assert.equal(citedText(paragraphs, ["2"]), "(2) The main clause two.");
+});
+
+test("Schedule 1 numbers its steps straight through the lettered groups", () => {
+  const schedule1 = realUnit("constitution_2072_ready", "Schedule 1");
+  assert.equal(citedText(schedule1, ["6"])?.startsWith("(6) From AB mark off AH"), true);
+  assert.equal(citedText(schedule1, ["b"])?.startsWith("(b) Method of making the moon"), true);
+});
+
+test("Article 39(5) is found although the source text has '5)' without its bracket", () => {
+  const article39 = realUnit("constitution_2072_ready", "39");
+  assert.equal(citedText(article39, ["5"])?.startsWith("5) No child shall be subjected to child marriage"), true);
+  assert.equal(citedText(article39, ["10"])?.startsWith("(10) Any act contrary"), true);
+});
+
+test("a lettered item inside a proviso is found under its clause (Article 114(2)(b))", () => {
+  const article114 = realUnit("constitution_2072_ready", "114");
+  assert.equal(citedText(article114, ["2", "b"])?.startsWith("(b) May be repealed"), true);
+  // "(a) or (b), ipso facto ..." is the end of (c)'s sentence, not a new item
+  assert.equal(citedText(article114, ["2", "c"])?.includes("(a) or (b), ipso facto"), true);
+});
