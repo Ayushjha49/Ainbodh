@@ -240,8 +240,25 @@ Run every command from the project folder. Most commands take `act=labour` or `a
 | `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf` | Full evaluation on the 100 Labour questions (`act=` / `filter=` as above); resumes if stopped | up to 100 |
 | `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf dry` | Re-check and re-score a saved run | 0 |
 | `python src/compare.py <run A> <run B>` | Scoreboard for two saved runs, and every question that changed | 0 |
-| `python src/app.py` | The older Gradio demo for the Labour Act (needs `pip install gradio==6.34.0`) | 1 per question |
 | `python -m pytest` | Tests | 0 |
+
+**Legacy (the older Gradio demo, replaced by the web app above):**
+
+| Command | What it does | Gemini calls |
+|---|---|---|
+| `python src/app.py` | The Gradio demo for the Labour Act (logic in `src/demo.py`; needs `pip install gradio==6.34.0`) | 1 per question |
+| `python src/make_space.py` | Builds the folder for that demo's Hugging Face Space (`../nepal-law-rag-space`); the Space is paused | 0 |
+
+**Development tools** (small scripts used while building; no Gemini calls; most read only the Labour Act):
+
+| Command | What it does |
+|---|---|
+| `python src/where_is_gold.py 15 83 94` | How deep in the fast-search results the right section is, for chosen questions |
+| `python src/try_reranker.py 15 75 86` | Where the right section ranks before and after reranking, for chosen questions |
+| `python src/peek.py 45` | Prints one Labour Act section with its chapter and pages |
+| `python src/random_section.py 5` | Picks random Labour Act sections not yet used in the dev set, for writing new questions |
+| `python src/show_answer.py 12` | Prints one answer from an early saved run (top 5 sections) |
+| `src/scratch/` | Early one-off scripts kept for the record (first embedding and search tests, model list) |
 
 The processed sections and the embeddings are already in `data/`, so the offline pipeline is only needed to rebuild them:
 
