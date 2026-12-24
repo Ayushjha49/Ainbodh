@@ -2,7 +2,7 @@
 
 import pytest
 
-from llm import call_with_backoff, is_daily_quota, is_rate_limited, GeminiLLM
+from llm import call_with_backoff, is_daily_quota, is_rate_limited, is_timeout, GeminiLLM
 
 
 class FakeUsage:
@@ -24,8 +24,12 @@ class FakeModels:
 
     def generate_content(self, model, contents, config):
         self.calls = self.calls + 1
+        self.last_config = config
         if len(self.errors) > 0:
-            raise Exception(self.errors.pop(0))
+            error = self.errors.pop(0)
+            if isinstance(error, Exception):
+                raise error
+            raise Exception(error)
         return FakeResponse("Answer [Section 31].")
 
 
@@ -183,3 +187,54 @@ def test_cache_key_depends_on_temperature(tmp_path):
     GeminiLLM("fake-model", cache_path=cache_path, client=client).ask("QUESTION: x", "rules")
     GeminiLLM("fake-model", temperature=0.0, cache_path=cache_path, client=client).ask("QUESTION: x", "rules")
     assert client.models.calls == 2
+
+
+
+# ---------- Timeouts: a request that never answers (Stage 3: calls hung for up to 34 minutes) ----------
+
+def test_real_httpx_timeout_is_a_timeout():
+    import httpx
+    assert is_timeout(httpx.ReadTimeout("The read operation timed out"))
+    assert is_timeout(TimeoutError())
+    assert not is_timeout(Exception("503 UNAVAILABLE"))
+    assert not is_timeout(Exception("429 RESOURCE_EXHAUSTED"))
+
+
+def test_timeout_is_retried_once_at_once_then_succeeds():
+    import httpx
+    waits_used = []
+    attempts = []
+
+    def hangs_once():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise httpx.ReadTimeout("The read operation timed out")
+        return "ok"
+
+    assert call_with_backoff(hangs_once, [60, 120], waits_used.append) == "ok"
+    assert len(attempts) == 2
+    assert waits_used == []   # no waiting after a timeout
+
+
+def test_second_timeout_is_raised():
+    import httpx
+    attempts = []
+
+    def always_hangs():
+        attempts.append(1)
+        raise httpx.ReadTimeout("The read operation timed out")
+
+    with pytest.raises(httpx.ReadTimeout):
+        call_with_backoff(always_hangs, [60, 120], lambda seconds: None)
+    assert len(attempts) == 2   # the first try + one retry
+
+
+def test_every_request_has_a_30_second_timeout(tmp_path):
+    import httpx
+    client = FakeClient(errors=[httpx.ReadTimeout("The read operation timed out")])
+    gemini = GeminiLLM("fake-model", cache_path=str(tmp_path / "cache.json"), client=client,
+                       sleep=lambda seconds: None)
+    reply = gemini.ask("QUESTION: x", "rules")
+    assert reply["text"] == "Answer [Section 31]."
+    assert client.models.calls == 2
+    assert client.models.last_config.http_options.timeout == 30000   # milliseconds

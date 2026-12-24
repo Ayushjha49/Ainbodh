@@ -211,6 +211,9 @@ def create_app(load_system=load_real_pipelines, daily_limit=None, serve_frontend
                 print("Answering failed:", type(error).__name__)
                 if llm.is_rate_limited(error):
                     raise HTTPException(status_code=429, detail="Too many questions right now. Please try again in a minute.")
+                if llm.is_timeout(error):
+                    raise HTTPException(status_code=504,
+                                        detail="The model took too long to answer. Please try again; it usually takes a few seconds.")
                 raise HTTPException(status_code=503, detail="Something went wrong while asking the model. Please try again later.")
         return build_answer_json(output, system, request.act_filter)
 

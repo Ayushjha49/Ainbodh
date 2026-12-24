@@ -221,3 +221,16 @@ def test_gemini_errors_are_friendly_and_never_print_the_question(capsys):
     assert limited.status_code == 429
     printed = capsys.readouterr()
     assert "my secret question" not in printed.out + printed.err
+
+
+
+def test_gemini_timeout_gives_a_friendly_504(capsys):
+    import httpx
+    pipelines = {f: FakePipeline(f, error=httpx.ReadTimeout("The read operation timed out")) for f in config.ACT_FILTERS}
+    client, _ = make_client(pipelines)
+    with client:
+        response = client.post("/ask", json={"question": "my secret question", "act_filter": "labour"})
+    assert response.status_code == 504
+    assert "took too long" in response.json()["detail"]
+    printed = capsys.readouterr()
+    assert "my secret question" not in printed.out + printed.err
