@@ -86,7 +86,8 @@ def load_pipeline(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use
     reranker = None
     if use_reranker:
         reranker = retrieval.load_reranker()
-    retriever = retrieval.Retriever(pieces, vectors, retrieval.load_embed_model(), reranker)
+    retriever = retrieval.Retriever(pieces, vectors, retrieval.load_embed_model(), reranker,
+                                    rerank_weight=config.RERANK_WEIGHT[act_filter])
     gemini = None
     if not dry_run:
         gemini = llm.GeminiLLM(llm_model_name, temperature=temperature, use_cache=use_cache)
@@ -107,6 +108,7 @@ def load_pipelines(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, us
     pipelines = {}
     for act_filter in config.ACT_FILTERS:
         pieces, vectors, section_by_key = corpus.load_act_data(act_filter)
-        retriever = retrieval.Retriever(pieces, vectors, embed_model, reranker)
+        retriever = retrieval.Retriever(pieces, vectors, embed_model, reranker,
+                                        rerank_weight=config.RERANK_WEIGHT[act_filter])
         pipelines[act_filter] = Pipeline(retriever, section_by_key, gemini, act_filter)
     return pipelines

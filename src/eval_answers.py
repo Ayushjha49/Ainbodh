@@ -97,6 +97,7 @@ def run_info():
         "top_k": top_k,
         "embed_model": config.EMBED_MODEL_NAME,
         "reranker": reranker_name,
+        "rerank_weight": system.retriever.rerank_weight,
         "act": act_id,
         "act_filter": act_filter,
         "date": datetime.date.today().isoformat(),

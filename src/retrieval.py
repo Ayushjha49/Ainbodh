@@ -53,17 +53,21 @@ def sections_in_order(positions, pieces):
     return sections
 
 
-def rrf_fuse(ranked_lists, constant=config.RRF_CONSTANT):
-    # Each section gets 1 / (constant + rank) from every list it appears in.
+def rrf_fuse(ranked_lists, constant=config.RRF_CONSTANT, weights=None):
+    # Each section gets weight / (constant + rank) from every list it appears in (weight 1 by default).
     # Returns [(section, score), ...], highest score first.
     # On a tie, the section seen first (first list first) stays in front.
+    if weights is None:
+        weights = [1.0] * len(ranked_lists)
     fused_score = {}
-    for ranked in ranked_lists:
+    for list_index in range(len(ranked_lists)):
+        ranked = ranked_lists[list_index]
+        weight = weights[list_index]
         for rank_index in range(len(ranked)):
             section = ranked[rank_index]
             if section not in fused_score:
                 fused_score[section] = 0.0
-            fused_score[section] = fused_score[section] + 1.0 / (constant + rank_index + 1)
+            fused_score[section] = fused_score[section] + weight / (constant + rank_index + 1)
 
     fused_sections = sorted(fused_score, key=fused_score.get, reverse=True)
     result = []
@@ -91,8 +95,9 @@ def pick_candidates(order, pieces, total, per_act=None):
 
 
 class Retriever:
-    def __init__(self, pieces, vectors, embed_model, reranker=None, candidates_per_act=None):
+    def __init__(self, pieces, vectors, embed_model, reranker=None, candidates_per_act=None, rerank_weight=1.0):
         self.pieces = pieces
+        self.rerank_weight = rerank_weight   # how much the reranker's list counts in RRF
         self.vectors = vectors
         self.embed_model = embed_model
         self.reranker = reranker
@@ -187,7 +192,7 @@ class Retriever:
             rerank_seconds = time.time() - start
             rerank_sections = sections_in_order(reranked_positions, self.pieces)
 
-            fused = rrf_fuse([fast_sections, rerank_sections])
+            fused = rrf_fuse([fast_sections, rerank_sections], weights=[1.0, self.rerank_weight])
             hits = []
             for section, fused_score in fused[:top_k]:
                 piece = piece_for_section[section]
@@ -215,4 +220,5 @@ def load_retriever(use_reranker, reranker_name=config.RERANKER_NAME, act_filter=
     # Per-Act candidates only matter when several Acts are searched
     if len(config.ACT_FILTERS[act_filter]) == 1:
         candidates_per_act = None
-    return Retriever(pieces, vectors, embed_model, reranker, candidates_per_act)
+    return Retriever(pieces, vectors, embed_model, reranker, candidates_per_act,
+                     rerank_weight=config.RERANK_WEIGHT[act_filter])

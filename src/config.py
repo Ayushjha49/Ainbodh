@@ -90,6 +90,10 @@ QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 RERANKER_NAME = "BAAI/bge-reranker-base"   # the ONLY place the reranker is named
 RERANK_CANDIDATES = 50   # pieces from the fast search that the reranker re-sorts
 RRF_CONSTANT = 60        # the k in 1 / (k + rank)
+# How much the reranker's list counts in RRF, per Act filter: w / (k + rank) instead of 1 / (k + rank).
+# Constitution = 2: chosen on the dev set (Stage 3, log Step 30) and checked on the new rows;
+# to be confirmed on the blind questions at the end. Weights above 1 hurt the Labour Act and "All".
+RERANK_WEIGHT = {"labour": 1.0, "constitution": 2.0, "all": 1.0}
 SEARCH_DEPTH = 30        # pieces looked at when picking one piece per section (dense mode)
 TOP_K = 10               # sections given to the LLM
 

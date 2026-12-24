@@ -34,6 +34,26 @@ def test_rrf_tie_keeps_first_seen_order():
     assert fused[0][0] == "X"
 
 
+def test_rrf_weight_counts_the_second_list_more():
+    # Weight 2 on list 2. A: rank 1 and rank 10 -> 1/61 + 2/70 = 0.0450
+    # B: rank 10 and rank 1 -> 1/70 + 2/61 = 0.0471, so B now wins (with weight 1 they tie)
+    list_1 = ["A"] + ["x" + str(i) for i in range(2, 10)] + ["B"]
+    list_2 = ["B"] + ["y" + str(i) for i in range(2, 10)] + ["A"]
+    fused = dict(rrf_fuse([list_1, list_2], weights=[1.0, 2.0]))
+    assert round(fused["A"], 4) == 0.0450
+    assert round(fused["B"], 4) == 0.0471
+    assert rrf_fuse([list_1, list_2], weights=[1.0, 2.0])[0][0] == "B"
+    assert rrf_fuse([list_1, list_2])[0][0] == "A"
+
+
+def test_rerank_weight_only_changes_the_constitution_filter():
+    import config
+    assert config.RERANK_WEIGHT["labour"] == 1.0
+    assert config.RERANK_WEIGHT["all"] == 1.0
+    assert config.RERANK_WEIGHT["constitution"] == 2.0
+    assert sorted(config.RERANK_WEIGHT) == sorted(config.ACT_FILTERS)
+
+
 def test_sections_in_order_keeps_each_section_once():
     pieces = [{"section_no": "5"}, {"section_no": "7"}, {"section_no": "5"}, {"section_no": "9"}]
     assert sections_in_order([2, 0, 1, 3], pieces) == ["5", "7", "9"]
