@@ -2,7 +2,7 @@
 
 **Ainbodh** (ऐन *ain*, "Act" + बोध *bodh*, "understanding") lets you ask a plain-English question about two of Nepal's laws: the **Labour Act 2074 (2017)** and the **Constitution of Nepal 2072 (2015)**. It finds the relevant sections or Articles, and Gemini answers **only from that text**, with a citation after each fact. If the law does not answer the question, it says so instead of guessing.
 
-![Ainbodh: an answer about notice periods, with the cited sub-sections of Section 144 highlighted in the law panel](docs/screenshot.png)
+![Ainbodh: an answer about who counts as the employer, with the cited definition, Section 2(m), highlighted in the law panel beside the answer](docs/screenshot.png)
 
 Built from scratch in plain Python (no RAG framework), with a FastAPI backend and a React page. Every design choice below was measured.
 
@@ -195,9 +195,9 @@ The web app is a FastAPI server (`src/api.py`) and a React page (`frontend/`, Re
 
 What the page does:
 - A start screen with the law picker inside the search box and example questions for each law. The page remembers the law you last chose.
-- Answers with numbered citation chips and source cards. Clicking one opens the law text beside the answer, in its paragraphs, with the cited sub-sections highlighted.
-- Refusals look calm, not like errors. They list the sections that were checked and offer to search both laws instead.
-- Follow-up questions in one thread (kept in memory only), dark mode (starts from your system setting), and a layout for phones.
+- Answers with citation buttons that name the place in the law, like "77(5)" or "Sec. 31", and source cards with the same labels. Clicking one opens the law text in its paragraphs, with the cited sub-section highlighted. On wide screens the law sits beside the answer; on smaller screens it opens over the page.
+- Refusals look calm, not like errors. They say the search found no answer (the law may still cover it in another section), show the closest sections it found, and offer to search both laws instead.
+- Several questions in one thread (kept in memory only; each question is answered on its own, without the earlier ones), dark mode (starts from your system setting), and a layout for phones.
 
 Build the page once (needs Node.js 22 or newer; the packages are about 90 MB on disk):
 
