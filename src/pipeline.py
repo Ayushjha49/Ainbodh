@@ -24,9 +24,12 @@ ANSWER_MODES = {
 
 
 class Pipeline:
-    def __init__(self, retriever, section_by_number, llm=None, act_filter="labour", rule_set="standard"):
+    def __init__(self, retriever, section_by_number, llm=None, act_filter="labour", rule_set=None):
+        # rule_set None = the filter's default (prompting.DEFAULT_RULE_SET)
+        if rule_set is None:
+            rule_set = prompting.DEFAULT_RULE_SET[act_filter]
         prompting.rules_for(act_filter, rule_set)   # fails early on a wrong filter + rule set
-        self.rule_set = rule_set   # "standard", or "complete" (Constitution prompt experiment)
+        self.rule_set = rule_set   # "standard" or "complete"
         self.retriever = retriever
         self.section_by_number = section_by_number   # {key: section}; key = "42" or "labour:42"
         self.llm = llm   # can be None for a dry run
@@ -81,7 +84,7 @@ class Pipeline:
 
 
 def load_pipeline(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use_cache=True, temperature=None,
-                  act_filter="labour", rule_set="standard", timeout_waits=None,
+                  act_filter="labour", rule_set=None, timeout_waits=None,
                   timeout_seconds=config.GEMINI_TIMEOUT_SECONDS):
     # timeout_waits: None = one quick retry after a Gemini timeout; eval runs pass waits (llm.py)
     # timeout_seconds: the limit per try (30 s for the web app; eval runs pass 120 s)

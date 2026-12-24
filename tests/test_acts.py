@@ -175,7 +175,7 @@ def test_pipeline_uses_the_rules_of_its_filter():
 
 def test_complete_rules_change_only_rule_4_and_only_for_the_constitution():
     import pytest
-    standard = prompting.rules_for("constitution").split("\n")
+    standard = prompting.rules_for("constitution", "standard").split("\n")
     complete = prompting.rules_for("constitution", "complete").split("\n")
     assert len(standard) == len(complete)
     different = []
@@ -184,9 +184,11 @@ def test_complete_rules_change_only_rule_4_and_only_for_the_constitution():
             different.append(complete[i])
     assert len(different) == 1
     assert different[0].startswith("4. When you use a clause, also give its conditions, provisos")
-    # The default for every filter is still the standard rules
+    # Since 24 Dec 2026 the Constitution filter's default is "complete"; Labour and All keep theirs
     assert prompting.rules_for("labour") == prompting.RULES
-    assert prompting.rules_for("constitution") == prompting.RULES_CONSTITUTION
+    assert prompting.rules_for("all") == prompting.RULES_ALL
+    assert prompting.rules_for("constitution") == prompting.RULES_CONSTITUTION_COMPLETE
+    assert prompting.rules_for("constitution", "standard") == prompting.RULES_CONSTITUTION
     with pytest.raises(ValueError):
         prompting.rules_for("labour", "complete")
     with pytest.raises(ValueError):
@@ -216,3 +218,24 @@ def test_pipeline_sends_the_complete_rules_when_asked():
     pipe = Pipeline(OneHitRetriever(), sections, llm=fake_llm, act_filter="constitution", rule_set="complete")
     pipe.answer_question("q?", "rrf", 1)
     assert fake_llm.rules == [prompting.RULES_CONSTITUTION_COMPLETE]
+
+
+
+def test_labour_and_all_rules_are_byte_for_byte_unchanged():
+    # sha256 of the rule texts as they were before the Constitution prompt experiment (commit 0d0945e).
+    # If this fails, the Labour baseline (or the "All" runs) no longer match the code.
+    import hashlib
+    assert hashlib.sha256(prompting.RULES.encode()).hexdigest() == "f3e8ee1245312ac094a36432b15ee66cbb0f4a44f952f2dbd082de4dca8d5f6e"
+    assert hashlib.sha256(prompting.RULES_ALL.encode()).hexdigest() == "d5c3d5524c2dd7f6bef37eae5f3bdd278288b3d6a11ba1bfdfcbd668ef695caa"
+    # The old Constitution rules are kept too, so the old Constitution runs can be re-run
+    assert hashlib.sha256(prompting.RULES_CONSTITUTION.encode()).hexdigest() == "8dcdc5b7af8528142497a6789b5c8627963595e4f2dcf40d38eec615cc4f27e3"
+
+
+def test_pipeline_default_rules_per_filter():
+    # No rule set given (the web app and answer.py): each filter gets its default
+    class NoRetriever:
+        pass
+    assert Pipeline(NoRetriever(), {}, act_filter="constitution").rule_set == "complete"
+    assert Pipeline(NoRetriever(), {}, act_filter="labour").rule_set == "standard"
+    assert Pipeline(NoRetriever(), {}, act_filter="all").rule_set == "standard"
+    assert Pipeline(NoRetriever(), {}, act_filter="constitution", rule_set="standard").rule_set == "standard"

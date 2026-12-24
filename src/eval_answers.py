@@ -13,8 +13,10 @@
 #     act=constitution   which golden set (default labour)
 #     filter=all         which Acts are searched: labour | constitution | all (default: the same as act)
 #                        Files: ..._rrf_constitution.json, ..._rrf_labour_all.json (Labour alone: no suffix)
-#     rules=complete     the Constitution prompt experiment (prompting.RULES_CONSTITUTION_COMPLETE);
-#                        Constitution filter only, and it needs a tag so the file is separate
+#     rules=standard     the rule set (default: the filter's default, prompting.DEFAULT_RULE_SET:
+#                        Constitution = complete since 24 Dec 2026, Labour and All = standard).
+#                        A rule set other than the default needs a tag=, so the file is separate.
+#                        A file is never resumed with other rules than its saved answers used.
 #
 # Results go to eval/answers_<model>_top<k>[_mode][_tag].json. A stopped run
 # continues where it stopped. On 503 or a timeout it waits and retries (llm.py): 1, 2, 4, 8...
@@ -32,6 +34,7 @@ import config
 import corpus
 import metrics
 import pipeline
+import prompting
 
 # Split the command line into plain words and key=value options
 words = []
@@ -61,13 +64,18 @@ temperature = None
 if "temperature" in options:
     temperature = float(options["temperature"])
 tag = options.get("tag", "")
-rule_set = options.get("rules", "standard")
+rule_set = options.get("rules")
 act_id = options.get("act", "labour")
 act_filter = options.get("filter", act_id)
 if act_id not in config.ACTS or act_filter not in config.ACT_FILTERS:
     raise SystemExit("Unknown act or filter. Acts: " + ", ".join(config.ACTS) + " | filters: " + ", ".join(config.ACT_FILTERS))
-if rule_set != "standard" and (act_filter != "constitution" or tag == ""):
-    raise SystemExit("rules=" + rule_set + " is only for the Constitution filter (act=constitution), with a tag=")
+if rule_set is None:
+    rule_set = prompting.DEFAULT_RULE_SET[act_filter]
+if rule_set not in prompting.RULE_SETS or (rule_set == "complete" and act_filter != "constitution"):
+    raise SystemExit("rules=" + rule_set + " does not exist for this filter. Rule sets: " + ", ".join(prompting.RULE_SETS)
+                     + " ('complete' is for the Constitution filter only)")
+if rule_set != prompting.DEFAULT_RULE_SET[act_filter] and tag == "":
+    raise SystemExit("rules=" + rule_set + " is not this filter's default: give a tag= so the answers go to a separate file")
 
 results_name = "answers_" + llm_model_name + "_top" + str(top_k)
 if mode != "pieces":
@@ -79,6 +87,16 @@ if act_filter != act_id:
 if tag != "":
     results_name = results_name + "_" + tag
 results_path = os.path.join(config.EVAL_DIR, results_name + ".json")
+
+
+def saved_rule_sets(results):
+    # The rule sets used by the answers already in a results file, each once
+    rule_sets = []
+    for qid in results:
+        rules = results[qid].get("run", {}).get("rules", "standard")
+        if rules not in rule_sets:
+            rule_sets.append(rules)
+    return rule_sets
 
 
 def run_info():
@@ -112,18 +130,24 @@ def run_info():
     }
 
 
+# Load answers saved by an earlier run, so we do not repeat them
+results = {}
+if os.path.exists(results_path):
+    with open(results_path, "r", encoding="utf-8") as f:
+        results = json.load(f)
+
+# Never mix rule sets in one file. Answers saved before rules were recorded used "standard".
+saved_rules = saved_rule_sets(results)
+if not dry_run and len(saved_rules) > 0 and saved_rules != [rule_set]:
+    raise SystemExit("The saved answers in " + results_name + ".json used rules " + ", ".join(saved_rules)
+                     + ", but this run uses '" + rule_set + "'. Give a new tag= (for example tag=" + rule_set + ").")
+
 # ---------- Load everything ----------
 system = pipeline.load_pipeline(mode, llm_model_name, dry_run=dry_run, use_cache=use_cache,
                                 temperature=temperature, act_filter=act_filter, rule_set=rule_set,
                                 timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
                                 timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
 questions = corpus.load_golden_set(act_id)
-
-# Load answers saved by an earlier run, so we do not repeat them
-results = {}
-if os.path.exists(results_path):
-    with open(results_path, "r", encoding="utf-8") as f:
-        results = json.load(f)
 
 # ---------- Dry run: check against the saved file, no Gemini ----------
 if dry_run:

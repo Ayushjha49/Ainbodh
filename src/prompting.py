@@ -27,7 +27,9 @@ Follow these rules:
 5. End with this line: "This is information, not legal advice."
 """
 
-# Prompt experiment (Stage 3, log Step 31), Constitution filter only, chosen with rules=complete.
+# The Constitution filter's DEFAULT since 24 Dec 2026 (Stage 3 prompt experiment, log Step 32):
+# on 15 hand-labelled answers, Correct & supported rose from 2 to 8, 0 harmful, confirmed by a
+# hidden relabel. RULES_CONSTITUTION (the "standard" rules) stays for re-running old results.
 # Same as RULES_CONSTITUTION except rule 4. Reason: 12 of 15 hand-labelled Constitution answers
 # were "Partly correct": Gemini used the matching clause and left out its conditions and provisos
 # (rows 2, 8, 20, 28) or another clause of the same Article (rows 1, 11, 16, 24, 36).
@@ -43,6 +45,9 @@ Follow these rules:
 
 # Which rule sets exist: "standard" for every filter, "complete" for the Constitution filter only
 RULE_SETS = ["standard", "complete"]
+# The rule set each filter uses unless another one is asked for. Labour and "All" keep their
+# original rules byte for byte (the Labour baseline stays valid).
+DEFAULT_RULE_SET = {"labour": "standard", "constitution": "complete", "all": "standard"}
 
 # The "All" filter: both laws, so every citation names its law.
 RULES_ALL = """You answer questions about two laws of Nepal: the Labour Act (2017 / 2074) and the Constitution of Nepal (2015 / 2072, with its First and Second Amendments).
@@ -63,7 +68,10 @@ LIST_HEADING = {
 }
 
 
-def rules_for(act_filter, rule_set="standard"):
+def rules_for(act_filter, rule_set=None):
+    # rule_set None = the filter's default (DEFAULT_RULE_SET)
+    if rule_set is None:
+        rule_set = DEFAULT_RULE_SET[act_filter]
     if rule_set not in RULE_SETS:
         raise ValueError("Unknown rule set: " + rule_set)
     if rule_set == "complete":
