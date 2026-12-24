@@ -268,6 +268,7 @@ export default function App() {
                 maxChars={info.max_question_chars}
                 busy={busy}
                 size="compact"
+                collapsible={true}
                 placeholder="Ask another question…"
               />
               <p className="mt-1.5 text-center text-xs text-navy-500 dark:text-navy-300">

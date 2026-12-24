@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ActFilter, ActFilterId } from "../api.ts";
 import ActPicker from "./ActPicker.tsx";
 import { ArrowUpIcon } from "./Icons.tsx";
@@ -14,6 +14,23 @@ interface Props {
   busy: boolean;
   size: "hero" | "compact";
   placeholder: string;
+  collapsible?: boolean; // on a phone, shrink to one line while empty and not in use
+}
+
+// Below 640px (phones) the bottom question box can shrink to one line
+const NARROW_SCREEN_QUERY = "(max-width: 639px)";
+
+function useNarrowScreen(): boolean {
+  const [narrow, setNarrow] = useState(window.matchMedia(NARROW_SCREEN_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia(NARROW_SCREEN_QUERY);
+    function onChange() {
+      setNarrow(query.matches);
+    }
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return narrow;
 }
 
 // The search box: a growing text area, the Act picker inside it, and a send button
@@ -22,6 +39,55 @@ export default function SearchBox(props: Props) {
   const box = useRef<HTMLTextAreaElement>(null);
   const tooLong = question.length > maxChars;
   const canAsk = question.trim() !== "" && !tooLong && !busy;
+
+  // The one-line phone version. "open" is our own state, not "focus is inside the form":
+  // Safari on iPhone often does not focus a button when it is tapped, so a law could not be
+  // chosen if the box closed whenever the text area lost focus.
+  // Open: a tap on the line, or focus. Close: a tap outside, or keyboard focus moving outside,
+  // and only while the box is empty.
+  const wrapper = useRef<HTMLDivElement>(null);
+  const narrow = useNarrowScreen();
+  const [open, setOpen] = useState(false);
+  const focusTextAfterOpening = useRef(false);
+  const collapsed = props.collapsible === true && narrow && !open && question === "";
+
+  function openBox() {
+    focusTextAfterOpening.current = true;
+    setOpen(true);
+  }
+
+  useEffect(() => {
+    if (open && focusTextAfterOpening.current) {
+      focusTextAfterOpening.current = false;
+      box.current?.focus({ preventScroll: true });
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!props.collapsible || !open) {
+      return;
+    }
+    // A tap outside, or focus arriving on something outside (keyboard). Focus that simply
+    // leaves, as when Safari taps a button without focusing it, does not close the box.
+    function closeIfOutside(event: Event) {
+      const target = event.target as Node;
+      // The event that opened the box can still be on its way up, with the one-line button
+      // (now removed from the page) as its target: that is not "outside"
+      if (!target.isConnected) {
+        return;
+      }
+      const inside = wrapper.current !== null && wrapper.current.contains(target);
+      if (!inside && question === "") {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", closeIfOutside);
+    document.addEventListener("focusin", closeIfOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeIfOutside);
+      document.removeEventListener("focusin", closeIfOutside);
+    };
+  }, [open, question, props.collapsible]);
 
   // Grow with the text, up to a limit
   useEffect(() => {
@@ -39,8 +105,32 @@ export default function SearchBox(props: Props) {
   }
 
   const textSize = size === "hero" ? "text-lg min-h-[3.5rem]" : "text-base min-h-[2.75rem]";
+  const chosenLabel = props.filters.find((f) => f.id === props.actFilter)?.label ?? "";
+
+  if (collapsed) {
+    return (
+      <div ref={wrapper}>
+        <button
+          type="button"
+          onClick={openBox}
+          onFocus={openBox}
+          aria-label={props.placeholder + " Searching: " + chosenLabel}
+          className="flex h-12 w-full items-center gap-2 rounded-2xl border border-stone-200 bg-white pr-1.5 pl-4 text-left shadow-sm dark:border-navy-700 dark:bg-navy-900"
+        >
+          <span className="min-w-0 flex-1 truncate text-base text-stone-500 dark:text-navy-400">{props.placeholder}</span>
+          <span className="shrink-0 rounded-full bg-navy-900 px-3 py-1 text-[13px] font-medium text-white dark:bg-white dark:text-navy-950">
+            {chosenLabel}
+          </span>
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-400 dark:bg-navy-800 dark:text-navy-500">
+            <ArrowUpIcon className="h-[18px] w-[18px]" />
+          </span>
+        </button>
+      </div>
+    );
+  }
 
   return (
+    <div ref={wrapper} onFocus={() => setOpen(true)}>
     <form
       onSubmit={(event) => {
         event.preventDefault();
@@ -96,5 +186,6 @@ export default function SearchBox(props: Props) {
         </div>
       </div>
     </form>
+    </div>
   );
 }
