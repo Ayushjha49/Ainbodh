@@ -279,6 +279,10 @@ Download sizes (Node.js, npm packages) are stated before installing.
 
 **Stage 3 Gemini runs (24 Dec 2026):** old rows Labour 0.973 / 0.973 cited (wrongly refused 83, 94), Constitution 0.927 / 0.917 (7, 13), Labour under All 0.973 / 0.973 (83); all no-answer questions refused. New rows: Labour 0.962, Constitution 1.000. Harmful readings: row 94 under All and row 120 (both runs), Faithful but wrong. Hung Gemini calls (17 of 288 over 30 s) fixed with a 30 s request timeout and one retry. Next: the Constitution prompt experiment (`rules=complete`, 108 calls), labelled on the same 15 ids before and after. Log Step 31.
 
+**Rule fixed before any blind result (24 Dec 2026, Ayush): confirming the Constitution weight.** On the 37 blind Constitution questions (gold labelled by reading the law, never with the system), run retrieval only, once with weight 1 and once with weight 2. Weight 2 is confirmed if its Recall@10 is not lower AND its MRR is higher. Otherwise the Constitution filter goes back to weight 1. Reason: the weight was chosen on the dev set after trying several settings, and the 48 new rows are too easy (1.000) and too few to show a real difference.
+
+**Hand label (Ayush, 24 Dec 2026):** Labour row 120 in both Stage 3 runs = Faithful but wrong (harmful): Section 159, not 165, decides the case.
+
 ---
 
 ## Stage 4: Agentic RAG (≈35–45 h)

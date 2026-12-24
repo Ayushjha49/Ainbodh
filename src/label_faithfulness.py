@@ -176,6 +176,9 @@ def number_order(number):
 # the answer text differs (e.g. the noise-floor rerun changed 95 of 100 texts).
 HAND_LABELS_BY_RUN = {
     BASELINE_NAME: ["ayush", "ayush_spot_stage2", "ayush_rest"],
+    # Stage 3 runs: only row 120 is hand-labelled so far, so "hand" mode reports them as not final
+    BASELINE_NAME + "_stage3": ["ayush_stage3_labour"],
+    BASELINE_NAME + "_labour_all_stage3": ["ayush_stage3_labour_all"],
 }
 
 

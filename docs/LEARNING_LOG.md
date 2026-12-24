@@ -1383,6 +1383,10 @@ Rubric: "Faithful but wrong" = the quote matches the cited section, but a differ
 
 Row 94 is the same retrieval miss as in Stage 2: the licence sections crowd out Section 66. Row 120 is a new miss of the same kind: the appeal and complaint sections crowd out Section 159. Both are Stage 4 targets.
 
+**Ayush's labels (24 Dec):** row 120 = Faithful but wrong (harmful) in both runs, because Section 159 is the more specific rule. Saved per run (`faithfulness_labels_ayush_stage3_labour.csv`, `..._labour_all.csv`).
+
+**Rule fixed before any blind result (Ayush):** on the 37 blind Constitution questions, retrieval only, weight 1 vs weight 2 once each. Weight 2 is confirmed if Recall@10 is not lower and MRR is higher; otherwise back to weight 1. Why the dev check is not enough: the weight was picked on the dev rows after trying several settings, and the 48 new rows were written close to the law's wording (1.000 recall), too easy and too few to separate a real gain from a 1–2 question fluke.
+
 ### Hung Gemini calls
 
 **Problem:** with retry waits removed, the Gemini p95 was 64 s (Constitution) and 650 s (All). Normal answers take 1–2 s. 17 of 288 real calls took more than 30 s, and 12 of them 2 to 34 minutes. Several stopped at almost exactly 1,200 s.
