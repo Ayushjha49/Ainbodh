@@ -26,6 +26,11 @@
 #       Hand-labels the SAME ids as an earlier label file, on another run's answers, so two runs
 #       can be compared answer by answer (Stage 3: the 15 Constitution ids, before and after
 #       the prompt experiment). An id whose new answer is a clean refusal gets its label by code.
+#   python src/label_faithfulness.py hidden <labeller> <run A> <run B> <labels A> <labels B> act=constitution
+#       Relabel without knowing which run an answer is from: for every question whose label
+#       differs between the two label files, both answers are shown, mixed in a fixed random
+#       order. The order is saved in eval/hidden_order_<labeller>.json (do not open it while
+#       labelling). Then: python src/label_faithfulness.py reveal <labeller>
 #   act=constitution (any mode that shows answers): the run's questions and law text come
 #       from that Act. The default is the Labour Act.
 #
@@ -51,6 +56,7 @@ SPOT_COUNT = 10
 SPOT_SEED = 20261217   # Stage 2 spot check
 PICK_COUNT = 15
 PICK_SEED = 20261224   # Stage 3: Constitution answers
+HIDDEN_SEED = 20261225   # the order of the hidden relabel (Stage 3 prompt experiment)
 
 LABELS = {
     "1": "Correct & supported",
@@ -355,6 +361,120 @@ def label_mode(labeller, results_name, spot=False, rest=False, pick=False, act_i
         print_label_summary(labels)
 
 
+def hidden_order_path(labeller):
+    return os.path.join(config.EVAL_DIR, "hidden_order_" + labeller + ".json")
+
+
+def make_hidden_order(questions, run_a, run_b, labels_a, labels_b):
+    # Every question labelled in both files with DIFFERENT labels gives two items, one per run.
+    # Items get neutral names (H01, H02, ...) in a fixed random order.
+    first = load_labels(labels_a)
+    second = load_labels(labels_b)
+    items = []
+    for row in questions:
+        qid = row["id"]
+        if qid in first and qid in second and first[qid]["label"] != second[qid]["label"]:
+            items.append({"id": qid, "run": run_a, "open_label": first[qid]["label"]})
+            items.append({"id": qid, "run": run_b, "open_label": second[qid]["label"]})
+    random.Random(HIDDEN_SEED).shuffle(items)
+    order = {}
+    for i in range(len(items)):
+        order["H" + str(i + 1).zfill(2)] = items[i]
+    return order
+
+
+def hidden_mode(labeller, run_a, run_b, labels_a, labels_b, act_id):
+    questions = corpus.load_golden_set(act_id)
+    row_by_id = {}
+    for row in questions:
+        row_by_id[row["id"]] = row
+    path = hidden_order_path(labeller)
+    if os.path.exists(path):
+        # Resuming: keep the order made the first time
+        with open(path, "r", encoding="utf-8") as f:
+            order = json.load(f)
+    else:
+        order = make_hidden_order(questions, run_a, run_b, labels_a, labels_b)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(order, f, indent=1)
+    results = {}
+    for run in [run_a, run_b]:
+        with open(os.path.join(config.EVAL_DIR, run + ".json"), "r", encoding="utf-8") as f:
+            results[run] = json.load(f)
+    with open(config.ACTS[act_id]["sections_path"], "r", encoding="utf-8") as f:
+        section_by_number = corpus.section_lookup(json.load(f))
+
+    labels = load_labels(labeller)
+    names = list(order)
+    print(RUBRIC)
+    print("")
+    print("Hidden relabel:", len(names), "answers from", len(names) // 2, "questions, each question twice,",
+          "in a random order. The run of each answer is not shown.")
+    print("Labeller:", labeller, "| done:", len(labels), "of", len(names))
+    for name in names:
+        if name in labels:
+            continue
+        item = order[name]
+        print("")
+        print("#" * 104)
+        print("ANSWER " + name)
+        show_answer(row_by_id[item["id"]], results[item["run"]][item["id"]], section_by_number, act_id)
+        print("=" * 104)
+        choice = ""
+        while choice not in LABELS and choice != "q":
+            choice = input("Label 1-7 (r = show rubric, q = quit): ").strip()
+            if choice == "r":
+                print(RUBRIC)
+        if choice == "q":
+            break
+        note = input("Short note (why): ").strip()
+        labels[name] = {"id": name, "type": row_by_id[item["id"]]["type"], "label": LABELS[choice], "note": note}
+        save_labels(labeller, labels, names)
+    print("")
+    print("Saved", len(labels), "of", len(names), "labels to", os.path.basename(labels_path(labeller)))
+    if len(labels) == len(names):
+        print("Done. Now: python src/label_faithfulness.py reveal " + labeller)
+
+
+def reveal_mode(labeller):
+    # Hidden labels next to the open labels, per question and run
+    with open(hidden_order_path(labeller), "r", encoding="utf-8") as f:
+        order = json.load(f)
+    labels = load_labels(labeller)
+    if len(labels) < len(order):
+        print("Only", len(labels), "of", len(order), "labelled. Finish first: the order stays hidden until then.")
+        return
+    runs = []
+    for name in order:
+        if order[name]["run"] not in runs:
+            runs.append(order[name]["run"])
+    same = 0
+    print("question | run | open label -> hidden label")
+    for run in runs:
+        for name in order:
+            item = order[name]
+            if item["run"] != run:
+                continue
+            hidden = labels[name]["label"]
+            if hidden == item["open_label"]:
+                same = same + 1
+            print("  " + item["id"].ljust(4), "|", run, "|", item["open_label"], "->", hidden, "(" + name + ")")
+    print("Hidden label = open label:", same, "of", len(order))
+    for run in runs:
+        correct = 0
+        harmful = 0
+        total = 0
+        for name in order:
+            if order[name]["run"] != run:
+                continue
+            total = total + 1
+            if labels[name]["label"] == "Correct & supported":
+                correct = correct + 1
+            if labels[name]["label"] in HARMFUL:
+                harmful = harmful + 1
+        print("   " + run + ": correct & supported", correct, "of", total, "| harmful", harmful)
+
+
 def label_summary(labels):
     # labels = {id: {"label": ...}}. Faithfulness = Correct & supported among answered
     # (answered = not labelled as a refusal). Harmful = Unsupported claim, Wrong, Faithful but wrong.
@@ -466,7 +586,11 @@ def main():
             sys.argv.remove(argument)
     if act_id not in config.ACTS:
         raise SystemExit("Unknown act: " + act_id)
-    if len(sys.argv) >= 5 and sys.argv[1] == "same":
+    if len(sys.argv) >= 7 and sys.argv[1] == "hidden":
+        hidden_mode(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6], act_id)
+    elif len(sys.argv) >= 3 and sys.argv[1] == "reveal":
+        reveal_mode(sys.argv[2])
+    elif len(sys.argv) >= 5 and sys.argv[1] == "same":
         label_mode(sys.argv[2], sys.argv[3], act_id=act_id, same_as=sys.argv[4])
     elif len(sys.argv) >= 4 and sys.argv[1] == "pick":
         label_mode(sys.argv[2], sys.argv[3], pick=True, act_id=act_id)
@@ -500,6 +624,8 @@ def main():
         print("       python src/label_faithfulness.py agree <labeller A> <labeller B>")
         print("       python src/label_faithfulness.py pick <labeller> <results name> act=constitution")
         print("       python src/label_faithfulness.py same <labeller> <results name> <earlier labeller> act=constitution")
+        print("       python src/label_faithfulness.py hidden <labeller> <run A> <run B> <labels A> <labels B> act=constitution")
+        print("       python src/label_faithfulness.py reveal <labeller>")
 
 
 # Run main() only when started as a script, so judge.py can import the rubric and sample
