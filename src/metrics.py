@@ -364,3 +364,30 @@ def latency_and_tokens(items):
         "output_tokens": output_tokens,
         "thinking_tokens": thinking_tokens,
     }
+
+
+# ---------- Stage 4.2: a retry trigger scored as a classifier ----------
+
+def flag_scores(truth, flagged):
+    # truth, flagged: {question id: bool}. True in truth = the pile really lacks a gold section
+    # ("not enough"); True in flagged = the signal says "not enough" (so the agent would retry).
+    #   precision = of the flagged questions, how many really lacked the gold
+    #   recall    = of the questions that lacked the gold, how many were flagged
+    true_positive = 0
+    false_positive = 0
+    false_negative = 0
+    for qid in truth:
+        if flagged[qid] and truth[qid]:
+            true_positive = true_positive + 1
+        elif flagged[qid] and not truth[qid]:
+            false_positive = false_positive + 1
+        elif truth[qid] and not flagged[qid]:
+            false_negative = false_negative + 1
+    precision = None
+    if true_positive + false_positive > 0:
+        precision = true_positive / (true_positive + false_positive)
+    recall = None
+    if true_positive + false_negative > 0:
+        recall = true_positive / (true_positive + false_negative)
+    return {"true_positive": true_positive, "false_positive": false_positive, "false_negative": false_negative,
+            "precision": precision, "recall": recall}

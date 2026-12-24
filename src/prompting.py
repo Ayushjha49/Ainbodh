@@ -60,6 +60,31 @@ Follow these rules:
 5. End with this line: "This is information, not legal advice."
 """
 
+# ---------- Stage 4: the grader (does the pile contain the rule that decides the question?) ----------
+# It sees exactly the texts the answer prompt sends (build_prompt_whole), but it does not answer.
+# LAW_NAME is filled in per filter. The answer rules above are not changed by Stage 4.
+GRADER_RULES = """You check whether some texts from LAW_NAME are enough to answer a question. You do NOT answer the question.
+
+Reply with JSON only, in exactly this form:
+{"enough": true, "missing": "", "legal_terms": []}
+
+Rules:
+1. "enough" is true only if the texts contain the rule that decides the question. Texts on the same topic that do not decide it are NOT enough.
+2. If "enough" is false, "missing" says in one line what rule would be needed, and "legal_terms" gives 2 to 5 words or short phrases that a law would use for this situation. Do not give section or article numbers.
+3. If "enough" is true, "missing" is "" and "legal_terms" is [].
+"""
+
+GRADER_LAW_NAME = {
+    "labour": "the Labour Act of Nepal (2017 / 2074)",
+    "constitution": "the Constitution of Nepal (2015 / 2072), with its First and Second Amendments",
+    "all": "two laws of Nepal, the Labour Act (2017 / 2074) and the Constitution (2015 / 2072)",
+}
+
+
+def grader_rules_for(act_filter):
+    return GRADER_RULES.replace("LAW_NAME", GRADER_LAW_NAME[act_filter])
+
+
 # What each filter calls the list of texts at the top of the prompt
 LIST_HEADING = {
     "labour": "SECTIONS:",
