@@ -291,22 +291,98 @@ Download sizes (Node.js, npm packages) are stated before installing.
 
 ---
 
-## Stage 4: Agentic RAG (≈35–45 h)
+## Stage 4: Agentic RAG in plain Python (≈35–45 h; rewritten 24 Dec 2026)
 
-**Goal:** retrieve → grade → (rewrite → retry, max 2) → answer or refuse, and prove whether it is worth its cost.
+**Goal:** fix the misses that weights and splits could not fix, by letting the system notice a bad pile, rewrite the question into the law's words, and search again. Then prove whether it is worth its extra calls, time and risk.
+
+**Targets** (all five are fast-search misses at depth 50: the gold is not even among the 50 reranker candidates):
+
+| Row | Gold | Fast rank | What wins instead | Stage 3 outcome |
+|---|---|---|---|---|
+| Labour 83 | Section 4 (forced labour) | 59 | theft and misconduct sections | wrong refusal |
+| Labour 94 | Section 66 (main employer) | 33 | definitions, licence sections | wrong refusal (Labour); harmful answer (All) |
+| Labour 120 | Section 159 (forward to the competent body) | 38 | appeal and complaint sections | harmful answer |
+| Constitution 7 | Article 35 (health) | 43 | Article 273 (state of emergency) | wrong refusal |
+| Constitution 13 | Article 27 (information) | 111 | finance Articles | wrong refusal |
+
+**Baselines:** Labour = the Stage 3 run (`answers_..._rrf_stage3`); Constitution = the option B run (`answers_..._rrf_constitution_complete`, now the default); Labour under All = `answers_..._rrf_labour_all_stage3`. Same model (`gemini-3.1-flash-lite`), same answer rules per filter.
 
 **Steps**
-- 4.1 Design on paper: state (question, queries tried, sections, grades, steps), nodes, edges, step limit, the grader's JSON output (`{"enough": bool, "useful_sections": [...]}`). Draw the diagram.
-- 4.2 Build and measure the **grader alone** as a classifier. Gold labels already tell us whether the right section is in the pile. Report precision and recall of "enough".
-- 4.3 Agent loop in plain Python in `agent.py`. Save a trace for every question (each step, query, grade).
-- 4.4 Evaluate against (a) the Stage 3 baseline and (b) always-on rewrite. Report quality plus **LLM calls/query, latency p50/p95, tokens/query**. Report p95 against the 10 s target (Stage 8): each retry adds Gemini calls, and the baseline is already at 11.8 s on this Mac. Develop on a 20-question subset, then do one full run.
-- 4.5 **Decision:** if the agent beats both beyond noise, it becomes the default. If not, keep it as an optional "deep" mode and report honestly that the simple pipeline was as good and cheaper. Both are good interview stories.
-- 4.6 Port to LangGraph (small pip install; I'll say the size first). Regression with the LLM cache: same decisions and traces on the dev set. Write down what LangGraph adds (typed state, conditional edges, checkpointing, streaming, tracing) and what it costs.
+- 4.1 Design on paper: state, steps, prompts, stopping rule, traces, diagram (below).
+- 4.2 **Measure the trigger first.** Run the grader once on the saved Stage 3 piles (Labour 126 + Constitution 108 = 234 calls) and compute its precision and recall for "not enough" (truth: the gold section is missing from the pile; answerable questions). Compare with the free refusal signal (truth the same; signal: the saved answer is a clean refusal or mixed). Also report what each signal does on the not_in_act questions (every retry there costs calls and risks a new false answer). **Decision:** the trigger with the better recall for "not enough" at acceptable cost; a tie goes to the refusal signal (no extra calls).
+- 4.3 **Rewrite, retrieval only first.** One rewrite per question (234 calls, cached), then a free retrieval check: does searching with the original + rewrite bring the gold into the 50 reranker candidates and the top 10? Predicts the gain before any answer run.
+- 4.4 **Always-on rewrite** (old item 3.4): every question is rewritten, searched with original + rewrite, and answered (234 answer calls). This is the bar the agent must beat.
+- 4.5 **The agent** (`src/agent.py`, plain loops; prompts in `prompting.py`; a trace per question; fake-LLM tests per step; a new answer mode in `eval_answers.py` so files, resuming, timeouts and the rules guard work as now). Built on a 20-question subset (the 5 targets, Constitution partial multis 35, 45, 50, 59, 6 not_in_act questions, 5 random), then one full run per decision.
+- 4.6 **Comparison** with the baselines: pile, cited, wrong refusals, no-answer refusals, every changed answer hand-labelled (hidden relabel), LLM calls per question, latency p50 / p95, tokens, cost. Labour under All once at the end as a regression check.
+- 4.7 **Decision** by the rule below.
+- 4.8 Wrap-up: blind Labour Half A once (the MRV run), the blind Constitution weight check (rule fixed in Stage 3; needs the 37 blind questions labelled by reading the law first), README.
+- 4.9 (Only if Ayush asks) LangGraph port of the decided version; download size stated first.
 
-**Deliverables:** `agent.py` (plain), LangGraph version, traces, grader report, comparison table.
-- 4.7 **MRV wrap-up:** update the demo to the Stage 4 default pipeline; run blind Half A (Labour) once; README v2 with agent vs pipeline numbers and the Half A results.
+**Decision rule (fixed 24 Dec 2026, before any agent run; Ayush).** The agent becomes the default only if ALL of these hold on the full dev sets, against the baselines above:
+1. It fixes **at least 3 of the 5 targets** (the gold is found and the answer is no longer a wrong refusal or a harmful answer).
+2. No-answer questions stay refused: **25 / 25** (Labour) and **20 / 20** (Constitution).
+3. **No previously correct answer gets worse.** Every answer whose text changes from the baseline is hand-labelled with the hidden relabel (both versions mixed, run not shown). The agent fails if ANY of them got worse (a lower label than its baseline answer) or harmful.
+4. Cited is **not lower** than the baseline.
+5. Labour **p95 under 10 s** end to end.
+6. It is **at least as good as always-on rewrite** (4.4) on 1–4, with **fewer LLM calls** per question.
 
-**Exit:** agent decision made with numbers; both versions give the same traces; MRV reached (demo updated, README v2 published).
+Otherwise the agent stays an optional "deep" mode, and the README says the simple pipeline was as good and cheaper.
+
+### 4.1 Design
+
+**State** (one plain dict per question, saved as the trace):
+
+```
+question, act_filter
+queries:  [original, rewrite 1, rewrite 2]      # at most 2 rewrites
+steps:    [{"step": "search" | "grade" | "rewrite" | "answer",
+            "query", "pile" (10 keys), "grade" (JSON), "seconds", "input_tokens", "output_tokens"}]
+llm_calls, retries, stopped_because: "enough" | "answered" | "max retries" | "error"
+```
+
+**Diagram** (trigger = R refusal, or G grader; 4.2 decides which):
+
+```
+ question
+    |
+    v
+ SEARCH(queries) ------------------------------------------------+
+    |   each query: fast search -> top 50 pieces -> reranker      |
+    |   -> RRF (as now); several queries: RRF of their lists      |
+    v                                                             |
+ CHECK  -- R: ANSWER first; check = "is it a refusal?"            |
+        -- G: GRADE the 10 sections: {"enough", "missing",        |
+              "legal_terms"} (1 call)                             |
+    |                                                             |
+    +-- enough / answered ----------------------> ANSWER -> done  |
+    |                                                             |
+    +-- not enough and retries < 2                                |
+          |                                                       |
+          v                                                       |
+        REWRITE (1 call): the question in the law's words,        |
+        using the grader's hints (G) or the refusal's             |
+        "nearest sections" line (R); add to queries --------------+
+    |
+    +-- not enough and retries = 2 -------------> ANSWER with the last pile
+                                                 (the answer rules still refuse if needed)
+```
+
+**Search with several queries.** Each query runs the current search (fast search over all pieces, top 50 pieces to the reranker, RRF with the filter's weight). The lists of the original and each rewrite are fused with RRF again (k = 60, equal weights), so a good first hit stays even when the rewrite drifts. The reranker scores each query's candidates against that query.
+
+**Prompts** (new, in `prompting.py`; the answer rules per filter are NOT changed):
+- **Grader:** gets the question and the 10 sections (the same text the answer prompt sends). Returns JSON only: `{"enough": true|false, "missing": "what rule would be needed, in one line", "legal_terms": ["...", "..."]}`. "enough" means the sections contain the rule that decides the question, not just related rules (aimed at 120 and 94 under All). Unreadable JSON counts as `enough: true` (falls back to the baseline) and is recorded.
+- **Rewrite:** gets the question, the queries already tried, and the hints (grader's `missing` / `legal_terms`, or the refusal's "nearest sections" line). Returns JSON `{"query": "..."}`: the same question in the words a Nepali law would use. Rules: do not answer, do not add facts the user did not give, do not name section or article numbers (they would be guesses).
+
+**Stopping:** at most 2 rewrites (3 searches). Worst case per question: R = 3 answers + 2 rewrites = 5 calls; G = 3 grades + 2 rewrites + 1 answer = 6 calls. Typical (no retry): R = 1 call, G = 2 calls.
+
+**Latency per retry:** about 3 s (one rewrite ≈ 1 s, one search ≈ 1.5 s, one grade or answer ≈ 1.5 s). Two retries on the slow tail could break the 10 s p95 target: measured in 4.6.
+
+**Failure handling:** a Gemini error inside the loop (timeout, 429) stops the question like today (`eval_answers.py` resumes). A rewrite that repeats an earlier query ends the loop (no new information).
+
+**Files:** `src/agent.py` (the loop), `src/grade_piles.py` (4.2: grade saved piles and compare signals), new prompts in `src/prompting.py`, new answer modes `rewrite` and `agent` in `src/eval_answers.py` / `src/pipeline.py`, tests in `tests/test_agent.py`.
+
+**Deliverables:** grader report (4.2), rewrite retrieval check (4.3), always-on rewrite run (4.4), `agent.py` with traces (4.5), comparison table and decision (4.6–4.7).
+**Exit:** decision made with numbers by the fixed rule; MRV wrap-up done (4.8).
 **4.C Learning checkpoint.** This is also a natural point to pause for other projects if needed.
 
 ---
@@ -484,3 +560,4 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-24 | **Stage 3 checkpoint (3.C).** Kept: Section 2 and Section 94 splits, reranker weight 2 for the Constitution filter only (to be confirmed on the blind questions by a rule fixed in advance), gold alternatives (row 27 = 106 or 107), 30 s / 120 s Gemini limits with retries. Dropped: Labour weights and depths, reranker input variants, a per-law weight under All. Gemini (old rows): Labour cited 0.960 → 0.973, Constitution 0.885 → 0.917, Labour under All 0.960 → 0.973, all no-answer questions refused. Constitution prompt experiment (option B) improved hand labels 2 → 8 of 15; final decision after a hidden relabel. C4: three questions answered correctly. Waiting for Ayush's approval before Stage 4. | Rows 83, 94, 120 and Constitution 7, 13 are vocabulary or crowding misses that weights and splits cannot fix | Stage 4 (query rewrite / agent) targets them |
 | 2026-12-24 | **Stage 3 closed (Ayush approved).** Decision rule for option B fixed before the hidden relabel (see the Stage 3 status). Logged: option B also dropped "short" from rule 4 (two changes in one experiment); follow-up = option B with "short" put back. Next: Ayush's hidden relabel and its reveal, then the Stage 4 plan (agentic RAG in plain Python, targeting Labour 83, 94, 120 and Constitution 7, 13, with the usual baseline comparison), sent to Ayush before building. | One experiment changed two things; caught by reading the rule again, not by the numbers | Diff every prompt change line by line against the old one before running |
 | 2026-12-24 | **Option B confirmed by the hidden relabel** (6/6 vs 0/6, 0 harmful, 12/12 labels equal to the open ones): now the Constitution filter's default. Labour and All rules unchanged (sha256 test). Results files never mix rule sets. README updated (Constitution 108 questions, 15-answer sample marked small). Next: the Stage 4 plan, sent to Ayush before building. | Knowing which answers were new did not change the labels here, but only the hidden check could show that | Use a hidden relabel for every labelled before/after comparison |
+| 2026-12-24 | **Stage 4 rewritten and its decision rule fixed before any agent run (Ayush).** Targets: Labour 83, 94, 120; Constitution 7, 13 (all fast-search misses at depth 50). The trigger is measured first: the grader on the saved Stage 3 piles vs the free refusal signal. Decision rule: at least 3 of 5 targets fixed; 25/25 and 20/20 refusals; no previously correct answer worse (every changed answer hand-labelled hidden; any worse or harmful = fail); cited not lower; Labour p95 under 10 s; at least as good as always-on rewrite with fewer calls. Plain Python first; LangGraph only if asked. | The five misses are all in the fast search, so the fix has to change the query, not the ranking | Measure a trigger as a classifier before building the loop around it |

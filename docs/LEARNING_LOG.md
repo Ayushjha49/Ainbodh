@@ -1472,3 +1472,24 @@ Because I knew which answers were new, I set up a hidden relabel before trusting
 **Hidden relabel result (Ayush):** option B 6 of 6 Correct & supported, standard rules 0 of 6, harmful 0 for both; all 12 hidden labels equal the open labels. By the fixed rule, **option B wins** and is now the Constitution filter's default (`prompting.DEFAULT_RULE_SET`). Labour and "All" rules are byte for byte unchanged (a test checks their sha256). `eval_answers.py` now refuses to resume a file whose saved answers used other rules, so the old Constitution file (standard rules) can't be mixed with new answers; a non-default rule set needs a tag. README updated: Constitution numbers for 108 questions and the 15-answer sample, marked as small.
 
 **Stage 3 closed (24 Dec 2026, Ayush approved).** Next: the hidden relabel's result, then the Stage 4 plan (agentic RAG in plain Python, targeting Labour 83, 94, 120 and Constitution 7, 13).
+
+## Step 33: Stage 4 planned, and the agent designed on paper (Stage 4.1, 24 Dec 2026)
+
+**What:** the plan for agentic RAG in plain Python, its decision rule fixed before any agent run, and the design (state, steps, prompts, stopping rule, diagram) in `docs/PLAN.md`, Stage 4.
+
+**A finding that changed the design:** at the depth we use (50 pieces), none of the five target sections even reaches the reranker. Their fast-search ranks are 33 (Labour 94), 38 (120), 43 (Constitution 7), 59 (Labour 83) and 111 (Constitution 13). I had called rows 7 and 94 "reranker rank 1" earlier, but that was at depth 100. So the fix must change the **query** (rewrite it into the law's words and search again), not the ranking.
+
+**Two possible triggers for a retry:**
+
+| Trigger | Extra calls | Can catch | Cannot catch |
+|---|---|---|---|
+| R: the answer is a refusal | none for answered questions | 83, 94 (Labour), 7, 13 | 120 and 94 under All (confident answers built on the wrong rule) |
+| G: a grader checks the pile | one per question | possibly all five | depends on how well it judges "the deciding rule is missing" |
+
+They are measured before building the loop: the grader runs once on the saved Stage 3 piles (234 calls), and its precision and recall for "not enough" are compared with the refusal signal, which costs nothing. The truth is already known: whether the gold section is in each pile.
+
+**Decision rule (Ayush, fixed now):** the agent becomes the default only if it fixes at least 3 of the 5 targets, keeps 25/25 and 20/20 refusals, makes **no previously correct answer worse** (every changed answer hand-labelled hidden; any worse or harmful answer fails the rule), keeps cited at least as high, keeps Labour p95 under 10 s, and beats always-on rewrite with fewer calls.
+
+**Interview version:**
+Before building an agent I checked where the misses happen: all five were in the first-stage search, so the agent's job is to rewrite the query, not to rerank.
+I measure the agent's trigger as a classifier first, and fixed the rule for keeping the agent before running it.
