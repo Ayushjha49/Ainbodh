@@ -2,6 +2,7 @@
 
 import type { Section } from "./api.ts";
 import { citationRuns, sameUnit, unitOfSection, unitsInText } from "./citations.ts";
+import type { CitedUnit } from "./citations.ts";
 
 const DISCLAIMER = /\s*This is information, not legal advice\.?\s*$/;
 
@@ -16,12 +17,13 @@ export function refusalExplanation(answer: string): string {
   return paragraphs.slice(1).join("\n\n").trim();
 }
 
-// ---------- Numbered citations: [1] [2] in order of first mention ----------
+// ---------- Sources and citation buttons ----------
 
 export interface Source {
-  index: number; // 1, 2, 3 ...
+  index: number; // 1, 2, 3 ... in order of first mention (used as a key, not shown)
   section: Section; // from the API, with its full text
   partsList: string[][]; // every sub-section the answer cites: [["1","a"], ["1","b"]]; [] = the whole section
+  wholeCited: boolean; // the answer also names the section with no sub-section ("Section 77")
 }
 
 // One chip in the text: which source, and the sub-section that citation names
@@ -42,19 +44,44 @@ function addParts(source: Source, parts: string[]) {
   source.partsList.push(parts);
 }
 
+// Every unit a citation names, with every sub-section: "[Section 77(5), 77(6)]" -> 77(5) and 77(6).
+// (unitsInText keeps one unit per section, which is what the scoring counts; the buttons need
+// each sub-section.) Repeats are dropped.
+export function unitsWithParts(citation: string): CitedUnit[] {
+  const runs = citationRuns(citation).sort((a, b) => a.start - b.start);
+  const found: CitedUnit[] = [];
+  for (const run of runs) {
+    for (const unit of run.units) {
+      let seen = false;
+      for (const old of found) {
+        if (sameUnit(old, unit) && old.parts.join(".") === unit.parts.join(".")) {
+          seen = true;
+        }
+      }
+      if (!seen) {
+        found.push(unit);
+      }
+    }
+  }
+  return found;
+}
+
 // unitOfAct: "labour" -> "Section", "constitution" -> "Article"
 export function numberSources(answer: string, citations: Section[], unitOfAct: Record<string, string>): Source[] {
   const sources: Source[] = [];
   for (const citation of citationTexts(answer)) {
-    for (const unit of unitsInText(citation)) {
+    for (const unit of unitsWithParts(citation)) {
       const section = findSection(citations, unit, unitOfAct);
       if (section === null) {
         continue;
       }
       let source = sources.find((s) => s.section.label === section.label);
       if (!source) {
-        source = { index: sources.length + 1, section: section, partsList: [] };
+        source = { index: sources.length + 1, section: section, partsList: [], wholeCited: false };
         sources.push(source);
+      }
+      if (unit.parts.length === 0) {
+        source.wholeCited = true;
       }
       addParts(source, unit.parts);
     }
@@ -62,7 +89,7 @@ export function numberSources(answer: string, citations: Section[], unitOfAct: R
   // A cited section the text did not name in a way we could read still gets a number
   for (const section of citations) {
     if (!sources.some((s) => s.section.label === section.label)) {
-      sources.push({ index: sources.length + 1, section: section, partsList: [] });
+      sources.push({ index: sources.length + 1, section: section, partsList: [], wholeCited: true });
     }
   }
   return sources;
@@ -79,17 +106,71 @@ function findSection(citations: Section[], unit: ReturnType<typeof unitsInText>[
 
 // The chips that one citation becomes ("[Section 144(1)(a)]" or "Section 45"); [] when it names no real section.
 // "[Section 144(1)(a)]" -> one chip for source 144 that highlights (1)(a) only.
+// "[Section 77(5), 77(6)]" -> two chips, one for each sub-section; the same place twice -> one chip.
 export function chipsForCitation(citation: string, sources: Source[], unitOfAct: Record<string, string>): Chip[] {
   const result: Chip[] = [];
-  for (const unit of unitsInText(citation)) {
+  for (const unit of unitsWithParts(citation)) {
     for (const source of sources) {
       const own = unitOfSection(source.section.number, unitOfAct[source.section.act]);
-      if (sameUnit(own, unit) && !result.some((chip) => chip.source === source)) {
+      const repeat = result.some((chip) => chip.source === source && chip.parts.join(".") === unit.parts.join("."));
+      if (sameUnit(own, unit) && !repeat) {
         result.push({ source: source, parts: unit.parts });
       }
     }
   }
   return result;
+}
+
+// True when the sources come from both laws: then the short labels say "Sec." or "Art."
+export function citesBothLaws(sources: Source[]): boolean {
+  const acts: string[] = [];
+  for (const source of sources) {
+    if (!acts.includes(source.section.act)) {
+      acts.push(source.section.act);
+    }
+  }
+  return acts.length > 1;
+}
+
+function partsText(parts: string[]): string {
+  let text = "";
+  for (const part of parts) {
+    text = text + "(" + part + ")";
+  }
+  return text;
+}
+
+// The short text on a citation button: "77(5)", or "Sec. 77(5)" / "Art. 17(2)" when the answer
+// cites both laws. Schedules always say "Sch." (so "Sch. 5" is never mistaken for Article 5),
+// and the Preamble is "Preamble".
+export function shortLabel(section: Section, parts: string[], unitOfAct: Record<string, string>, bothLaws: boolean): string {
+  const unit = unitOfSection(section.number, unitOfAct[section.act]);
+  if (unit.unit === "Preamble") {
+    return "Preamble";
+  }
+  if (unit.unit === "Schedule") {
+    return "Sch. " + unit.number + partsText(parts);
+  }
+  const prefix = bothLaws ? (unit.unit === "Section" ? "Sec. " : "Art. ") : "";
+  return prefix + unit.number + partsText(parts);
+}
+
+// The full name, for screen readers and the tooltip: "Labour Act, Section 77(5)"
+export function fullLabel(section: Section, parts: string[]): string {
+  return section.label + partsText(parts);
+}
+
+// The short labels a source card shows: the same text as its buttons, so the card can be
+// matched by reading alone ("77(5)", "77(6)"); a section cited as a whole shows "77".
+export function cardLabels(source: Source, unitOfAct: Record<string, string>, bothLaws: boolean): string[] {
+  const labels: string[] = [];
+  if (source.wholeCited || source.partsList.length === 0) {
+    labels.push(shortLabel(source.section, [], unitOfAct, bothLaws));
+  }
+  for (const parts of source.partsList) {
+    labels.push(shortLabel(source.section, parts, unitOfAct, bothLaws));
+  }
+  return labels;
 }
 
 // ---------- The little markdown Gemini uses: paragraphs, "* " bullets, **bold** ----------

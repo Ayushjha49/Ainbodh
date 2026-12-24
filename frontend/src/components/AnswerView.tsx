@@ -1,7 +1,11 @@
 import { useState } from "react";
 import type { ActFilterId, AskResult, Section } from "../api.ts";
 import {
+  cardLabels,
   chipsForCitation,
+  citesBothLaws,
+  fullLabel,
+  shortLabel,
   numberSources,
   refusalExplanation,
   snippet,
@@ -101,54 +105,153 @@ function Loading({ actFilter }: { actFilter: ActFilterId }) {
   );
 }
 
+// What one line of the answer becomes: plain or bold text, citation buttons, and citations
+// that name a section that does not exist (struck out)
+type Piece =
+  | { kind: "text"; text: string; bold: boolean }
+  | { kind: "chip"; chip: ChipData }
+  | { kind: "invalid"; text: string }
+  | { kind: "run"; chips: ChipData[]; before: { text: string; bold: boolean } | null; after: string };
+
 function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAct: Record<string, string>; openSource: Props["openSource"] }) {
   const [showDetails, setShowDetails] = useState(false);
+  // The source whose button is hovered or focused: its card gets an outline (an extra hint only;
+  // the card's labels match the buttons' text, which is enough on a phone with no hover)
+  const [activeSource, setActiveSource] = useState<number | null>(null);
   const text = withoutDisclaimer(result.answer);
   const sources = numberSources(text, result.citations, unitOfAct);
+  const bothLaws = citesBothLaws(sources);
 
-  function renderText(line: string) {
-    const tokens = toTokens(line);
-    // A chip sits right after its word: "health¹", not "health ¹"
-    for (let i = 0; i + 1 < tokens.length; i++) {
-      if (tokens[i].kind === "text" && tokens[i + 1].kind === "bracket" && chipsForCitation(tokens[i + 1].text, sources, unitOfAct).length > 0) {
-        tokens[i] = { kind: "text", text: tokens[i].text.replace(/\s+$/, "") };
-      }
-    }
-    return tokens.map((token, i) => {
-      if (token.kind === "bold") {
-        return <strong key={i} className="font-semibold">{token.text}</strong>;
-      }
-      if (token.kind === "text") {
-        return <span key={i}>{token.text}</span>;
-      }
-      if (token.kind === "mention") {
-        // A citation outside brackets, like "(Section 45)": keep the words, add the chip after them
-        const words = token.bold ? <strong className="font-semibold">{token.text}</strong> : token.text;
-        return (
-          <span key={i} className="whitespace-nowrap">
-            {words}
-            {chipsForCitation(token.text, sources, unitOfAct).map((chip) => (
-              <Chip key={chip.source.index} chip={chip} onOpen={(opener) => openSource(chip.source.section, [chip.parts], opener)} />
-            ))}
-          </span>
-        );
+  function toPieces(line: string): Piece[] {
+    const pieces: Piece[] = [];
+    for (const token of toTokens(line)) {
+      if (token.kind === "text" || token.kind === "bold") {
+        pieces.push({ kind: "text", text: token.text, bold: token.kind === "bold" });
+        continue;
       }
       const chips = chipsForCitation(token.text, sources, unitOfAct);
-      if (chips.length === 0) {
+      if (token.kind === "mention") {
+        // A citation outside brackets, like "(Section 45)": keep the words, add the buttons after them
+        pieces.push({ kind: "text", text: token.text, bold: token.bold === true });
+      } else if (chips.length === 0) {
         // Not a citation, or a section that does not exist: keep the words, quietly
         const isInvalid = result.invalid_citations.some((label) => token.text.includes(label.split(", ").pop() ?? "~"));
+        pieces.push(isInvalid ? { kind: "invalid", text: token.text } : { kind: "text", text: token.text, bold: false });
+        continue;
+      }
+      for (const chip of chips) {
+        pieces.push({ kind: "chip", chip: chip });
+      }
+    }
+    return pieces;
+  }
+
+  // Buttons next to each other form a run. The first button stays on the line of the word before
+  // it, and the last one with the punctuation after it ("health 81(1)."); a line may break between
+  // buttons. Spaces between the buttons of a run are dropped.
+  function withRuns(pieces: Piece[]): Piece[] {
+    const result: Piece[] = [];
+    let i = 0;
+    while (i < pieces.length) {
+      const piece = pieces[i];
+      if (piece.kind !== "chip") {
+        result.push(piece);
+        i++;
+        continue;
+      }
+      const chips: ChipData[] = [];
+      let j = i;
+      while (j < pieces.length) {
+        const next = pieces[j];
+        if (next.kind === "chip") {
+          chips.push(next.chip);
+          j++;
+        } else if (next.kind === "text" && next.text.trim() === "" && pieces[j + 1]?.kind === "chip") {
+          j++;
+        } else {
+          break;
+        }
+      }
+      let before: { text: string; bold: boolean } | null = null;
+      const last = result[result.length - 1];
+      if (last && last.kind === "text") {
+        const word = /(\S+)\s*$/.exec(last.text);
+        if (word) {
+          last.text = last.text.slice(0, word.index);
+          before = { text: word[1], bold: last.bold };
+        }
+      }
+      let after = "";
+      const following = pieces[j];
+      if (following && following.kind === "text") {
+        const punctuation = /^[.,;:!?)\]]+/.exec(following.text);
+        if (punctuation) {
+          after = punctuation[0];
+          following.text = following.text.slice(after.length);
+        }
+      }
+      result.push({ kind: "run", chips: chips, before: before, after: after });
+      i = j;
+    }
+    return result;
+  }
+
+  function chipButton(chip: ChipData) {
+    return (
+      <Chip
+        key={chip.source.index + ":" + chip.parts.join(".")}
+        label={shortLabel(chip.source.section, chip.parts, unitOfAct, bothLaws)}
+        name={fullLabel(chip.source.section, chip.parts)}
+        onOpen={(opener) => openSource(chip.source.section, [chip.parts], opener)}
+        onActive={(active) => setActiveSource(active ? chip.source.index : null)}
+      />
+    );
+  }
+
+  function renderText(line: string) {
+    return withRuns(toPieces(line)).map((piece, i) => {
+      if (piece.kind === "text") {
+        return piece.bold ? <strong key={i} className="font-semibold">{piece.text}</strong> : <span key={i}>{piece.text}</span>;
+      }
+      if (piece.kind === "invalid") {
         return (
-          <span key={i} className={isInvalid ? "text-sm text-stone-500 line-through dark:text-navy-300" : ""}
-            title={isInvalid ? "This section does not exist in the law" : undefined}>
-            {token.text}
+          <span key={i} className="text-sm text-stone-500 line-through dark:text-navy-300" title="This section does not exist in the law">
+            {piece.text}
           </span>
         );
       }
+      if (piece.kind === "chip") {
+        return chipButton(piece.chip); // not reached: chips are always inside a run
+      }
+      const word = piece.before === null ? null : piece.before.bold ? <strong className="font-semibold">{piece.before.text}</strong> : piece.before.text;
+      const chips = piece.chips;
+      if (chips.length === 1) {
+        return (
+          <span key={i} className="whitespace-nowrap">
+            {word}
+            {chipButton(chips[0])}
+            {piece.after}
+          </span>
+        );
+      }
+      const middle = chips.slice(1, chips.length - 1);
       return (
-        <span key={i} className="whitespace-nowrap">
-          {chips.map((chip) => (
-            <Chip key={chip.source.index} chip={chip} onOpen={(opener) => openSource(chip.source.section, [chip.parts], opener)} />
+        <span key={i}>
+          <span className="whitespace-nowrap">
+            {word}
+            {chipButton(chips[0])}
+          </span>
+          {middle.map((chip) => (
+            <span key={chip.source.index + ":" + chip.parts.join(".")}>
+              <wbr />
+              {chipButton(chip)}
+            </span>
           ))}
+          <wbr />
+          <span className="whitespace-nowrap">
+            {chipButton(chips[chips.length - 1])}
+            {piece.after}
+          </span>
         </span>
       );
     });
@@ -183,7 +286,13 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
           <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">Sources</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             {sources.map((source) => (
-              <SourceCard key={source.index} source={source} onOpen={(opener) => openSource(source.section, source.partsList, opener)} />
+              <SourceCard
+                key={source.index}
+                source={source}
+                labels={cardLabels(source, unitOfAct, bothLaws)}
+                active={activeSource === source.index}
+                onOpen={(opener) => openSource(source.section, source.partsList, opener)}
+              />
             ))}
           </div>
         </section>
@@ -222,29 +331,32 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
   );
 }
 
-function Chip({ chip, onOpen }: { chip: ChipData; onOpen: (opener: HTMLElement) => void }) {
-  const source = chip.source;
-  const name = source.section.label + chip.parts.map((part) => "(" + part + ")").join("");
+// A citation button: the place in the law ("77(5)"); the full name is for screen readers.
+// At least 24px high, so it is easy to tap.
+function Chip({ label, name, onOpen, onActive }: { label: string; name: string; onOpen: (opener: HTMLElement) => void; onActive: (active: boolean) => void }) {
   return (
     <button
       type="button"
       onClick={(event) => onOpen(event.currentTarget)}
+      onMouseEnter={() => onActive(true)}
+      onMouseLeave={() => onActive(false)}
+      onFocus={() => onActive(true)}
+      onBlur={() => onActive(false)}
       title={name}
-      aria-label={"Source " + source.index + ": " + name}
-      className="mx-0.5 inline-flex h-[1.35rem] min-w-[1.35rem] -translate-y-px items-center justify-center rounded-md bg-navy-100 px-1 align-middle text-[11.5px] font-semibold text-navy-800 transition-colors hover:bg-crimson-700 hover:text-white dark:bg-navy-800 dark:text-navy-100 dark:hover:bg-crimson-600"
+      aria-label={name}
+      className="ml-1 inline-flex h-6 min-w-6 -translate-y-px items-center justify-center rounded-md bg-navy-100 px-1.5 align-middle text-[12.5px] font-semibold leading-none tabular-nums text-navy-800 transition-colors hover:bg-crimson-700 hover:text-white dark:bg-navy-800 dark:text-navy-100 dark:hover:bg-crimson-600"
     >
-      {source.index}
+      {label}
     </button>
   );
 }
 
-function SourceCard({ source, onOpen }: { source: Source; onOpen: (opener: HTMLElement) => void }) {
+// The look of a citation button, for the matching labels on a source card (not clickable itself)
+const CARD_LABEL = "inline-flex h-6 items-center rounded-md bg-navy-100 px-1.5 text-[12.5px] font-semibold leading-none tabular-nums text-navy-800 dark:bg-navy-800 dark:text-navy-100";
+
+function SourceCard({ source, labels, active, onOpen }: { source: Source; labels: string[]; active: boolean; onOpen: (opener: HTMLElement) => void }) {
   const section = source.section;
-  // One cited sub-section goes in the title ("Section 45(7)"); several are listed in the panel
-  let name = section.label.split(", ").slice(1).join(", ");
-  if (source.partsList.length === 1) {
-    name = name + source.partsList[0].map((part) => "(" + part + ")").join("");
-  }
+  const name = section.label.split(", ").slice(1).join(", ");
   // The snippet: the first cited sub-section when we can find it, else the start of the section
   let text = "";
   if (section.text) {
@@ -256,13 +368,16 @@ function SourceCard({ source, onOpen }: { source: Source; onOpen: (opener: HTMLE
     <button
       type="button"
       onClick={(event) => onOpen(event.currentTarget)}
-      className="group flex flex-col rounded-xl border border-stone-200 bg-white p-4 text-left transition hover:border-navy-300 hover:shadow-sm dark:border-navy-700 dark:bg-navy-900 dark:hover:border-navy-500"
+      className={
+        "group flex flex-col rounded-xl border bg-white p-4 text-left transition hover:border-navy-300 hover:shadow-sm dark:bg-navy-900 dark:hover:border-navy-500 " +
+        (active ? "border-crimson-600 ring-1 ring-crimson-600 dark:border-crimson-300 dark:ring-crimson-300" : "border-stone-200 dark:border-navy-700")
+      }
     >
-      <span className="flex items-center gap-2 text-xs text-navy-500 dark:text-navy-300">
-        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-navy-100 px-1 text-[11px] font-semibold text-navy-800 dark:bg-navy-800 dark:text-navy-100">
-          {source.index}
-        </span>
-        {section.act_name}
+      <span className="flex flex-wrap items-center gap-1.5">
+        {labels.map((label) => (
+          <span key={label} className={CARD_LABEL}>{label}</span>
+        ))}
+        <span className="ml-1 text-xs text-navy-500 dark:text-navy-300">{section.act_name}</span>
       </span>
       <span className="mt-2 text-[15px] font-semibold text-navy-950 group-hover:text-crimson-800 dark:text-white dark:group-hover:text-crimson-200">
         {name} · {section.title}

@@ -1,7 +1,7 @@
 // Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chipsForCitation, citedKeys, isCitationOnly, numberSources, refusalExplanation, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
+import { cardLabels, chipsForCitation, citedKeys, citesBothLaws, fullLabel, isCitationOnly, numberSources, refusalExplanation, shortLabel, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
 import type { Section } from "./api.ts";
 import { readFileSync } from "node:fs";
 
@@ -119,4 +119,48 @@ test("only a line of citations counts as a lone citation", () => {
   assert.equal(isCitationOnly("Leave is paid [Section 45]."), false);
   // A citation that is the whole answer has nothing before it, so it stays
   assert.deepEqual(toBlocks("[Section 45]"), [{ kind: "paragraph", text: "[Section 45]" }]);
+});
+
+// ---------- Citation buttons: one per sub-section, labelled with the place in the law ----------
+
+test("one citation naming several sub-sections gives one button each, without repeats", () => {
+  const answer = "Apply within seven days, and it is settled in fifteen [Section 77(5), 77(6), 77(5)].";
+  const sources = numberSources(answer, [section("labour", "77")], UNITS);
+  assert.deepEqual(sources[0].partsList, [["5"], ["6"]]);
+  const chips = chipsForCitation("[Section 77(5), 77(6), 77(5)]", sources, UNITS);
+  assert.deepEqual(chips.map((chip) => chip.parts), [["5"], ["6"]]);
+  assert.equal(chips[0].source, chips[1].source);
+});
+
+test("what the scoring counts does not change: citedKeys still gives one key per section", () => {
+  assert.deepEqual([...citedKeys("[Section 77(5), 77(6)]", "labour")], ["77"]);
+});
+
+test("button labels: the place in the law, with Sec. / Art. only when both laws are cited", () => {
+  const s77 = section("labour", "77");
+  const a17 = section("constitution", "17");
+  assert.equal(shortLabel(s77, ["5"], UNITS, false), "77(5)");
+  assert.equal(shortLabel(s77, ["1", "a"], UNITS, false), "77(1)(a)");
+  assert.equal(shortLabel(s77, [], UNITS, false), "77");
+  assert.equal(shortLabel(s77, ["5"], UNITS, true), "Sec. 77(5)");
+  assert.equal(shortLabel(a17, ["2"], UNITS, true), "Art. 17(2)");
+  assert.equal(shortLabel(section("constitution", "Schedule 5"), [], UNITS, false), "Sch. 5");
+  assert.equal(shortLabel(section("constitution", "Schedule 5"), [], UNITS, true), "Sch. 5");
+  assert.equal(shortLabel(section("constitution", "Preamble"), [], UNITS, true), "Preamble");
+  assert.equal(fullLabel(s77, ["5"]), "Labour Act, Section 77(5)");
+});
+
+test("both laws are detected from the cited sources, not from the filter", () => {
+  const both = numberSources("[Labour Act, Section 18] [Constitution, Article 34]", [section("labour", "18"), section("constitution", "34")], UNITS);
+  assert.equal(citesBothLaws(both), true);
+  const one = numberSources("[Section 18]", [section("labour", "18")], UNITS);
+  assert.equal(citesBothLaws(one), false);
+});
+
+test("a source card shows the same labels as its buttons", () => {
+  const answer = "Whole [Section 77]. Parts [Section 77(5)] and [Section 77(6)].";
+  const sources = numberSources(answer, [section("labour", "77")], UNITS);
+  assert.deepEqual(cardLabels(sources[0], UNITS, false), ["77", "77(5)", "77(6)"]);
+  const onlyParts = numberSources("[Section 77(6)]", [section("labour", "77")], UNITS);
+  assert.deepEqual(cardLabels(onlyParts[0], UNITS, false), ["77(6)"]);
 });
