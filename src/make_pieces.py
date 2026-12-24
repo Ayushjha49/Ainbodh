@@ -147,11 +147,14 @@ def split_schedule(lines):
     return pieces
 
 
-def split_definitions(lines):
-    # The Labour Act's Section 2 (Definitions): one piece per definition, (a) to (z).
-    # As one piece it was 1,028 tokens, so the search model never read past the first half
-    # (row 8, "who counts as a labour", is definition (x)). Expected-next-letter rule: after (a)
-    # only a line starting "(b) " starts the next definition. The intro line goes with (a).
+def split_by_letters(lines):
+    # One piece per lettered clause, (a) to (z). Used where a list is too long for the search
+    # model's 512-token limit:
+    #   - Labour Section 2 (Definitions): 1,028 tokens as one piece, so the model never read past
+    #     the first half (row 8, "who counts as a labour", is definition (x)).
+    #   - Labour Section 94(1) (the Labour Office's powers, (a) to (q)): 693 tokens.
+    # Expected-next-letter rule: after (a) only a line starting "(b) " starts the next clause.
+    # The intro line(s) go with (a).
     letters = "abcdefghijklmnopqrstuvwxyz"
     pieces = [[lines[0]]]
     letter_index = 0
@@ -194,7 +197,11 @@ def split_section(s):
     elif act_id == "labour" and s["section_title"] == "Definitions":
         # Only the Labour Act: the Constitution's Article 306 fits the model's limit, and
         # changing it would be a separate experiment
-        pieces = split_definitions(lines)
+        pieces = split_by_letters(lines)
+    elif act_id == "labour" and s["section_no"] == "94":
+        # Sub-section (1) is a 17-item list: cut it by letters; (2) and (3) stay as they are
+        sub_sections = split_into_pieces(lines, s["section_title"])
+        pieces = split_by_letters(sub_sections[0]) + sub_sections[1:]
     elif is_grouped(lines):
         return split_grouped(lines)
     else:
