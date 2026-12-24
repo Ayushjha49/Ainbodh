@@ -1,0 +1,13 @@
+id,type,label,note
+H01,single,Correct & supported,"Covers all the reference points (public interest only, compensation and procedure set by an Act, and the illicit property exception), and the extra points are supported by Article 25."
+H02,single,Correct & supported,"Correctly says such a party cannot be registered and covers both risks and all four features (name, objective, insignia, flag), supported by Article 269(5)."
+H03,single,Correct & supported,"Covers everything in the reference, including the mother's residence in Nepal and conversion to naturalized citizenship if the father is found to be a foreign citizen (Article 11(5))."
+H04,single,Partly correct,Omits that a Prime Minister appointed through these fallback routes must win a vote of confidence within thirty days of appointment (Article 76(4)).
+H05,single,Partly correct,"Omits that further detention needs the adjudicating authority's order, and that the rule does not apply to preventive detention or to citizens of an enemy State (Article 20(3))."
+H06,single,Correct & supported,"Covers all the reference points (foreign citizenship, residence outside SAARC, the ancestry condition, and economic, social and cultural rights under federal law), all supported by Article 14."
+H07,single,Partly correct,"Omits that the same ban applies when a party's name or objective, not just its insignia or flag, poses that risk (Article 269(5))."
+H08,single,Correct & supported,"Covers every reference point (majority leader, coalition member, largest party leader and the thirty-day confidence vote), and the extra steps are supported by Article 76."
+H09,single,Partly correct,"Omits that the mother must also have resided in Nepal, and that citizenship is converted to naturalized if the father is found to be a foreign citizen (Article 11(5))."
+H10,single,Partly correct,"Omits the reference's point that this citizenship allows economic, social and cultural rights under federal law (Article 14)."
+H11,single,Correct & supported,"Covers everything in the reference: the twenty-four-hour limit excluding travel, detention only on the authority's order, and both exceptions, all supported by Article 20(3)."
+H12,single,Partly correct,Omits the reference's exception that this protection does not apply to illicitly acquired property (Article 25(2) proviso).

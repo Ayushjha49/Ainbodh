@@ -1,0 +1,62 @@
+{
+ "H01": {
+  "id": "20",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "Correct & supported"
+ },
+ "H02": {
+  "id": "44",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "Correct & supported"
+ },
+ "H03": {
+  "id": "8",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "Correct & supported"
+ },
+ "H04": {
+  "id": "28",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_stage3",
+  "open_label": "Partly correct"
+ },
+ "H05": {
+  "id": "2",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_stage3",
+  "open_label": "Partly correct"
+ },
+ "H06": {
+  "id": "11",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "Correct & supported"
+ },
+ "H07": {
+  "id": "44",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_stage3",
+  "open_label": "Partly correct"
+ },
+ "H08": {
+  "id": "28",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "Correct & supported"
+ },
+ "H09": {
+  "id": "8",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_stage3",
+  "open_label": "Partly correct"
+ },
+ "H10": {
+  "id": "11",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_stage3",
+  "open_label": "Partly correct"
+ },
+ "H11": {
+  "id": "2",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "Correct & supported"
+ },
+ "H12": {
+  "id": "20",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_stage3",
+  "open_label": "Partly correct"
+ }
+}
