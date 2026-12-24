@@ -105,3 +105,10 @@ def test_latency_counts_skipped_answers():
     usage = metrics.latency_and_tokens(items)
     assert usage["skipped_for_waits"] == 1
     assert usage["seconds"]["total"]["p95"] == 5.1
+
+
+def test_strict_gold_alternatives_become_one_group_under_all():
+    row = {"gold_sections": "106|107", "gold_all": ""}
+    assert corpus.gold_groups_all(row, "labour") == [["labour:106", "labour:107"]]
+    assert corpus.gold_text_for_results("106|107", "labour", "labour") == "106|107"
+    assert corpus.gold_text_for_results("29; 31", "labour", "all") == "labour:29; labour:31"

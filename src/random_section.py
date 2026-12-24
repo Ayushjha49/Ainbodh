@@ -14,7 +14,7 @@ used = []
 with open(golden_path, "r", encoding="utf-8", newline="") as f:
     reader = csv.DictReader(f)
     for row in reader:
-        for gold in row["gold_sections"].split(";"):
+        for gold in row["gold_sections"].replace("|", ";").split(";"):
             gold = gold.strip()
             if gold != "" and gold not in used:
                 used.append(gold)

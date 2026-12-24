@@ -10,12 +10,30 @@ def average(numbers):
     return sum(numbers) / len(numbers)
 
 
+def gold_groups(gold_text):
+    # The gold as groups: ";" separates sections that are ALL needed, "|" separates
+    # alternatives where ANY ONE counts (Labour row 27: "106|107").
+    #   "29; 31"  -> [["29"], ["31"]]
+    #   "106|107" -> [["106", "107"]]
+    #   ""        -> []   (not_in_act)
+    groups = []
+    for part in gold_text.split(";"):
+        group = []
+        for gold in part.split("|"):
+            gold = gold.strip()
+            if gold != "":
+                group.append(gold)
+        if len(group) > 0:
+            groups.append(group)
+    return groups
+
+
 def gold_sections(gold_text):
-    # "29; 31" -> ["29", "31"]. An empty cell (not_in_act) -> []
+    # Every gold section in one flat list, alternatives included.
+    # "29; 31" -> ["29", "31"]; "106|107" -> ["106", "107"]; "" -> []
     result = []
-    for gold in gold_text.split(";"):
-        gold = gold.strip()
-        if gold != "":
+    for group in gold_groups(gold_text):
+        for gold in group:
             result.append(gold)
     return result
 
@@ -102,8 +120,12 @@ def needs_review(item):
     if item["type"] == "not_in_act":
         return True
     cited = cited_units(item["answer"], item.get("act_filter", "labour"))
-    for gold in gold_sections(item["gold"]):
-        if gold not in cited:
+    for group in gold_groups(item["gold"]):
+        group_cited = False
+        for gold in group:
+            if gold in cited:
+                group_cited = True
+        if not group_cited:
             return True
     return False
 
@@ -211,18 +233,22 @@ def score_answer(item):
     if item["type"] == "not_in_act":
         return {"type": item["type"], "refused": refused, "pile": None, "cited": None, "reciprocal_rank": None}
 
-    gold_list = gold_sections(item["gold"])
-    pile = recall_at_k(gold_list, item["retrieved"], len(item["retrieved"]))
+    # Groups: a group with alternatives ("106|107") counts once, when ANY of them is there.
+    # Without alternatives every group has one section, and this is plain recall and MRR.
+    groups = gold_groups(item["gold"])
+    pile = group_recall_at_k(groups, item["retrieved"], len(item["retrieved"]))
     # Cited only counts for answers: a refusal's "nearest sections" pointer earns nothing
     cited = set()
     if not refused:
         cited = cited_units(item["answer"], item.get("act_filter", "labour"))
-    in_cited = 0
-    for gold in gold_list:
-        if gold in cited:
-            in_cited = in_cited + 1
-    return {"type": item["type"], "refused": refused, "pile": pile, "cited": in_cited / len(gold_list),
-            "reciprocal_rank": reciprocal_rank(gold_list, item["retrieved"])}
+    cited_groups = 0
+    for group in groups:
+        for gold in group:
+            if gold in cited:
+                cited_groups = cited_groups + 1
+                break
+    return {"type": item["type"], "refused": refused, "pile": pile, "cited": cited_groups / len(groups),
+            "reciprocal_rank": group_reciprocal_rank(groups, item["retrieved"])}
 
 
 def score_answer_groups(item, groups):

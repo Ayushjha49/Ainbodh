@@ -53,7 +53,7 @@ for qid in wanted_ids:
 
     print("=" * 70)
     print("Question", qid, ":", row["question"])
-    gold_list = row["gold_sections"].split(";")
+    gold_list = row["gold_sections"].replace("|", ";").split(";")
     for gold in gold_list:
         gold = gold.strip()
         print("   Section", gold.ljust(4),

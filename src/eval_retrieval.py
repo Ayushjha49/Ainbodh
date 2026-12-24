@@ -112,6 +112,7 @@ for row in questions:
         continue
 
     gold_list = corpus.gold_keys(row["gold_sections"], act_id, act_filter)
+    gold_groups = corpus.gold_key_groups(row["gold_sections"], act_id, act_filter)
 
     where_text = ""
     for gold in gold_list:
@@ -120,12 +121,13 @@ for row in questions:
         else:
             where_text = where_text + gold + "@miss "
 
-    recall = metrics.recall_at_k(gold_list, retrieved, recall_k)
-    reciprocal_rank = metrics.reciprocal_rank(gold_list, retrieved)
+    # Groups, so alternatives ("106|107") count once; without alternatives this is plain recall
+    recall = metrics.group_recall_at_k(gold_groups, retrieved, recall_k)
+    reciprocal_rank = metrics.group_reciprocal_rank(gold_groups, retrieved)
 
     recall_at = {}
     for k in curve_ks:
-        recall_at[k] = metrics.recall_at_k(gold_list, all_sections_ranked, k)
+        recall_at[k] = metrics.group_recall_at_k(gold_groups, all_sections_ranked, k)
 
     answerable.append({
         "type": row["type"],

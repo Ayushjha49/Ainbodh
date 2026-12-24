@@ -280,3 +280,37 @@ def test_shared_citation_cases():
     assert len(cases) > 0
     for case in cases:
         assert sorted(cited_units(case["text"], case["filter"])) == case["cited"], case["text"]
+
+
+# ---------- Alternatives in the gold: "106|107" means either section counts (Labour row 27) ----------
+
+def test_gold_groups_with_alternatives():
+    from metrics import gold_groups
+    assert gold_groups("106|107") == [["106", "107"]]
+    assert gold_groups("29; 31") == [["29"], ["31"]]
+    assert gold_groups("8|34; 17") == [["8", "34"], ["17"]]
+    assert gold_groups("") == []
+    assert gold_sections("106|107") == ["106", "107"]
+
+
+def test_score_answer_either_alternative_counts_once():
+    # Only 106 is in the pile, at rank 3, and the answer cites 106 -> one group, found and cited
+    item = make_item("single", "106|107", ["5", "9", "106"], "Every two years [Section 106].")
+    assert score_answer(item) == {"type": "single", "refused": False, "pile": 1.0, "cited": 1.0,
+                                  "reciprocal_rank": 1 / 3}
+    # Both in the pile: still one group, so pile is 1.0 (not 2.0), and the first one found gives the rank
+    both = make_item("single", "106|107", ["107", "106"], "Every two years [Section 107].")
+    assert score_answer(both)["pile"] == 1.0
+    assert score_answer(both)["reciprocal_rank"] == 1.0
+
+
+def test_needs_review_accepts_either_alternative():
+    assert needs_review(make_item("single", "106|107", ["107"], "Every two years [Section 107].")) is False
+    assert needs_review(make_item("single", "106|107", ["107"], "Every two years [Section 31].")) is True
+
+
+def test_gold_without_alternatives_scores_as_before():
+    # The group scoring must give the old numbers for every gold without "|"
+    item = make_item("multi", "113;114", ["165", "114", "113"], "Go to the Office [Section 114].")
+    assert score_answer(item)["pile"] == recall_at_k(["113", "114"], item["retrieved"], 3)
+    assert score_answer(item)["reciprocal_rank"] == reciprocal_rank(["113", "114"], item["retrieved"])

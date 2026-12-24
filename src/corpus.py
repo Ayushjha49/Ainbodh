@@ -11,6 +11,7 @@ import json
 import numpy as np
 
 import config
+import metrics
 
 
 def load_pieces():
@@ -88,14 +89,33 @@ def load_act_data(act_filter="labour"):
     return pieces, vectors, section_by_key
 
 
-def gold_keys(gold_text, act_id, act_filter):
-    # The golden sets store plain numbers ("29; 31"). Under "All" they become "labour:29", "labour:31".
-    keys = []
-    for gold in gold_text.split(";"):
-        gold = gold.strip()
-        if gold != "":
+def gold_key_groups(gold_text, act_id, act_filter):
+    # The golden sets store plain numbers ("29; 31", alternatives "106|107").
+    # Under "All" they become "labour:29", "labour:31". Returns groups, as metrics.gold_groups.
+    groups = []
+    for group in metrics.gold_groups(gold_text):
+        keys = []
+        for gold in group:
             keys.append(section_key(act_filter, act_id, gold))
+        groups.append(keys)
+    return groups
+
+
+def gold_keys(gold_text, act_id, act_filter):
+    # Every gold key in one flat list, alternatives included
+    keys = []
+    for group in gold_key_groups(gold_text, act_id, act_filter):
+        for key in group:
+            keys.append(key)
     return keys
+
+
+def gold_text_for_results(gold_text, act_id, act_filter):
+    # The gold as saved with each answer: "labour:29; labour:31", alternatives "106|107"
+    parts = []
+    for group in gold_key_groups(gold_text, act_id, act_filter):
+        parts.append("|".join(group))
+    return "; ".join(parts)
 
 
 def load_golden_set(act_id="labour"):
@@ -118,9 +138,7 @@ def gold_groups_all(row, act_id):
     text = row.get("gold_all", "").strip()
     groups = []
     if text == "":
-        for key in gold_keys(row["gold_sections"], act_id, "all"):
-            groups.append([key])
-        return groups
+        return gold_key_groups(row["gold_sections"], act_id, "all")
     for part in text.split(";"):
         group = []
         for key in part.split("|"):

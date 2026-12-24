@@ -166,7 +166,7 @@ for row in questions:
     results[qid] = {
         "question": row["question"],
         "type": row["type"],
-        "gold": "; ".join(corpus.gold_keys(row["gold_sections"], act_id, act_filter)),
+        "gold": corpus.gold_text_for_results(row["gold_sections"], act_id, act_filter),
         "act_filter": act_filter,
         "retrieved": output["retrieved"],
         "answer": output["answer"],

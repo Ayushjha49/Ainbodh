@@ -82,7 +82,7 @@ for qid in wanted_ids:
     if row["gold_sections"].strip() == "":
         print("   (no gold section: this is a not_in_act question)")
     else:
-        for gold in row["gold_sections"].split(";"):
+        for gold in row["gold_sections"].replace("|", ";").split(";"):
             gold = gold.strip()
             print("   Section", gold.ljust(4), "| before:", rank_text(gold, before), "| after:", rank_text(gold, after))
     print("   Top", show_top, "sections after reranking:", after[:show_top])
