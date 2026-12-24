@@ -22,6 +22,10 @@
 #   python src/label_faithfulness.py pick <labeller> <results name> act=constitution
 #       Hand-labels 15 REAL answers of any run (not clean refusals, which are labelled by
 #       code), picked at random with a fixed seed. Used for the Constitution run (Stage 3).
+#   python src/label_faithfulness.py same <labeller> <results name> <earlier labeller> act=constitution
+#       Hand-labels the SAME ids as an earlier label file, on another run's answers, so two runs
+#       can be compared answer by answer (Stage 3: the 15 Constitution ids, before and after
+#       the prompt experiment). An id whose new answer is a clean refusal gets its label by code.
 #   act=constitution (any mode that shows answers): the run's questions and law text come
 #       from that Act. The default is the Labour Act.
 #
@@ -144,6 +148,18 @@ def pick_ids(questions, results):
     for qid in pool:
         if qid in picked:
             ordered.append(qid)
+    return ordered
+
+
+def same_ids(questions, earlier_labeller):
+    # The ids of an earlier label file, in golden-set order
+    earlier = load_labels(earlier_labeller)
+    if len(earlier) == 0:
+        raise SystemExit("No labels found in " + os.path.basename(labels_path(earlier_labeller)))
+    ordered = []
+    for row in questions:
+        if row["id"] in earlier:
+            ordered.append(row["id"])
     return ordered
 
 
@@ -277,7 +293,7 @@ def show_answer(row, item, section_by_number, act_id="labour"):
         show_wrapped(section["text"])
 
 
-def label_mode(labeller, results_name, spot=False, rest=False, pick=False, act_id="labour"):
+def label_mode(labeller, results_name, spot=False, rest=False, pick=False, act_id="labour", same_as=None):
     questions = corpus.load_golden_set(act_id)
     row_by_id = {}
     for row in questions:
@@ -287,7 +303,9 @@ def label_mode(labeller, results_name, spot=False, rest=False, pick=False, act_i
     with open(config.ACTS[act_id]["sections_path"], "r", encoding="utf-8") as f:
         section_by_number = corpus.section_lookup(json.load(f))
 
-    if pick:
+    if same_as is not None:
+        order = same_ids(questions, same_as)
+    elif pick:
         order = pick_ids(questions, results)
     elif spot:
         order = spot_ids(questions, results)
@@ -303,6 +321,17 @@ def label_mode(labeller, results_name, spot=False, rest=False, pick=False, act_i
 
     for qid in order:
         if qid in labels:
+            continue
+        if qid not in results:
+            print("Question", qid, "is not in this run yet: run it first.")
+            break
+        # In "same" mode the new answer may be a clean refusal: its label comes from code
+        code_label = label_by_code(results[qid])
+        if same_as is not None and code_label is not None:
+            labels[qid] = {"id": qid, "type": row_by_id[qid]["type"], "label": code_label,
+                           "note": "Clean refusal, labelled by code."}
+            save_labels(labeller, labels, order)
+            print("Question", qid, "is a clean refusal in this run: labelled", code_label, "by code.")
             continue
         show_answer(row_by_id[qid], results[qid], section_by_number, act_id)
         print("=" * 104)
@@ -434,7 +463,9 @@ def main():
             sys.argv.remove(argument)
     if act_id not in config.ACTS:
         raise SystemExit("Unknown act: " + act_id)
-    if len(sys.argv) >= 4 and sys.argv[1] == "pick":
+    if len(sys.argv) >= 5 and sys.argv[1] == "same":
+        label_mode(sys.argv[2], sys.argv[3], act_id=act_id, same_as=sys.argv[4])
+    elif len(sys.argv) >= 4 and sys.argv[1] == "pick":
         label_mode(sys.argv[2], sys.argv[3], pick=True, act_id=act_id)
     elif len(sys.argv) >= 3 and sys.argv[1] == "label":
         name = BASELINE_NAME
@@ -465,6 +496,7 @@ def main():
         print("       python src/label_faithfulness.py hand [results name]")
         print("       python src/label_faithfulness.py agree <labeller A> <labeller B>")
         print("       python src/label_faithfulness.py pick <labeller> <results name> act=constitution")
+        print("       python src/label_faithfulness.py same <labeller> <results name> <earlier labeller> act=constitution")
 
 
 # Run main() only when started as a script, so judge.py can import the rubric and sample
