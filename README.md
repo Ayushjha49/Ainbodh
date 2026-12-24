@@ -17,7 +17,7 @@ Built from scratch in plain Python (no RAG framework), with a FastAPI backend an
 | Answers that could mislead a user (hand-labelled) | **2 of 100** |
 | Questions the Act does not answer, correctly refused | **25 of 25** |
 | Answerable questions wrongly refused | 2 of 75 |
-| Latency per question, p50 / p95 | 6.2 s / **11.8 s** on a laptop (target: p95 under 10 s; **over the target today**) |
+| Latency per question, p50 / p95 | **3.0 s / 6.2 s** in the Stage 3 run (126 questions, laptop plugged in, Low Power Mode off): under the 10 s p95 target on this laptop. The earlier Stage 2 run gave 6.2 s / 11.8 s (100 questions, same laptop, power state not recorded). |
 | Cost per 1,000 questions | $0.88 at the published paid price (runs on the free tier today) |
 
 The Constitution's numbers (dev set, in progress) are in [Constitution](#constitution-dev-set-in-progress).
@@ -112,16 +112,17 @@ Every answer was labelled by hand against the section text and a reference answe
 
 ### Latency and cost
 
-Measured over 100 fresh calls on a laptop (Apple Silicon Mac, models on its GPU, Gemini free tier):
+Two runs on the same laptop (Apple Silicon Mac, models on its GPU, Gemini free tier). Every call was fresh (none from the cache), and retry waits are left out. Times are p50 / p95:
 
-| Part | p50 | p95 |
+| Part | Stage 2 run (17 Dec 2026): 100 questions, power state not recorded | Stage 3 run (24 Dec 2026): 126 questions, plugged in, Low Power Mode off |
 |---|---|---|
-| Retrieval (fast search + reranker) | 3.0 s | 5.5 s |
-| Gemini | 3.1 s | 9.1 s |
-| **Whole question** | **6.2 s** | **11.8 s** |
+| Retrieval (fast search + reranker) | 3.0 s / 5.5 s | 1.8 s / 2.1 s |
+| Gemini | 3.1 s / 9.1 s | 1.3 s / 4.1 s |
+| **Whole question** | **6.2 s / 11.8 s** | **3.0 s / 6.2 s** |
 
-- **Target: p95 under 10 s end to end, on the deployment hardware. Today's p95 (11.8 s) is over the target.**
-- The reranker takes about 3.5 s of every question; the fast search takes 16 ms. The slow tail comes mostly from Gemini.
+- **Target: p95 under 10 s end to end, on the deployment hardware.** On this laptop the Stage 3 run meets it (6.2 s) and the Stage 2 run did not (11.8 s). The deployment hardware has not been measured yet.
+- Part of the speed-up comes from the laptop's power state, not from the code: on battery in Low Power Mode, retrieval alone took about 9 s. Gemini's response times also vary from day to day.
+- The reranker is most of the retrieval time (about 3.5 s in the Stage 2 run, 1.7 s in the Stage 3 run); the fast search takes milliseconds. The slow tail comes mostly from Gemini.
 - Average prompt: 3,159 input tokens and 58 output tokens (thinking included). At the published paid price for gemini-3.1-flash-lite ($0.25 / 1M input, $1.50 / 1M output tokens, checked 15 Dec 2026), that is **$0.88 per 1,000 questions**. Input tokens are 90% of the cost.
 
 ### Known failures
