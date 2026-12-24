@@ -13,6 +13,8 @@
 #     act=constitution   which golden set (default labour)
 #     filter=all         which Acts are searched: labour | constitution | all (default: the same as act)
 #                        Files: ..._rrf_constitution.json, ..._rrf_labour_all.json (Labour alone: no suffix)
+#     rules=complete     the Constitution prompt experiment (prompting.RULES_CONSTITUTION_COMPLETE);
+#                        Constitution filter only, and it needs a tag so the file is separate
 #
 # Results go to eval/answers_<model>_top<k>[_mode][_tag].json. A stopped run
 # continues where it stopped. On 503 it waits and retries (llm.py); on 429 it stops.
@@ -57,10 +59,13 @@ temperature = None
 if "temperature" in options:
     temperature = float(options["temperature"])
 tag = options.get("tag", "")
+rule_set = options.get("rules", "standard")
 act_id = options.get("act", "labour")
 act_filter = options.get("filter", act_id)
 if act_id not in config.ACTS or act_filter not in config.ACT_FILTERS:
     raise SystemExit("Unknown act or filter. Acts: " + ", ".join(config.ACTS) + " | filters: " + ", ".join(config.ACT_FILTERS))
+if rule_set != "standard" and (act_filter != "constitution" or tag == ""):
+    raise SystemExit("rules=" + rule_set + " is only for the Constitution filter (act=constitution), with a tag=")
 
 results_name = "answers_" + llm_model_name + "_top" + str(top_k)
 if mode != "pieces":
@@ -98,6 +103,7 @@ def run_info():
         "embed_model": config.EMBED_MODEL_NAME,
         "reranker": reranker_name,
         "rerank_weight": system.retriever.rerank_weight,
+        "rules": system.rule_set,
         "act": act_id,
         "act_filter": act_filter,
         "date": datetime.date.today().isoformat(),
@@ -106,7 +112,7 @@ def run_info():
 
 # ---------- Load everything ----------
 system = pipeline.load_pipeline(mode, llm_model_name, dry_run=dry_run, use_cache=use_cache,
-                                temperature=temperature, act_filter=act_filter)
+                                temperature=temperature, act_filter=act_filter, rule_set=rule_set)
 questions = corpus.load_golden_set(act_id)
 
 # Load answers saved by an earlier run, so we do not repeat them
@@ -143,7 +149,7 @@ if dry_run:
 # ---------- Run the questions ----------
 this_run = run_info()
 if not dry_run:
-    print("Using top_k =", top_k, "| model:", llm_model_name, "| mode:", mode, "| already done:", len(results), "of", len(questions))
+    print("Using top_k =", top_k, "| model:", llm_model_name, "| mode:", mode, "| rules:", rule_set, "| already done:", len(results), "of", len(questions))
     print("Code:", this_run["git_commit"], "| uncommitted changes:", this_run["uncommitted_changes"],
           "| cache:", use_cache, "| temperature:", temperature, "| file:", results_name + ".json")
     # Warm-up: the first search is slow while the models load into memory. Not timed.

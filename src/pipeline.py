@@ -24,7 +24,9 @@ ANSWER_MODES = {
 
 
 class Pipeline:
-    def __init__(self, retriever, section_by_number, llm=None, act_filter="labour"):
+    def __init__(self, retriever, section_by_number, llm=None, act_filter="labour", rule_set="standard"):
+        prompting.rules_for(act_filter, rule_set)   # fails early on a wrong filter + rule set
+        self.rule_set = rule_set   # "standard", or "complete" (Constitution prompt experiment)
         self.retriever = retriever
         self.section_by_number = section_by_number   # {key: section}; key = "42" or "labour:42"
         self.llm = llm   # can be None for a dry run
@@ -67,7 +69,7 @@ class Pipeline:
         if dry_run:
             return output
 
-        reply = self.llm.ask(prompt, prompting.rules_for(self.act_filter))
+        reply = self.llm.ask(prompt, prompting.rules_for(self.act_filter, self.rule_set))
         output["answer"] = reply["text"]
         output["input_tokens"] = reply["input_tokens"]
         output["output_tokens"] = reply["output_tokens"]
@@ -79,7 +81,7 @@ class Pipeline:
 
 
 def load_pipeline(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use_cache=True, temperature=None,
-                  act_filter="labour"):
+                  act_filter="labour", rule_set="standard"):
     # Loads data, models and (unless dry run) the Gemini client
     use_reranker = ANSWER_MODES[mode]["search_mode"] in ["rerank", "rrf"]
     pieces, vectors, section_by_key = corpus.load_act_data(act_filter)
@@ -91,7 +93,7 @@ def load_pipeline(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use
     gemini = None
     if not dry_run:
         gemini = llm.GeminiLLM(llm_model_name, temperature=temperature, use_cache=use_cache)
-    return Pipeline(retriever, section_by_key, gemini, act_filter)
+    return Pipeline(retriever, section_by_key, gemini, act_filter, rule_set)
 
 
 def load_pipelines(mode, llm_model_name=config.LLM_MODEL_NAME, dry_run=False, use_cache=True, temperature=None):

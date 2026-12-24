@@ -171,3 +171,48 @@ def test_pipeline_uses_the_rules_of_its_filter():
     output = pipe.answer_question("q?", "rrf", top_k=1)
     assert output["retrieved"] == ["constitution:17"]
     assert fake_llm.rules == [prompting.RULES_ALL]
+
+
+def test_complete_rules_change_only_rule_4_and_only_for_the_constitution():
+    import pytest
+    standard = prompting.rules_for("constitution").split("\n")
+    complete = prompting.rules_for("constitution", "complete").split("\n")
+    assert len(standard) == len(complete)
+    different = []
+    for i in range(len(standard)):
+        if standard[i] != complete[i]:
+            different.append(complete[i])
+    assert len(different) == 1
+    assert different[0].startswith("4. When you use a clause, also give its conditions, provisos")
+    # The default for every filter is still the standard rules
+    assert prompting.rules_for("labour") == prompting.RULES
+    assert prompting.rules_for("constitution") == prompting.RULES_CONSTITUTION
+    with pytest.raises(ValueError):
+        prompting.rules_for("labour", "complete")
+    with pytest.raises(ValueError):
+        prompting.rules_for("all", "complete")
+
+
+def test_pipeline_sends_the_complete_rules_when_asked():
+    sections = {"17": {"section_no": "17", "section_title": "Right to Freedom", "text": "17. Freedom text.",
+                       "act_id": "constitution"}}
+
+    class OneHitRetriever:
+        def search(self, question, mode, top_k=10):
+            return {"hits": [{"key": "17", "section_no": "17", "piece": sections["17"], "score": 1.0}],
+                    "all_sections": ["17"], "best_dense_score": 0.9,
+                    "timings": {"search_seconds": 0.0, "rerank_seconds": 0.0}}
+
+    class RecordingLLM:
+        def __init__(self):
+            self.rules = []
+
+        def ask(self, prompt, system_instruction):
+            self.rules.append(system_instruction)
+            return {"text": "Yes [Article 17].", "input_tokens": 1, "output_tokens": 1, "thinking_tokens": 0,
+                    "llm_seconds": 0.0, "wait_seconds": 0.0, "from_cache": False}
+
+    fake_llm = RecordingLLM()
+    pipe = Pipeline(OneHitRetriever(), sections, llm=fake_llm, act_filter="constitution", rule_set="complete")
+    pipe.answer_question("q?", "rrf", 1)
+    assert fake_llm.rules == [prompting.RULES_CONSTITUTION_COMPLETE]

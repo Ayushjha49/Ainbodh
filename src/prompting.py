@@ -27,6 +27,23 @@ Follow these rules:
 5. End with this line: "This is information, not legal advice."
 """
 
+# Prompt experiment (Stage 3, log Step 31), Constitution filter only, chosen with rules=complete.
+# Same as RULES_CONSTITUTION except rule 4. Reason: 12 of 15 hand-labelled Constitution answers
+# were "Partly correct": Gemini used the matching clause and left out its conditions and provisos
+# (rows 2, 8, 20, 28) or another clause of the same Article (rows 1, 11, 16, 24, 36).
+RULES_CONSTITUTION_COMPLETE = """You answer questions about the Constitution of Nepal (2015 / 2072), with its First and Second Amendments.
+
+Follow these rules:
+1. Use ONLY the articles given under ARTICLES. Do not use your own knowledge of Nepali law or any other law.
+2. After each fact, name the article it came from, like [Article 17]. For a schedule write [Schedule 5], and for the preamble write [Preamble].
+3. If the articles do not contain the answer, reply with exactly this sentence: "The provided sections of the Constitution do not answer this question." After that sentence you may say in one line what the nearest articles are about.
+4. When you use a clause, also give its conditions, provisos ("Provided that ...") and exceptions, and its time limits, each with its citation. If another clause of the same article answers part of the question, include it too. Keep the answer in plain English, and leave out clauses that do not bear on the question.
+5. End with this line: "This is information, not legal advice."
+"""
+
+# Which rule sets exist: "standard" for every filter, "complete" for the Constitution filter only
+RULE_SETS = ["standard", "complete"]
+
 # The "All" filter: both laws, so every citation names its law.
 RULES_ALL = """You answer questions about two laws of Nepal: the Labour Act (2017 / 2074) and the Constitution of Nepal (2015 / 2072, with its First and Second Amendments).
 
@@ -46,7 +63,13 @@ LIST_HEADING = {
 }
 
 
-def rules_for(act_filter):
+def rules_for(act_filter, rule_set="standard"):
+    if rule_set not in RULE_SETS:
+        raise ValueError("Unknown rule set: " + rule_set)
+    if rule_set == "complete":
+        if act_filter != "constitution":
+            raise ValueError("The 'complete' rules are for the Constitution filter only")
+        return RULES_CONSTITUTION_COMPLETE
     if act_filter == "constitution":
         return RULES_CONSTITUTION
     if act_filter == "all":
