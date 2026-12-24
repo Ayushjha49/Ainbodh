@@ -7,15 +7,15 @@ import {
   fullLabel,
   shortLabel,
   numberSources,
+  openToRead,
+  previewText,
   refusalExplanation,
-  snippet,
   toBlocks,
   toTokens,
   withoutDisclaimer,
 } from "../answerText.ts";
 import type { Chip as ChipData, Source } from "../answerText.ts";
-import { findCited, reflowSection } from "../reflow.ts";
-import { AlertIcon, BookIcon, CompassIcon } from "./Icons.tsx";
+import { AlertIcon, BookIcon, ChevronRightIcon, CompassIcon } from "./Icons.tsx";
 
 export interface Turn {
   id: number;
@@ -291,6 +291,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
                 source={source}
                 labels={cardLabels(source, unitOfAct, bothLaws)}
                 active={activeSource === source.index}
+                unitOfAct={unitOfAct}
                 onOpen={(opener) => openSource(source.section, source.partsList, opener)}
               />
             ))}
@@ -354,16 +355,11 @@ function Chip({ label, name, onOpen, onActive }: { label: string; name: string; 
 // The look of a citation button, for the matching labels on a source card (not clickable itself)
 const CARD_LABEL = "inline-flex h-6 items-center rounded-md bg-navy-100 px-1.5 text-[12.5px] font-semibold leading-none tabular-nums text-navy-800 dark:bg-navy-800 dark:text-navy-100";
 
-function SourceCard({ source, labels, active, onOpen }: { source: Source; labels: string[]; active: boolean; onOpen: (opener: HTMLElement) => void }) {
+function SourceCard({ source, labels, active, unitOfAct, onOpen }: { source: Source; labels: string[]; active: boolean; unitOfAct: Record<string, string>; onOpen: (opener: HTMLElement) => void }) {
   const section = source.section;
   const name = section.label.split(", ").slice(1).join(", ");
-  // The snippet: the first cited sub-section when we can find it, else the start of the section
-  let text = "";
-  if (section.text) {
-    const paragraphs = reflowSection(section.text, section.title);
-    const cited = findCited(paragraphs, source.partsList[0] ?? []);
-    text = cited ? paragraphs[cited[0]].text : (paragraphs[0]?.text ?? "");
-  }
+  // The cited sub-section, or nothing: the start of a section may not be what the answer used
+  const preview = previewText(source);
   return (
     <button
       type="button"
@@ -382,7 +378,14 @@ function SourceCard({ source, labels, active, onOpen }: { source: Source; labels
       <span className="mt-2 text-[15px] font-semibold text-navy-950 group-hover:text-crimson-800 dark:text-white dark:group-hover:text-crimson-200">
         {name} · {section.title}
       </span>
-      <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-navy-600 dark:text-navy-200">{snippet(text)}</span>
+      {preview !== null ? (
+        <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-navy-600 dark:text-navy-200">{preview}</span>
+      ) : (
+        <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-navy-600 group-hover:text-crimson-800 dark:text-navy-200 dark:group-hover:text-crimson-200">
+          {openToRead(section, unitOfAct)}
+          <ChevronRightIcon className="h-3.5 w-3.5" />
+        </span>
+      )}
     </button>
   );
 }

@@ -3,6 +3,7 @@
 import type { Section } from "./api.ts";
 import { citationRuns, sameUnit, unitOfSection, unitsInText } from "./citations.ts";
 import type { CitedUnit } from "./citations.ts";
+import { findCited, reflowSection } from "./reflow.ts";
 
 const DISCLAIMER = /\s*This is information, not legal advice\.?\s*$/;
 
@@ -316,6 +317,30 @@ export function citedKeys(answer: string, actFilter: string): Set<string> {
     }
   }
   return keys;
+}
+
+// What a source card says instead of a preview when the answer names no sub-section we can
+// show (we do not guess which part of the text the answer used)
+export function openToRead(section: Section, unitOfAct: Record<string, string>): string {
+  const unit = unitOfSection(section.number, unitOfAct[section.act]).unit;
+  if (unit === "Preamble") {
+    return "Open to read the Preamble";
+  }
+  return "Open to read the " + unit.toLowerCase();
+}
+
+// The preview on a source card: the first cited sub-section, or null when the answer cites the
+// whole section or the sub-section cannot be found
+export function previewText(source: Source): string | null {
+  if (!source.section.text || source.partsList.length === 0) {
+    return null;
+  }
+  const paragraphs = reflowSection(source.section.text, source.section.title);
+  const cited = findCited(paragraphs, source.partsList[0]);
+  if (cited === null) {
+    return null;
+  }
+  return snippet(paragraphs[cited[0]].text);
 }
 
 // A short snippet for a source card: the cited sub-section if we can find it, else the start

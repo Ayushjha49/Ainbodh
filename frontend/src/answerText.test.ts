@@ -1,7 +1,7 @@
 // Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cardLabels, chipsForCitation, citedKeys, citesBothLaws, fullLabel, isCitationOnly, numberSources, refusalExplanation, shortLabel, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
+import { cardLabels, openToRead, previewText, chipsForCitation, citedKeys, citesBothLaws, fullLabel, isCitationOnly, numberSources, refusalExplanation, shortLabel, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
 import type { Section } from "./api.ts";
 import { readFileSync } from "node:fs";
 
@@ -163,4 +163,25 @@ test("a source card shows the same labels as its buttons", () => {
   assert.deepEqual(cardLabels(sources[0], UNITS, false), ["77", "77(5)", "77(6)"]);
   const onlyParts = numberSources("[Section 77(6)]", [section("labour", "77")], UNITS);
   assert.deepEqual(cardLabels(onlyParts[0], UNITS, false), ["77(6)"]);
+});
+
+// ---------- Source card previews: the cited part, or an honest "Open to read" ----------
+
+test("a whole-section citation shows no preview; a cited sub-section shows its own text", () => {
+  const s77 = section("labour", "77");
+  s77.text = "77. Direction to stop the work: (1) The Office may stop the work.\n(2) The employer may apply within seven days.";
+  s77.title = "Direction to stop the work";
+  const whole = numberSources("[Section 77]", [s77], UNITS);
+  assert.equal(previewText(whole[0]), null);
+  const part = numberSources("[Section 77(2)]", [s77], UNITS);
+  assert.equal(previewText(part[0]), "(2) The employer may apply within seven days.");
+  const missing = numberSources("[Section 77(9)]", [s77], UNITS);
+  assert.equal(previewText(missing[0]), null);
+});
+
+test("the Open to read words match the kind of unit", () => {
+  assert.equal(openToRead(section("labour", "77"), UNITS), "Open to read the section");
+  assert.equal(openToRead(section("constitution", "17"), UNITS), "Open to read the article");
+  assert.equal(openToRead(section("constitution", "Schedule 5"), UNITS), "Open to read the schedule");
+  assert.equal(openToRead(section("constitution", "Preamble"), UNITS), "Open to read the Preamble");
 });
