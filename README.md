@@ -6,7 +6,7 @@
 
 Built from scratch in plain Python (no RAG framework), with a FastAPI backend and a React page. Every design choice below was measured.
 
-> **Status: development-set numbers; blind evaluation in progress.** Every number below is measured on development sets that were also used for tuning. The **Labour Act** numbers are the main results. The **Constitution** was added later: its numbers come from a smaller dev set, are not hand-labelled yet, and are a work in progress. Final numbers will come from a blind set (see [Evaluation data](#evaluation-data)).
+> **Status: development-set numbers; blind evaluation in progress.** Every number below is measured on development sets that were also used for tuning. The **Labour Act** numbers are the main results. The **Constitution** was added later: its numbers come from a separate dev set and are a work in progress; only 15 of its answers are hand-labelled (a small sample). Final numbers will come from a blind set (see [Evaluation data](#evaluation-data)).
 
 ## Results at a glance: Labour Act
 
@@ -43,14 +43,14 @@ Built without a RAG framework, so every step (chunking, retrieval, fusion, promp
 
 ```
 Offline (run once)
-  PDF ──> text per page ──> cleaned lines ──> 183 sections ──> 547 sub-section pieces ──> embeddings
+  PDF ──> text per page ──> cleaned lines ──> 183 sections ──> 588 sub-section pieces ──> embeddings
           (PyMuPDF)         (site lines,      (a section       (labelled "Labour Act 2074 |
                              page numbers      starts only      Chapter | Section N: Title | Part k of n")
                              removed)          at "N+1.")
 
 Per question
   question
-    ──> fast search: bge-small-en-v1.5, dot product over 547 pieces ──> top 50 pieces
+    ──> fast search: bge-small-en-v1.5, dot product over 588 pieces ──> top 50 pieces
     ──> reranker: bge-reranker-base (cross-encoder) re-scores those 50
     ──> Reciprocal Rank Fusion of the two rankings ──> 10 different sections
     ──> gemini-3.1-flash-lite gets the full text of those 10 sections and the rules:
@@ -133,26 +133,41 @@ Measured over 100 fresh calls on a laptop (Apple Silicon Mac, models on its GPU,
 | "I got this factory job through a manpower agency … the agency has no license. Who is actually my employer?" (94) | **Misleading answer** | Licence sections crowd out Section 66. The answer quotes the definition in 2(m) correctly but misses the rule that decides the case. |
 | "Our company sells chemicals to factories. What paperwork must we give the factory owner?" (16) | **Wrong answer** | Cites the right section (72) but applies 72(2), which is about equipment manufacturers and installers, to a chemical supplier. |
 
-Planned fixes: split Section 2 into one piece per definition; rewrite the user's question into legal terms and retry when the retrieved sections are not enough.
+Since this run: splitting Section 2 into one piece per definition fixed row 8 (Labour Recall@10 0.960 → 0.973 on the same 100 questions; with Gemini, wrongly refused 8, 83 → 83, 94: row 94 now refuses instead of misleading). Rows 83 and 94 need the question rewritten into legal terms, which is the next stage. The tables above are kept as the hand-labelled run.
 
 ## Constitution (dev set, in progress)
 
-A separate development set of 60 questions (`eval/golden_constitution.csv`): 40 with one gold Article, 8 with several, 12 the Constitution does not answer. Same pipeline and model. These answers are **not hand-labelled yet**, so there is no faithfulness number.
+A separate development set of 108 questions (`eval/golden_constitution.csv`): 88 answerable (one or more gold Articles) and 20 the Constitution does not answer. Same pipeline and model. The first 60 questions are the original set; rows 61–108 were added later while reading the law, and turned out easier (Recall@10 1.000), so the first 60 are shown separately.
 
-| Setting | Recall@10 | MRR |
+| Setting | Recall@10 / MRR, first 60 | All 108 |
 |---|---|---|
-| Fast search only, Constitution filter | 0.812 | 0.661 |
-| **Fusion, Constitution filter (used)** | **0.906** | **0.710** |
-| Fusion, both laws searched (strict gold) | 0.865 | 0.665 |
+| Fast search only | 0.812 / 0.661 | – |
+| Fusion, both lists counted equally | 0.906 / 0.710 | 0.949 / 0.748 |
+| **Fusion, reranker counted twice (used)** | **0.927 / 0.741** | **0.960 / 0.780** |
 
-End to end with Gemini (Constitution filter): the answers cite 0.885 of the gold Articles (0.906 were among the 10 sent), **12 of 12** unanswerable questions were correctly refused, and 3 of 48 answerable questions were wrongly refused (all three are retrieval misses).
+The weight of 2 is used for the Constitution filter only: for the Labour Act, and when both laws are searched, no weight above 1 kept both Recall@10 and MRR at least as good as before. It was chosen on this dev set, so it will be confirmed on the blind questions with a rule fixed in advance (Recall@10 not lower and MRR higher than with weight 1).
+
+End to end with Gemini (Constitution filter, all 108): the answers cite 0.955 of the gold Articles, **20 of 20** unanswerable questions were correctly refused, and 2 of 88 answerable questions were wrongly refused (both retrieval misses).
+
+### Answer quality: a small hand-labelled sample
+
+15 answers, picked at random from real (not refused) answers, labelled by hand with the same rubric as the Labour Act. **15 is a small sample: read this as a direction, not a precise rate.**
+
+| Prompt | Fully correct and supported | Partly correct | Harmful |
+|---|---|---|---|
+| Same rules as the Labour Act (Articles instead of Sections) | 2 of 15 | 13 | 0 |
+| **Also asks for each cited clause's conditions, provisos and exceptions, and related clauses of the same Article (used)** | **8 of 15** | 7 | **0** |
+
+- **Why the change:** the first answers were true but incomplete. Gemini answered from the clause that matched and left out its conditions and provisos, for example the right to a lawyer in Article 20(2) or the foreign-father proviso in 11(5). In 11 of 12 such answers the missing text was already among the Articles sent, so the fix was in the prompt, not the search.
+- **Confirmed by a hidden relabel:** for the 6 questions whose label changed, both versions of the answer were mixed in random order and labelled again without knowing which prompt wrote them. All 12 labels came out the same: 6 of 6 fully correct with the new prompt, 0 of 6 with the old one.
+- **The cost:** answers grew from 42 to 74 words on average, and the cost from $1.09 to $1.16 per 1,000 questions. Citations and refusals did not change. The Labour Act prompt is unchanged.
 
 **Searching both laws** costs little on Labour questions: Recall@10 stays 0.960 (MRR 0.757), and 25 of 25 refusals stay correct. It costs more on Constitution questions (0.906 → 0.865), because the Labour Act's pieces compete in the same fast search and push the right Article down (in one question, from rank 1 to rank 56). Giving each law its own reranker candidates was tried and **rejected**: the reranker then put that Article first, but fusion still gave weight to its low fast-search rank. This is why the page starts on one law, never on both.
 
 ## Evaluation data
 
-- **Labour development set** (`eval/golden_set_draft.csv`): 100 questions in everyday words: 67 with one gold section, 8 with several, and 25 that the Act does not answer and must be refused. Each label was checked by reading the section and searching the whole Act, never by using the system. The questions were written while reading the law, so their wording may be closer to the Act than real users' questions. Final numbers come from a blind set of 75 questions written by four people who never saw the law or the system.
-- **Constitution development set** (`eval/golden_constitution.csv`): 60 questions, labelled the same way against the official text. A `gold_all` column in both sets marks questions the other law also answers, for scoring "both laws".
+- **Labour development set** (`eval/golden_set_draft.csv`): 100 questions in everyday words (26 more were added later; the Labour results above use the first 100): 67 with one gold section, 8 with several, and 25 that the Act does not answer and must be refused. Each label was checked by reading the section and searching the whole Act, never by using the system. The questions were written while reading the law, so their wording may be closer to the Act than real users' questions. Final numbers come from a blind set of 75 questions written by four people who never saw the law or the system.
+- **Constitution development set** (`eval/golden_constitution.csv`): 108 questions, labelled the same way against the official text. A `gold_all` column in both sets marks questions the other law also answers, for scoring "both laws".
 - **Blind set** (`eval/blind/`): 75 questions, 38 about the Labour Act and 37 about the Constitution. The Labour Act questions are split at random into two halves of 19. One half is run once for an interim result; the other stays untouched until the final evaluation. The system is never run on blind questions during development.
 - **Source texts** (see `sources.csv`): the Labour Act 2074 is an unofficial English translation from FAOLEX and may lack later amendments. The Constitution is the official English text from the Nepal Law Commission, with the First (2016) and Second (2020) Amendments.
 
@@ -234,7 +249,7 @@ python src/extract.py        # PDF -> text per page
 python src/clean.py          # remove site lines and page numbers, join split lines
 python src/split.py          # 183 sections
 python src/prepare.py        # search labels; the original text stays unchanged
-python src/make_pieces.py    # 547 sub-section pieces
+python src/make_pieces.py    # 588 pieces (sub-sections; Sections 2 and 94 split per lettered item)
 python src/embed_pieces.py   # embeddings -> data/index/
 ```
 
@@ -256,12 +271,11 @@ docs/      project plan and a step-by-step log of every experiment
 
 ## Roadmap
 
-1. Retrieval fixes: split Section 2 into its definitions.
-2. An agent step: check whether the retrieved sections are enough; if not, rewrite the question into legal terms and retry (at most twice). Compared against the plain pipeline on quality, LLM calls, latency and cost.
-3. Constitution: hand-label its answers for a faithfulness number, and fix "both laws" retrieval (the fast search's ranking holds back the right Article).
-4. More Acts: the Consumer Protection Act and the Privacy Act.
-5. Docker, CI and a public deployment of the web app, with p95 measured against the 10 s target.
-6. Final numbers on the blind set.
+1. An agent step: check whether the retrieved sections are enough; if not, rewrite the question into legal terms and retry (at most twice). Compared against the plain pipeline on quality, LLM calls, latency and cost.
+2. Constitution: hand-label more answers for a faithfulness rate, and fix "both laws" retrieval (the fast search's ranking holds back the right Article).
+3. More Acts: the Consumer Protection Act and the Privacy Act.
+4. Docker, CI and a public deployment of the web app, with p95 measured against the 10 s target.
+5. Final numbers on the blind set.
 
 ## Disclaimer
 
