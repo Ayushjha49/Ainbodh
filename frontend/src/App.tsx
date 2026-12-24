@@ -291,7 +291,7 @@ function Footer() {
       <p className="font-medium text-navy-600 dark:text-navy-200">Ainbodh gives information, not legal advice.</p>
       <p className="mt-1">
         Not an official government service. Labour Act 2074: unofficial English translation. Constitution of Nepal 2072:
-        official English translation by the Nepal Law Commission, with the First and Second Amendments. Questions are not stored.
+        official English translation by the Nepal Law Commission, with the First and Second Amendments. Ainbodh does not store your questions. They are sent to Google Gemini to write the answer.
       </p>
     </footer>
   );
