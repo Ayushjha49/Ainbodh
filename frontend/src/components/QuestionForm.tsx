@@ -68,7 +68,7 @@ export default function SearchBox(props: Props) {
         }}
         placeholder={props.placeholder}
         className={
-          "block w-full resize-none bg-transparent px-4 pt-4 pb-2 text-navy-950 placeholder:text-stone-400 focus:outline-none dark:text-white dark:placeholder:text-navy-400 " +
+          "block w-full resize-none bg-transparent px-4 pt-4 pb-2 text-navy-950 placeholder:text-stone-500 focus:outline-none dark:text-white dark:placeholder:text-navy-400 " +
           textSize
         }
       />
@@ -76,7 +76,7 @@ export default function SearchBox(props: Props) {
         <ActPicker filters={props.filters} selected={props.actFilter} onSelect={props.onSelectFilter} disabled={busy} />
         <div className="flex items-center gap-3">
           {question.length > maxChars * 0.8 && (
-            <span className={"text-xs tabular-nums " + (tooLong ? "font-medium text-crimson-600 dark:text-crimson-300" : "text-stone-400")}>
+            <span className={"text-xs tabular-nums " + (tooLong ? "font-medium text-crimson-600 dark:text-crimson-300" : "text-stone-500 dark:text-navy-300")}>
               {question.length}/{maxChars}
             </span>
           )}

@@ -138,7 +138,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
         // Not a citation, or a section that does not exist: keep the words, quietly
         const isInvalid = result.invalid_citations.some((label) => token.text.includes(label.split(", ").pop() ?? "~"));
         return (
-          <span key={i} className={isInvalid ? "text-sm text-stone-400 line-through dark:text-navy-400" : ""}
+          <span key={i} className={isInvalid ? "text-sm text-stone-500 line-through dark:text-navy-300" : ""}
             title={isInvalid ? "This section does not exist in the law" : undefined}>
             {token.text}
           </span>
@@ -194,7 +194,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
           type="button"
           onClick={() => setShowDetails(!showDetails)}
           aria-expanded={showDetails}
-          className="text-xs text-navy-400 hover:text-navy-700 dark:text-navy-400 dark:hover:text-navy-100"
+          className="text-xs text-navy-500 hover:text-navy-800 dark:text-navy-300 dark:hover:text-navy-100"
         >
           {showDetails ? "Hide details" : "Details"}
         </button>
