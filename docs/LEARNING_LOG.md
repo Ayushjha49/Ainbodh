@@ -1412,3 +1412,59 @@ Row 94 is the same retrieval miss as in Stage 2: the licence sections crowd out 
 **Interview version:**
 The retrieval fixes moved every filter up by one or two questions without losing any refusals, and the held-out new rows held up.
 My p95 latency was dominated by a handful of Gemini calls that hung for up to half an hour, because the client has no timeout by default. A 30-second limit with one retry turns a hang into a quick retry or a clear error.
+
+## Step 32: A Constitution prompt that asks for conditions and provisos, and Stage 3 closed (24 Dec 2026)
+
+**What:** Ayush's 15 hand labels on the old Constitution run showed answers that were true but incomplete: 12 "Partly correct". In 11 of the 12, the missing part was already in the Articles sent to Gemini. So the problem was how Gemini wrote, not what search found. Experiment: a new rule 4 for the Constitution filter only (option B, `rules=complete`):
+
+> 4. When you use a clause, also give its conditions, provisos ("Provided that ...") and exceptions, and its time limits, each with its citation. If another clause of the same article answers part of the question, include it too. Keep the answer in plain English, and leave out clauses that do not bear on the question.
+
+The Labour and "All" rules stayed byte for byte the same. "Before" = the Stage 3 Constitution run, labelled on the same 15 ids. Those answers differ from the first run's, because the weight-2 change gave 14 of the 15 questions a different pile.
+
+**Results (same 15 ids, same retrieval, same model):**
+
+| | Before (standard rules) | After (option B) |
+|---|---|---|
+| Correct & supported | 2 | **8** |
+| Partly correct | 13 | 7 |
+| Harmful | 0 | 0 |
+| Cited (108 questions) | 0.955 | 0.955 |
+| Wrongly refused | 7, 13 | 7, 13 |
+| No-answer refused | 20/20 | 20/20 |
+| Answer words (average, real answers) | 42 | 74 (longest 311) |
+| Output tokens (average) | 52 | 89 |
+| Cost per 1,000 questions | $1.09 | $1.16 |
+
+Six labels changed, all from Partly correct to Correct & supported: rows 2 (the detention order and the preventive-detention proviso of 20(3)), 8 (the foreign-father proviso of 11(5)), 11, 20 (the illicit-property proviso of 25(2)), 28 (the vote of confidence in 76(4)) and 44. None got worse.
+
+**Problems and caveats:**
+- **Ayush knew which round was "after".** Fix: a hidden relabel. The 6 changed questions give 12 answers (both runs), mixed in a fixed random order (`hidden` mode; order saved in `eval/hidden_order_<labeller>.json`; `reveal` mode compares). Limit: the format can still give a run away (bullet lists, "Provided that…").
+- **Option B changed two things in rule 4:** it asked for conditions and related clauses, and it dropped "short" ("Keep the answer short and in plain English" became "Keep the answer in plain English, and leave out clauses…"). The longer answers may come partly from losing "short". I wrote the rule and missed this when I proposed it.
+- **Less plain English:** 22 of 86 answers are more than twice as long, and some copy the clause almost word for word (row 2 quotes 20(3) with its "Provided that").
+- **Timeouts seen for real:** 6 calls hit the limit and were retried successfully (waits 60–120 s, left out of latency). Row 73 was a slow but working answer (80 s, 178 tokens) that the old 30 s limit would have cut off. Without those six, total p95 is 13.4 s (10.9 s before).
+
+**Decision (pending the hidden relabel):** keep option B for the Constitution filter if the hidden labels confirm most of the gain; the default stays the standard rules until then. The Labour prompt is not changed: a possible future experiment (Labour has 23 "Partly correct" of 73 in the Stage 2 labels).
+
+### Stage 3 summary
+
+| Kept | Effect |
+|---|---|
+| Section 2 split (one piece per definition) | Labour row 8 fixed; Labour 0.960/0.766 → 0.973/0.777 |
+| Section 94 split | No piece over 512 tokens; scores unchanged |
+| Reranker weight 2, Constitution filter only | 0.906/0.710 → 0.927/0.741; row 54 fixed; to be confirmed on the blind set by a rule fixed in advance |
+| Gold alternatives (`106|107`) | Row 27 fair; all old scores identical |
+| Gemini time limits (30 s web app, 120 s + waits for eval) | Hangs of up to 34 minutes become retries |
+
+| Dropped | Why |
+|---|---|
+| Higher reranker weight or depth for Labour | No setting beat the baseline on both numbers |
+| Weight under "All" (global or per law) | Helps the Constitution, hurts Labour |
+| Reranker input variants (title or text only) | No new sections found; Labour MRR fell |
+
+Gemini, old rows: Labour cited 0.960 → 0.973, Constitution 0.885 → 0.917, Labour under All 0.960 → 0.973. Every no-answer question still refused.
+
+Still missed: Labour 83 (vocabulary), 94 (crowding; harmful under All), 120 (crowding; harmful), Constitution 7 and 13 (vocabulary). None of these can be fixed by weights or splits; they are the Stage 4 targets.
+
+**Interview version:**
+Hand labels showed my Constitution answers were true but incomplete, and the missing provisos were already in the context, so I changed the prompt, not the search: correct and supported answers rose from 2 to 8 of 15 at about 6% more cost.
+Because I knew which answers were new, I set up a hidden relabel before trusting the gain.
