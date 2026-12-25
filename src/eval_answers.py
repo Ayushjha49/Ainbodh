@@ -58,10 +58,24 @@ top_k = int(words[0])
 llm_model_name = config.LLM_MODEL_NAME
 if len(words) > 1:
     llm_model_name = words[1]
+# Stop on anything not understood, BEFORE models or the Gemini key are loaded.
+# A word that is not understood must never turn a dry run into a real run (log Step 37:
+# a shell slip passed "rrf dry tag=stage3" as ONE argument, and 66 real calls ran in "pieces" mode).
+KNOWN_OPTIONS = ["cache", "temperature", "tag", "act", "filter", "rules"]
+for key in options:
+    if key not in KNOWN_OPTIONS:
+        raise SystemExit("Unknown option '" + key + "='. Options: " + ", ".join(KNOWN_OPTIONS))
+if len(words) > 2 and words[2] not in pipeline.ANSWER_MODES:
+    raise SystemExit("Unknown mode '" + words[2] + "'. Modes: " + ", ".join(pipeline.ANSWER_MODES))
+if len(words) > 3 and words[3] != "dry":
+    raise SystemExit("The fourth word can only be 'dry', not '" + words[3] + "'")
+if len(words) > 4:
+    raise SystemExit("Too many words: " + " ".join(words[4:]))
+
 mode = "pieces"
-if len(words) > 2 and words[2] in pipeline.ANSWER_MODES:
+if len(words) > 2:
     mode = words[2]
-dry_run = len(words) > 3 and words[3] == "dry"
+dry_run = len(words) > 3
 
 use_cache = options.get("cache", "on") != "off"
 temperature = None
