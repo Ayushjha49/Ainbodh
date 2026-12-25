@@ -1586,3 +1586,17 @@ No question lost a gold section from the top 10. Eleven ranked their first gold 
 **Interview version:**
 Rewriting the question into legal words lifted Recall@10 to 0.99 and 0.97 and MRR by 0.05 to 0.08 without losing any gold section, and fixed 3 of 5 target misses before any answer was generated.
 The cost shows on questions the law doesn't cover: the rewrite assumes an answer exists and swaps a third of the pile, so refusals must be re-checked.
+
+## Step 37: The always-on rewrite answer mode, and an accidental run (Stage 4.4 setup, 25 Dec 2026)
+
+**What:** a new answer mode `rewrite` in `pipeline.py` and `eval_answers.py`. It searches with the question and its saved rewrite (`eval/rewrites_<act>.json`), fuses the two rankings, and sends the whole sections with the usual answer rules. The prompt shows the person's own question, never the rewrite. Each saved answer also keeps its rewrite and the rewrite call's tokens and seconds, so 4.6 can count both calls. A rewrite made with other rewrite rules is refused. The dry run now also checks questions with no saved answer: gold in the rebuilt pile and prompt length.
+
+**Free checks:** both baselines rebuild identically (Labour 126 of 126, Constitution 108 of 108). Rewrite mode gives the same piles as the 4.3 check: gold in the pile 0.990 (Labour) and 0.972 (Constitution); prompts are longer (Labour 2,452 words on average, Constitution 3,156).
+
+**Problem:** my first try at these dry checks ran 66 real Gemini calls by accident. I looped over the arguments as one string (`$args` in zsh is not split into words), so `eval_answers.py` saw no `dry` and no mode, and ran the old "pieces" mode on the old file `answers_gemini-3.1-flash-lite_top10.json`, answering the 66 questions it did not have yet. **Fix:** the committed file was restored (the 66 answers were kept outside the repository, not used); the checks were run again with every command written out; the output was checked for the "DRY RUN" line before reading any number.
+
+**Lesson:** a script that calls a paid API when one word is missing is dangerous. A command meant to be free should be checked for its own "free" signal (here the "DRY RUN" line), not just for numbers.
+
+**Interview version:**
+I added always-on rewrite as an answer mode and proved with a free dry run that the baselines rebuild identically and the new piles match the retrieval check.
+A shell quoting slip once turned a dry run into real API calls; now every "free" check must print its dry-run line before I trust it.
