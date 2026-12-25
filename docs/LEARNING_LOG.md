@@ -1519,6 +1519,10 @@ No-answer questions: both signals flag all of them (25/25, 20/20), so every no-a
 - **Neither signal catches a partly missing multi question** (Constitution 35, 45, 59). One gold section is in the pile, the answer uses it, and the grader says "enough". These are not Stage 4 targets; noted as a known limit.
 - **The grader's legal terms are guesses from general legal vocabulary, not from the Act.** Right for 7 ("right to health") and 13 ("Right to information"), wrong for 83 ("coercion", "duress" instead of "forced labour"). The rewrite step must not trust them blindly.
 
+**Decision changed (Ayush, 25 Dec): the trigger is the refusal signal.** My choice above missed condition 6 of the 4.7 rule: the agent must beat always-on rewrite **with fewer calls**. A grader-triggered agent makes at least 2 calls per question (grade + answer), the same as always-on rewrite (rewrite + answer), plus its retries, so it can never pass that condition. The refusal-triggered agent makes 1 call for an answered question and retries only after a refusal. The grader's gain is one question (120), against 5 false alarms on correct answers and double the cost. Row 120 still gets its chance in the 4.4 always-on rewrite. The grader code stays (`agent.py`, `grade_piles.py`, `GRADER_RULES`) as a possible optional "deep" mode.
+
+**Lesson:** I applied the 4.2 rule ("better recall at acceptable cost") on its own and did not check the choice against the final decision rule. A step's local rule must be read together with the rule that decides the whole stage.
+
 **Interview version:**
-I scored the agent's trigger as a classifier before building the loop: an LLM grader caught 5 of 8 bad piles, the free "did it refuse?" signal caught 4, but half of the grader's flags were false alarms.
-I chose the grader because the one extra miss it caught was a confident wrong answer, which a refusal check can never see.
+I scored the agent's trigger as a classifier before building the loop: an LLM grader caught 5 of 8 bad piles, the free "did it refuse?" signal caught 4, but half of the grader's flags were false alarms on correct answers.
+I chose the free refusal trigger: a grader call on every question makes the agent as expensive as always rewriting, so it could never win on cost.
