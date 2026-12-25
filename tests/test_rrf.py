@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from retrieval import rrf_fuse, sections_in_order, Retriever
+from retrieval import fuse_hit_lists, rrf_fuse, sections_in_order, Retriever
 
 
 def test_rrf_worked_example_from_the_log():
@@ -117,3 +117,64 @@ def test_rrf_mode_by_hand():
     assert result["all_sections"] == ["1", "3", "2"]
     # The piece sent for each section is its best FAST-search piece
     assert result["hits"][1]["piece"]["text_for_embedding"] == "three-a"
+
+
+# ---------- Several queries (Stage 4.3) ----------
+
+def test_search_returns_the_reranker_candidate_sections():
+    result = make_retriever().search("q", "rrf", top_k=2)
+    assert result["candidate_sections"] == ["1", "2", "3"]
+
+
+def hit(key):
+    return {"key": key, "section_no": key, "piece": {"section_no": key, "from": "list"}, "score": 0.0}
+
+
+def test_fuse_hit_lists_by_hand():
+    # Question ranks A, B, C; rewrite ranks C, D.
+    # A: 1/61 = 0.0164 | B: 1/62 = 0.0161 | C: 1/63 + 1/61 = 0.0323 | D: 1/62 = 0.0161
+    # B and D tie; B was seen first, so B stays in front
+    hits, all_sections = fuse_hit_lists([[hit("A"), hit("B"), hit("C")], [hit("C"), hit("D")]], top_k=2)
+    assert all_sections == ["C", "A", "B", "D"]
+    assert [h["key"] for h in hits] == ["C", "A"]
+    assert round(hits[0]["score"], 4) == 0.0323
+
+
+def test_fuse_hit_lists_keeps_the_first_lists_piece():
+    first = {"key": "C", "section_no": "C", "piece": {"from": "question"}, "score": 0.0}
+    second = {"key": "C", "section_no": "C", "piece": {"from": "rewrite"}, "score": 0.0}
+    hits, all_sections = fuse_hit_lists([[first], [second]])
+    assert hits[0]["piece"] == {"from": "question"}
+
+
+class TwoWayEmbedModel:
+    # "question" looks along the first axis, "rewrite" along the second
+    def encode(self, text, normalize_embeddings=True):
+        if text.endswith("rewrite"):
+            return np.array([0.0, 1.0])
+        return np.array([1.0, 0.0])
+
+
+def make_two_way_retriever():
+    # The question finds section 1 first; the rewrite finds section 3 first.
+    vectors = np.array([[0.9, 0.1], [0.8, 0.1], [0.5, 0.5], [0.1, 0.9], [0.1, 0.8]])
+    return Retriever(PIECES, vectors, TwoWayEmbedModel(), FakeReranker())
+
+
+def test_search_many_with_one_query_equals_the_plain_search():
+    retriever = make_two_way_retriever()
+    plain = retriever.search("question", "rrf", top_k=3)
+    many = retriever.search_many(["question"], top_k=3)
+    assert [h["key"] for h in many["hits"]] == [h["key"] for h in plain["hits"]]
+    assert many["all_sections"] == plain["all_sections"]
+
+
+def test_search_many_fuses_and_skips_empty_and_repeated_queries():
+    retriever = make_two_way_retriever()
+    result = retriever.search_many(["question", "", "question", "rewrite"], top_k=3)
+    queries = [one["query"] for one in result["per_query"]]
+    assert queries == ["question", "rewrite"]
+    question_only = retriever.search("question", "rrf", top_k=3)["all_sections"]
+    rewrite_only = retriever.search("rewrite", "rrf", top_k=3)["all_sections"]
+    expected = [section for section, score in rrf_fuse([question_only, rewrite_only])]
+    assert result["all_sections"] == expected

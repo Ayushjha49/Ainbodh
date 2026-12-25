@@ -11,6 +11,7 @@
 #                                                      (key = "42", or "labour:42" when searching several Acts)
 #    "all_sections": [...],                             the full section ranking (for the recall curve)
 #    "best_dense_score": float,                        best fast-search score (any mode)
+#    "candidate_sections": [...],                      sections of the 50 pieces the reranker read
 #    "timings": {"search_seconds", "rerank_seconds"}}  embedding + dot product, and reranker
 
 import time
@@ -201,9 +202,75 @@ class Retriever:
             for section, fused_score in fused:
                 all_sections.append(section)
 
+        # The sections the reranker read (rerank, rrf), or the same depth of fast search (other modes).
+        # Used by the Stage 4.3 check: did a rewrite bring the gold into the candidates at all?
+        if mode in ["rerank", "rrf"]:
+            candidate_sections = sections_in_order(candidates, self.pieces)
+        else:
+            candidate_sections = sections_in_order(order[:config.RERANK_CANDIDATES], self.pieces)
+
         timings = {"search_seconds": search_seconds, "rerank_seconds": rerank_seconds}
         return {"hits": hits, "all_sections": all_sections, "best_dense_score": best_dense_score,
-                "timings": timings}
+                "candidate_sections": candidate_sections, "timings": timings}
+
+    def search_many(self, queries, top_k=config.TOP_K):
+        # Stage 4: search with several queries (the question, then its rewrites) and fuse.
+        # Each query runs the normal RRF search; their full section rankings are fused with RRF
+        # again (k = 60, equal weights). See fuse_hit_lists.
+        # Empty queries and repeats are skipped, so a failed rewrite gives the plain search.
+        used_queries = []
+        for query in queries:
+            if query.strip() != "" and query not in used_queries:
+                used_queries.append(query)
+        results = []
+        for query in used_queries:
+            # top_k = every section, so each section in the fused top k has its best piece
+            results.append(self.search(query, "rrf", top_k=len(self.pieces)))
+        hit_lists = []
+        for result in results:
+            hit_lists.append(result["hits"])
+        hits, all_sections = fuse_hit_lists(hit_lists, top_k)
+        per_query = []
+        search_seconds = 0.0
+        rerank_seconds = 0.0
+        for i in range(len(results)):
+            per_query.append({
+                "query": used_queries[i],
+                "candidate_sections": results[i]["candidate_sections"],
+                "top_sections": results[i]["all_sections"][:top_k],
+            })
+            search_seconds = search_seconds + results[i]["timings"]["search_seconds"]
+            rerank_seconds = rerank_seconds + results[i]["timings"]["rerank_seconds"]
+        return {"hits": hits, "all_sections": all_sections, "per_query": per_query,
+                "best_dense_score": results[0]["best_dense_score"],
+                "timings": {"search_seconds": search_seconds, "rerank_seconds": rerank_seconds}}
+
+
+def fuse_hit_lists(hit_lists, top_k=config.TOP_K):
+    # Several ranked hit lists (one per query) -> one ranking, by RRF with equal weights.
+    # A section the first query ranks high keeps a good place even if a rewrite drifts.
+    # Each section keeps the piece from the first list that has it.
+    # Returns (top k hits with the fused score, the full fused section ranking).
+    ranked_lists = []
+    piece_for_section = {}
+    section_no_for = {}
+    for hit_list in hit_lists:
+        ranked = []
+        for hit in hit_list:
+            ranked.append(hit["key"])
+            if hit["key"] not in piece_for_section:
+                piece_for_section[hit["key"]] = hit["piece"]
+                section_no_for[hit["key"]] = hit["section_no"]
+        ranked_lists.append(ranked)
+    fused = rrf_fuse(ranked_lists)
+    hits = []
+    for section, fused_score in fused[:top_k]:
+        hits.append({"key": section, "section_no": section_no_for[section],
+                     "piece": piece_for_section[section], "score": fused_score})
+    all_sections = []
+    for section, fused_score in fused:
+        all_sections.append(section)
+    return hits, all_sections
 
 
 def load_retriever(use_reranker, reranker_name=config.RERANKER_NAME, act_filter="labour",

@@ -1,5 +1,6 @@
 # Stage 4: agentic RAG in plain Python (design: docs/PLAN.md, Stage 4.1).
-# So far: the grader (4.2). The loop (search -> check -> rewrite -> search again) comes in 4.5.
+# So far: the grader (4.2, kept as a possible optional "deep" mode; the retry trigger is the
+# refusal signal) and the rewrite (4.3). The loop (search -> answer -> rewrite -> search again) comes in 4.5.
 
 import json
 
@@ -42,3 +43,25 @@ def parse_grade(text):
             if isinstance(term, str) and term.strip() != "":
                 terms.append(term.strip())
     return {"enough": data["enough"], "missing": missing.strip(), "legal_terms": terms, "readable": True}
+
+
+def parse_rewrite(text):
+    # Gemini's reply -> {"query": str, "readable": bool}.
+    # Unreadable replies give query "" and readable = False: the search then uses the question alone.
+    fallback = {"query": "", "readable": False}
+    if text is None:
+        return fallback
+    start = text.find("{")
+    end = text.rfind("}")
+    if start == -1 or end < start:
+        return fallback
+    try:
+        data = json.loads(text[start:end + 1])
+    except ValueError:
+        return fallback
+    if not isinstance(data, dict) or not isinstance(data.get("query"), str):
+        return fallback
+    query = data["query"].strip()
+    if query == "":
+        return fallback
+    return {"query": query, "readable": True}

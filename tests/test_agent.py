@@ -54,3 +54,37 @@ def test_flag_scores_by_hand():
     assert scores["recall"] == 0.5
     # Nothing flagged: precision cannot be computed
     assert metrics.flag_scores({"1": True}, {"1": False})["precision"] is None
+
+
+# ---------- The rewrite (Stage 4.3) ----------
+
+def test_rewrite_rules_name_the_law_and_never_answer():
+    rules = prompting.rewrite_rules_for("labour")
+    assert "the Labour Act of Nepal" in rules
+    assert "LAW_NAME" not in rules
+    assert "You do NOT answer the question." in rules
+    assert "Do not give section or article numbers." in rules
+    assert "the Constitution of Nepal" in prompting.rewrite_rules_for("constitution")
+
+
+def test_rewrite_sees_only_the_question():
+    assert prompting.build_rewrite_prompt("Can my boss keep my passport?") == "QUESTION: Can my boss keep my passport?"
+
+
+def test_parse_rewrite_plain_and_fenced_json():
+    assert agent.parse_rewrite('{"query": " Is forced labour allowed? "}') == {"query": "Is forced labour allowed?",
+                                                                               "readable": True}
+    fenced = agent.parse_rewrite('```json\n{"query": "right to information"}\n```')
+    assert fenced == {"query": "right to information", "readable": True}
+
+
+def test_unreadable_rewrite_gives_no_second_query():
+    for text in [None, "", "Here is the rewrite: forced labour", '{"query": 5}', '{"query": "  "}', '{"query": "x"']:
+        assert agent.parse_rewrite(text) == {"query": "", "readable": False}
+
+
+def test_rewrite_that_names_a_number_is_counted():
+    import rewrite_queries
+    assert rewrite_queries.names_a_number("What does Section 4 say about forced labour?")
+    assert rewrite_queries.names_a_number("articles 27 and 35")
+    assert not rewrite_queries.names_a_number("Is forced labour prohibited for 3 months of work?")

@@ -85,6 +85,31 @@ def grader_rules_for(act_filter):
     return GRADER_RULES.replace("LAW_NAME", GRADER_LAW_NAME[act_filter])
 
 
+# ---------- Stage 4: the rewrite (the question in the law's own words, for a second search) ----------
+# Sees ONLY the question (4.3 and the always-on rewrite of 4.4): no pile, no grader hints.
+# Rule 1 is general on purpose: it was written before any rewrite was seen, and it names
+# no situation from the dev sets.
+REWRITE_RULES = """You rewrite a person's question about LAW_NAME into the words that law would use, so the right part of the law can be found by search. You do NOT answer the question.
+
+Reply with JSON only, in exactly this form:
+{"query": "..."}
+
+Rules:
+1. Say the same question in the words of the law. If the person describes a situation in everyday words, name it with the legal term a law would use for that kind of act, situation, right or duty.
+2. Keep every fact the person gave. Do not add facts, and do not say what the answer is.
+3. Do not give section or article numbers.
+4. Write one or two sentences in English.
+"""
+
+
+def rewrite_rules_for(act_filter):
+    return REWRITE_RULES.replace("LAW_NAME", GRADER_LAW_NAME[act_filter])
+
+
+def build_rewrite_prompt(question):
+    return "QUESTION: " + question
+
+
 # What each filter calls the list of texts at the top of the prompt
 LIST_HEADING = {
     "labour": "SECTIONS:",
