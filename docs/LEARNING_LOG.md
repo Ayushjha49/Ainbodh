@@ -1558,3 +1558,31 @@ Nothing got worse: no question lost a gold section, no first gold ranked lower. 
 **Interview version:**
 Before paying for rewrites I tested free hints from a saved run: a second query brought all five missing sections into the reranker's candidates, but only two into the top 10.
 So the risk is no longer "can we find it" but "does the fusion rank it high enough".
+
+## Step 36: Real rewrites, checked by retrieval only (Stage 4.3b, 25 Dec 2026)
+
+**What:** Gemini rewrote every dev question once (Labour 126, Constitution 108 = 234 calls, run by Ayush; about 190 input and 34 output tokens each; none unreadable; none named a section or article number). Then a free check searched with the question alone and with question + rewrite (two rankings fused with RRF).
+
+**Answerable questions:**
+
+| Law | Search | All gold in candidates | Recall@10 | MRR | First gold higher / lower |
+|---|---|---|---|---|---|
+| Labour (101) | question alone | 98 | 0.970 | 0.791 | |
+| | question + rewrite | 100 | **0.990** | **0.843** | 22 / 7 |
+| Constitution (88) | question alone | 84 | 0.960 | 0.780 | |
+| | question + rewrite | 87 | **0.972** | **0.859** | 20 / 4 |
+
+No question lost a gold section from the top 10. Eleven ranked their first gold lower (Labour 18, 41, 43, 62, 75, 109, 122; Constitution 34, 41, 61, 95), all still inside the top 10.
+
+**Targets:** 3 of 5 now have the gold in the top 10: Labour **83** (rewrite: "forced labor"), Labour **120**, Constitution **7**. Still missing: Labour **94** (not even in the candidates: the rewrite said "an agency that lacks a valid license", not the Act's words "labour supplier" or "main employer"; the grader's terms had found it), and Constitution **13** (in the candidates, not the top 10, as with the terms). Partly missing multis: 45 and 59 unchanged (59's second gold is now a candidate).
+
+**No-answer questions (Ayush's question):** every one of them got new sections in its top 10: on average 3.0 of 10 (Labour) and 3.5 of 10 (Constitution), from 1 up to 8 (Constitution 105, the helmet question). The rewrite assumes the law answers ("... under the traffic regulations ... of the Constitution of Nepal"), so its search pulls in whatever is closest. Some new sections are near misses that could tempt a false answer: Labour 59 (breastfeeding breaks) gets Section 46 (birth registration certificate); Constitution 9 (minimum wage) gets Articles 108 and 196 (remuneration of members of Parliament and the Provincial Assembly). The answer rules still decide; only an answer run shows whether they hold. With the refusal trigger, all 45 no-answer questions are retried (they are all refused first), so this risk applies to the agent as much as to always-on rewrite.
+
+**What we learned:**
+- A rewrite helps ranking a lot (MRR up 0.05 and 0.08) even where the gold was already found: the law's words agree with the law's text.
+- The rewrite only knows general legal English, not this Act's own terms ("agency" instead of "labour supplier"). It cannot learn them without seeing the law.
+- For questions the law does not answer, a rewrite is not neutral: it changes a third of the pile. The safety rule (25/25 and 20/20 refusals) is the check that matters for 4.4.
+
+**Interview version:**
+Rewriting the question into legal words lifted Recall@10 to 0.99 and 0.97 and MRR by 0.05 to 0.08 without losing any gold section, and fixed 3 of 5 target misses before any answer was generated.
+The cost shows on questions the law doesn't cover: the rewrite assumes an answer exists and swaps a third of the pile, so refusals must be re-checked.

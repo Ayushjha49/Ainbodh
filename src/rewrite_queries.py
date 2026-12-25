@@ -148,11 +148,22 @@ def check(act_id, source):
 
     rows = []
     numbered = []
+    no_answer_rows = []
     for row in questions:
         qid = row["id"]
         if row["type"] == "not_in_act":
-            if qid in second and names_a_number(second[qid]):
-                numbered.append(qid)
+            # No gold here. What matters: does the second query put NEW sections into the
+            # top 10 the answer would see? Each new section is a new chance of a false answer.
+            if qid in second:
+                if names_a_number(second[qid]):
+                    numbered.append(qid)
+                fused = retriever.search_many([row["question"], second[qid]])
+                before_top = fused["per_query"][0]["top_sections"]
+                new_sections = []
+                for section in fused["all_sections"][:config.TOP_K]:
+                    if section not in before_top:
+                        new_sections.append(section)
+                no_answer_rows.append({"id": qid, "new": new_sections, "second": second[qid]})
             continue
         groups = corpus.gold_key_groups(row["gold_sections"], act_id, act_filter)
         queries = [row["question"]]
@@ -210,6 +221,16 @@ def check(act_id, source):
     targets_fixed = [r["id"] for r in rows if r["id"] in TARGETS[act_id] and r["recall_after"] == 1.0]
     print("Targets with all gold in the top 10 after:", targets_fixed, "of", TARGETS[act_id])
     print("Second queries that name a section or article number:", len(numbered), numbered)
+    print("")
+    print("Questions the law does not answer, with a second query:", len(no_answer_rows))
+    print("New sections in the top 10 (not in the question's own top 10):")
+    new_counts = []
+    for item in no_answer_rows:
+        new_counts.append(len(item["new"]))
+        print("  ", item["id"].ljust(4), "|", len(item["new"]), "new", item["new"], "|", item["second"])
+    if len(new_counts) > 0:
+        print("Average new sections per question: %.1f of %d | questions with none: %d"
+              % (metrics.average(new_counts), config.TOP_K, sum(1 for n in new_counts if n == 0)))
 
 
 def main():

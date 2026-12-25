@@ -1,0 +1,1730 @@
+{
+  "1": {
+    "question": "The police picked up my brother and will not tell him what he is accused of. Is that allowed?",
+    "rewrite": {
+      "query": "Does the detention of a person without informing them of the grounds for their arrest constitute a violation of the constitutional right of a detainee to be informed of the reasons for being so taken into custody?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the detention of a person without informing them of the grounds for their arrest constitute a violation of the constitutional right of a detainee to be informed of the reasons for being so taken into custody?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 197,
+    "output_tokens": 44,
+    "llm_seconds": 2.287,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "2": {
+    "question": "How soon must the police take someone they arrested in front of a judge?",
+    "rewrite": {
+      "query": "What is the mandatory timeframe for producing an arrested person before a judicial authority in accordance with the right to justice and the right against preventive detention under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the mandatory timeframe for producing an arrested person before a judicial authority in accordance with the right to justice and the right against preventive detention under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 38,
+    "llm_seconds": 1.005,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "3": {
+    "question": "Can police beat a suspect to make him confess?",
+    "rewrite": {
+      "query": "Does the prohibition against torture and cruel, inhuman, or degrading treatment in the criminal justice process apply to the conduct of police officers during the investigation and interrogation of a suspect to obtain a confession?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the prohibition against torture and cruel, inhuman, or degrading treatment in the criminal justice process apply to the conduct of police officers during the investigation and interrogation of a suspect to obtain a confession?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 43,
+    "llm_seconds": 0.664,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "4": {
+    "question": "How many days of paid holiday do I get from my job each year?",
+    "rewrite": {
+      "query": "What is the entitlement of a worker to annual leave with remuneration as provided under the labor-related provisions of the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement of a worker to annual leave with remuneration as provided under the labor-related provisions of the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 31,
+    "llm_seconds": 0.764,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "5": {
+    "question": "Can the government shut down a TV channel because it aired a story the ministers did not like?",
+    "rewrite": {
+      "query": "Does the restriction or prohibition of a television broadcasting station on the grounds of dissatisfaction with the publication of news constitute an infringement of the fundamental right to freedom of opinion and expression as guaranteed under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the restriction or prohibition of a television broadcasting station on the grounds of dissatisfaction with the publication of news constitute an infringement of the fundamental right to freedom of opinion and expression as guaranteed under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 195,
+    "output_tokens": 46,
+    "llm_seconds": 0.896,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "6": {
+    "question": "Do I have to pay school fees for my child at a government school up to grade 10?",
+    "rewrite": {
+      "query": "Does the right to free education up to the secondary level under the Constitution of Nepal mandate the provision of tuition-free schooling for children enrolled in public educational institutions up to the tenth grade?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the right to free education up to the secondary level under the Constitution of Nepal mandate the provision of tuition-free schooling for children enrolled in public educational institutions up to the tenth grade?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 197,
+    "output_tokens": 42,
+    "llm_seconds": 1.867,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "7": {
+    "question": "Can I be refused treatment at a government hospital in an emergency?",
+    "rewrite": {
+      "query": "Is a citizen entitled to receive emergency health services from a government hospital without denial under the fundamental right to health?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is a citizen entitled to receive emergency health services from a government hospital without denial under the fundamental right to health?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 27,
+    "llm_seconds": 5.284,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "8": {
+    "question": "My mother is Nepali and my father was never known. Can I still get Nepali citizenship?",
+    "rewrite": {
+      "query": "What are the provisions regarding the acquisition of Nepali citizenship by descent for a person born in Nepal to a Nepali mother whose father is unidentified or whose paternity is not established?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions regarding the acquisition of Nepali citizenship by descent for a person born in Nepal to a Nepali mother whose father is unidentified or whose paternity is not established?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 38,
+    "llm_seconds": 0.969,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "9": {
+    "question": "What is the lowest monthly salary my employer is allowed to pay me?",
+    "rewrite": {
+      "query": "What are the provisions regarding the determination of the minimum remuneration for employees as per the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions regarding the determination of the minimum remuneration for employees as per the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 25,
+    "llm_seconds": 0.608,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "10": {
+    "question": "I am a foreign woman married to a Nepali man. Can I become a citizen of Nepal?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the acquisition of naturalized citizenship for a foreign woman who has entered into a matrimonial relationship with a citizen of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions regarding the acquisition of naturalized citizenship for a foreign woman who has entered into a matrimonial relationship with a citizen of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 195,
+    "output_tokens": 34,
+    "llm_seconds": 0.786,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "11": {
+    "question": "My grandfather was Nepali but I now hold an American passport. Is there any Nepali citizenship I can get?",
+    "rewrite": {
+      "query": "What are the provisions for the acquisition of non-residential Nepali citizenship by a person of Nepali origin who holds the citizenship of a foreign country but whose grandfather was a citizen of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions for the acquisition of non-residential Nepali citizenship by a person of Nepali origin who holds the citizenship of a foreign country but whose grandfather was a citizen of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 197,
+    "output_tokens": 41,
+    "llm_seconds": 0.79,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "12": {
+    "question": "After a court has punished someone for a crime, can they be put on trial again for the same crime?",
+    "rewrite": {
+      "query": "Does the constitutional protection against double jeopardy prohibit the prosecution and punishment of a person more than once for the same offense after a final judicial verdict has been rendered?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the constitutional protection against double jeopardy prohibit the prosecution and punishment of a person more than once for the same offense after a final judicial verdict has been rendered?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 198,
+    "output_tokens": 36,
+    "llm_seconds": 0.784,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "13": {
+    "question": "Can I ask a government office for information on how it spent money on a road project?",
+    "rewrite": {
+      "query": "What is the procedure for a citizen to exercise the right to demand and receive information held by public bodies regarding the expenditure of public funds on infrastructure development projects?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the procedure for a citizen to exercise the right to demand and receive information held by public bodies regarding the expenditure of public funds on infrastructure development projects?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 36,
+    "llm_seconds": 0.778,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "14": {
+    "question": "How much extra must my boss pay me for working overtime?",
+    "rewrite": {
+      "query": "What is the prescribed rate of remuneration for the overtime work performed by an employee beyond the statutory working hours as stipulated under the labour laws of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the prescribed rate of remuneration for the overtime work performed by an employee beyond the statutory working hours as stipulated under the labour laws of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 188,
+    "output_tokens": 34,
+    "llm_seconds": 2.026,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "15": {
+    "question": "Can the government read my private messages and letters?",
+    "rewrite": {
+      "query": "What are the provisions regarding the protection of the right to privacy of correspondence, documents, and other materials in the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions regarding the protection of the right to privacy of correspondence, documents, and other materials in the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 31,
+    "llm_seconds": 1.08,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "16": {
+    "question": "Can a province use a language other than Nepali for its official work?",
+    "rewrite": {
+      "query": "What is the constitutional provision regarding the determination of additional official languages by a provincial government for the conduct of its administrative business?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the constitutional provision regarding the determination of additional official languages by a provincial government for the conduct of its administrative business?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 29,
+    "llm_seconds": 0.796,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "17": {
+    "question": "What is Nepal's national bird?",
+    "rewrite": {
+      "query": "What is the designated national bird of Nepal as defined in the national symbols of the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the designated national bird of Nepal as defined in the national symbols of the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 184,
+    "output_tokens": 25,
+    "llm_seconds": 0.77,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "18": {
+    "question": "A tea shop owner refused to serve me because of my caste. Is that against the law?",
+    "rewrite": {
+      "query": "Does the act of a proprietor denying access to a place of public service or hospitality based on caste constitute an offense of untouchability and discrimination prohibited under the fundamental rights of the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the act of a proprietor denying access to a place of public service or hospitality based on caste constitute an offense of untouchability and discrimination prohibited under the fundamental rights of the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 195,
+    "output_tokens": 43,
+    "llm_seconds": 1.966,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "19": {
+    "question": "How many weeks off work can a new mother take after giving birth?",
+    "rewrite": {
+      "query": "What is the duration of maternity leave entitlement for a female employee under the right to employment and the right of women as provided by the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the duration of maternity leave entitlement for a female employee under the right to employment and the right of women as provided by the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 35,
+    "llm_seconds": 2.199,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "20": {
+    "question": "Can the government take my land to build a highway?",
+    "rewrite": {
+      "query": "Under what legal conditions may the State acquire private property for the purpose of infrastructure development, specifically the construction of a public highway, and what are the provisions regarding compensation for such acquisition?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Under what legal conditions may the State acquire private property for the purpose of infrastructure development, specifically the construction of a public highway, and what are the provisions regarding compensation for such acquisition?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 41,
+    "llm_seconds": 2.214,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "21": {
+    "question": "Is it legal to try to convert my neighbours to my religion?",
+    "rewrite": {
+      "query": "Is the act of proselytization or converting a person from one religion to another, or any act or conduct to convert another person, protected under the fundamental right to freedom of religion as provided in the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is the act of proselytization or converting a person from one religion to another, or any act or conduct to convert another person, protected under the fundamental right to freedom of religion as provided in the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 50,
+    "llm_seconds": 0.897,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "22": {
+    "question": "Do daughters have the same right as sons to the family's ancestral property?",
+    "rewrite": {
+      "query": "What are the provisions regarding the equal right of daughters and sons to ancestral property under the fundamental rights of women and the right to property as stipulated in the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions regarding the equal right of daughters and sons to ancestral property under the fundamental rights of women and the right to property as stipulated in the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 39,
+    "llm_seconds": 0.981,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "23": {
+    "question": "How old do you have to be to become President?",
+    "rewrite": {
+      "query": "What is the minimum age qualification required for a person to be eligible for election to the office of the President of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the minimum age qualification required for a person to be eligible for election to the office of the President of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 29,
+    "llm_seconds": 2.42,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "24": {
+    "question": "Is there a limit on how many times one person can be President, and how long is each term?",
+    "rewrite": {
+      "query": "What is the term of office for the President of Nepal and is there a limitation on the number of terms a person may serve in that position?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the term of office for the President of Nepal and is there a limitation on the number of terms a person may serve in that position?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 197,
+    "output_tokens": 34,
+    "llm_seconds": 0.701,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "25": {
+    "question": "Who votes to choose the President?",
+    "rewrite": {
+      "query": "Which members constitute the Federal Parliament and the Provincial Assembly for the purpose of the election of the President?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Which members constitute the Federal Parliament and the Provincial Assembly for the purpose of the election of the President?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 183,
+    "output_tokens": 25,
+    "llm_seconds": 0.848,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "26": {
+    "question": "Can the President and the Vice-President both be men?",
+    "rewrite": {
+      "query": "What are the constitutional requirements concerning the gender representation of the President and the Vice-President of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the constitutional requirements concerning the gender representation of the President and the Vice-President of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 188,
+    "output_tokens": 25,
+    "llm_seconds": 1.236,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "27": {
+    "question": "My company closed suddenly. How much gratuity is my employer supposed to pay me?",
+    "rewrite": {
+      "query": "What is the entitlement of an employee to gratuity upon the termination of employment due to the sudden closure of an enterprise under the laws governing labor and employment in Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement of an employee to gratuity upon the termination of employment due to the sudden closure of an enterprise under the laws governing labor and employment in Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 193,
+    "output_tokens": 38,
+    "llm_seconds": 2.292,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "28": {
+    "question": "After an election, who becomes the Prime Minister?",
+    "rewrite": {
+      "query": "What is the procedure for the appointment of the Prime Minister following the general election of members to the House of Representatives?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the procedure for the appointment of the Prime Minister following the general election of members to the House of Representatives?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 28,
+    "llm_seconds": 1.2,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "29": {
+    "question": "How many seats are there in the House of Representatives?",
+    "rewrite": {
+      "query": "What is the total number of members to be elected to the House of Representatives according to the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the total number of members to be elected to the House of Representatives according to the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 27,
+    "llm_seconds": 1.271,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "30": {
+    "question": "What is the minimum age to stand for the House of Representatives?",
+    "rewrite": {
+      "query": "What is the minimum age qualification required for a person to be eligible for election as a member of the House of Representatives under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the minimum age qualification required for a person to be eligible for election as a member of the House of Representatives under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 34,
+    "llm_seconds": 4.599,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "31": {
+    "question": "Can the opposition try to remove the Prime Minister in the first year of a new government?",
+    "rewrite": {
+      "query": "Is there a restriction on the time period during which a motion of no-confidence may be moved against the Prime Minister following their appointment under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is there a restriction on the time period during which a motion of no-confidence may be moved against the Prime Minister following their appointment under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 37,
+    "llm_seconds": 9.322,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "32": {
+    "question": "What is the punishment for stealing a motorbike?",
+    "rewrite": {
+      "query": "What are the legal sanctions and penalties prescribed under the law for the unauthorized appropriation or theft of a motor vehicle?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal sanctions and penalties prescribed under the law for the unauthorized appropriation or theft of a motor vehicle?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 185,
+    "output_tokens": 27,
+    "llm_seconds": 0.808,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "33": {
+    "question": "Can the government make laws when Parliament is not meeting?",
+    "rewrite": {
+      "query": "What is the procedure for the issuance of an Ordinance by the President on the recommendation of the Council of Ministers when the Federal Parliament is not in session?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the procedure for the issuance of an Ordinance by the President on the recommendation of the Council of Ministers when the Federal Parliament is not in session?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 35,
+    "llm_seconds": 0.908,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "34": {
+    "question": "At what age do Supreme Court judges have to retire?",
+    "rewrite": {
+      "query": "What is the age limit for the compulsory retirement of a Judge of the Supreme Court of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the age limit for the compulsory retirement of a Judge of the Supreme Court of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 24,
+    "llm_seconds": 1.332,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "35": {
+    "question": "Who can remove a Supreme Court judge, and on what grounds?",
+    "rewrite": {
+      "query": "What are the constitutional grounds and the procedure for the impeachment of a Judge of the Supreme Court of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the constitutional grounds and the procedure for the impeachment of a Judge of the Supreme Court of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 26,
+    "llm_seconds": 0.794,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "36": {
+    "question": "In my municipality, who settles small local disputes?",
+    "rewrite": {
+      "query": "Which body or official is empowered to settle and resolve minor disputes and judicial matters at the local level within the jurisdiction of the municipality under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Which body or official is empowered to settle and resolve minor disputes and judicial matters at the local level within the jurisdiction of the municipality under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 36,
+    "llm_seconds": 1.163,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "37": {
+    "question": "What documents do I need to register a private company?",
+    "rewrite": {
+      "query": "What are the requisite documents for the incorporation of a private limited company pursuant to the prevailing laws of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the requisite documents for the incorporation of a private limited company pursuant to the prevailing laws of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 26,
+    "llm_seconds": 2.293,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "38": {
+    "question": "How can the Constitution be changed, and how many votes are needed?",
+    "rewrite": {
+      "query": "What is the procedure for the amendment of the Constitution of Nepal, and what is the required parliamentary majority for the passage of such a bill?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the procedure for the amendment of the Constitution of Nepal, and what is the required parliamentary majority for the passage of such a bill?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 33,
+    "llm_seconds": 0.537,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "39": {
+    "question": "Who has the power to forgive a prisoner's sentence?",
+    "rewrite": {
+      "query": "Which authority is vested with the power to grant a pardon, or suspend, commute, or remit any sentence passed by any court, judicial or quasi-judicial body, or administrative institution or authority under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Which authority is vested with the power to grant a pardon, or suspend, commute, or remit any sentence passed by any court, judicial or quasi-judicial body, or administrative institution or authority under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 188,
+    "output_tokens": 49,
+    "llm_seconds": 0.877,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "40": {
+    "question": "Which city is the capital of Nepal?",
+    "rewrite": {
+      "query": "What is the capital city of Nepal as designated by the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the capital city of Nepal as designated by the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 184,
+    "output_tokens": 20,
+    "llm_seconds": 3.47,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "41": {
+    "question": "Can a court sentence someone to death in Nepal?",
+    "rewrite": {
+      "query": "Does the Constitution of Nepal provide for the imposition of capital punishment as a penalty for any criminal offense?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Constitution of Nepal provide for the imposition of capital punishment as a penalty for any criminal offense?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 25,
+    "llm_seconds": 0.51,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "42": {
+    "question": "What is the speed limit on highways?",
+    "rewrite": {
+      "query": "What are the legal provisions concerning the regulation of traffic speed and the enforcement of vehicular speed limits on public highways under the authority granted by the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions concerning the regulation of traffic speed and the enforcement of vehicular speed limits on public highways under the authority granted by the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 184,
+    "output_tokens": 36,
+    "llm_seconds": 1.791,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "43": {
+    "question": "Who is the supreme commander of the Nepal Army?",
+    "rewrite": {
+      "query": "Who is the President of Nepal in the capacity of the Supreme Commander-in-Chief of the Nepal Army?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Who is the President of Nepal in the capacity of the Supreme Commander-in-Chief of the Nepal Army?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 27,
+    "llm_seconds": 1.553,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "44": {
+    "question": "Can a party be registered if its flag could split the country along religious lines?",
+    "rewrite": {
+      "query": "What are the legal restrictions on the registration of a political party under the Constitution of Nepal if its flag or symbol is deemed to promote communal disharmony or jeopardize the national unity and territorial integrity of the country?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal restrictions on the registration of a political party under the Constitution of Nepal if its flag or symbol is deemed to promote communal disharmony or jeopardize the national unity and territorial integrity of the country?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 47,
+    "llm_seconds": 2.254,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "45": {
+    "question": "Who is in charge of the police in Nepal: the central government or the provinces?",
+    "rewrite": {
+      "query": "What is the constitutional distribution of power regarding the administration and regulation of the police force between the Federation and the Provinces under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the constitutional distribution of power regarding the administration and regulation of the police force between the Federation and the Provinces under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 193,
+    "output_tokens": 33,
+    "llm_seconds": 3.376,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "46": {
+    "question": "Which level of government runs basic and secondary schools?",
+    "rewrite": {
+      "query": "What is the jurisdiction of the Local Level, Province, and Federation regarding the management of basic and secondary education as stipulated in the Schedule of the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the jurisdiction of the Local Level, Province, and Federation regarding the management of basic and secondary education as stipulated in the Schedule of the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 37,
+    "llm_seconds": 1.119,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "47": {
+    "question": "At what age can I get a driving licence?",
+    "rewrite": {
+      "query": "What is the minimum age prescribed for the issuance of a license to drive a motor vehicle according to the laws of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the minimum age prescribed for the issuance of a license to drive a motor vehicle according to the laws of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 29,
+    "llm_seconds": 0.766,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "48": {
+    "question": "Can a 15-year-old be made to work in a factory?",
+    "rewrite": {
+      "query": "Does the prohibition against the employment of a child in factories apply to a person who has not reached the age of eighteen years according to the fundamental rights regarding the right against exploitation?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the prohibition against the employment of a child in factories apply to a person who has not reached the age of eighteen years according to the fundamental rights regarding the right against exploitation?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 193,
+    "output_tokens": 40,
+    "llm_seconds": 0.735,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "49": {
+    "question": "Is Nepal officially a Hindu country?",
+    "rewrite": {
+      "query": "Does the Constitution of Nepal define the secular status of the nation in relation to its religious and cultural traditions?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Constitution of Nepal define the secular status of the nation in relation to its religious and cultural traditions?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 183,
+    "output_tokens": 26,
+    "llm_seconds": 1.637,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "50": {
+    "question": "Can workers form a trade union?",
+    "rewrite": {
+      "query": "Is the freedom to form and operate a trade union recognized as a fundamental right of the citizens of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is the freedom to form and operate a trade union recognized as a fundamental right of the citizens of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 183,
+    "output_tokens": 26,
+    "llm_seconds": 0.8,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "51": {
+    "question": "Can my employer pay a woman less than a man for the same job?",
+    "rewrite": {
+      "query": "Is it permissible for an employer to provide unequal remuneration to women compared to men for the performance of work of equal value, in light of the right to equality and the right against exploitation?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is it permissible for an employer to provide unequal remuneration to women compared to men for the performance of work of equal value, in light of the right to equality and the right against exploitation?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 42,
+    "llm_seconds": 0.814,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "52": {
+    "question": "Do women have a right to be part of government bodies, and how many seats in Parliament must go to women?",
+    "rewrite": {
+      "query": "What is the entitlement of women to participate in state organs and the mandatory proportion of female representation required within the Federal Parliament pursuant to the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement of women to participate in state organs and the mandatory proportion of female representation required within the Federal Parliament pursuant to the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 199,
+    "output_tokens": 35,
+    "llm_seconds": 0.903,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "53": {
+    "question": "How long does it take to get a new passport, and how much does it cost?",
+    "rewrite": {
+      "query": "What is the prescribed duration for the issuance of a passport and the schedule of fees payable for obtaining such travel document under the prevailing laws of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the prescribed duration for the issuance of a passport and the schedule of fees payable for obtaining such travel document under the prevailing laws of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 34,
+    "llm_seconds": 1.376,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "54": {
+    "question": "Can the government throw a citizen out of the country as a punishment?",
+    "rewrite": {
+      "query": "Is the Government of Nepal authorized to impose the penalty of exile or the deprivation of citizenship upon a citizen of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is the Government of Nepal authorized to impose the penalty of exile or the deprivation of citizenship upon a citizen of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 28,
+    "llm_seconds": 2.186,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "55": {
+    "question": "Are Dalit students entitled to free education?",
+    "rewrite": {
+      "query": "Is there a constitutional entitlement for students belonging to the Dalit community to receive free education?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is there a constitutional entitlement for students belonging to the Dalit community to receive free education?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 184,
+    "output_tokens": 22,
+    "llm_seconds": 6.132,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "56": {
+    "question": "If a woman or a child suffers violence, can they get compensation?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the right of women and children to receive compensation for suffering acts of violence?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions regarding the right of women and children to receive compensation for suffering acts of violence?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 26,
+    "llm_seconds": 5.008,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "57": {
+    "question": "What percentage of income tax do I pay on a salary of 50,000 rupees a month?",
+    "rewrite": {
+      "query": "What is the applicable income tax rate and slab for a natural person earning a monthly salary of fifty thousand rupees under the prevailing fiscal legislation governing the taxation of income in Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the applicable income tax rate and slab for a natural person earning a monthly salary of fifty thousand rupees under the prevailing fiscal legislation governing the taxation of income in Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 199,
+    "output_tokens": 39,
+    "llm_seconds": 0.802,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "58": {
+    "question": "Do I have a right to a job and to fair pay at work?",
+    "rewrite": {
+      "query": "What are the provisions regarding the right to employment and the right to fair remuneration for work performed under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions regarding the right to employment and the right to fair remuneration for work performed under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 29,
+    "llm_seconds": 2.436,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "59": {
+    "question": "If my fundamental rights are violated, can I go straight to the Supreme Court?",
+    "rewrite": {
+      "query": "Is there a constitutional provision that entitles a citizen to invoke the extraordinary jurisdiction of the Supreme Court for the enforcement of fundamental rights?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is there a constitutional provision that entitles a citizen to invoke the extraordinary jurisdiction of the Supreme Court for the enforcement of fundamental rights?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 30,
+    "llm_seconds": 1.334,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "60": {
+    "question": "How much money will a court ask for bail for a minor crime?",
+    "rewrite": {
+      "query": "What are the legal criteria and considerations for the determination of the amount of bail to be furnished by an accused person in cases involving offenses of a minor nature under the laws of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal criteria and considerations for the determination of the amount of bail to be furnished by an accused person in cases involving offenses of a minor nature under the laws of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 41,
+    "llm_seconds": 3.072,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "61": {
+    "question": "If the President wants to resign, who does the resignation letter go to?",
+    "rewrite": {
+      "query": "To which constitutional authority must the President of Nepal tender their written resignation?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"To which constitutional authority must the President of Nepal tender their written resignation?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 19,
+    "llm_seconds": 1.901,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "62": {
+    "question": "Who chooses the Attorney General, and can the Prime Minister get rid of them?",
+    "rewrite": {
+      "query": "By whom is the Attorney General appointed, and under what conditions may the Prime Minister recommend the removal of the Attorney General from office?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"By whom is the Attorney General appointed, and under what conditions may the Prime Minister recommend the removal of the Attorney General from office?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 31,
+    "llm_seconds": 1.438,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "63": {
+    "question": "Could Parliament pass a law that lets only one party take part in elections?",
+    "rewrite": {
+      "query": "Does the Constitution of Nepal permit the enactment of legislation that imposes restrictions on the formation, registration, or participation of political organizations in elections based on a single-party system?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Constitution of Nepal permit the enactment of legislation that imposes restrictions on the formation, registration, or participation of political organizations in elections based on a single-party system?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 39,
+    "llm_seconds": 2.337,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "64": {
+    "question": "A member of a provincial assembly made harsh remarks during a debate there. Can the police arrest him for what he said?",
+    "rewrite": {
+      "query": "Does the constitutional immunity granted to members of a Provincial Assembly regarding freedom of speech and expression during legislative proceedings preclude the arrest or initiation of legal proceedings against a member for statements made during a formal debate?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the constitutional immunity granted to members of a Provincial Assembly regarding freedom of speech and expression during legislative proceedings preclude the arrest or initiation of legal proceedings against a member for statements made during a formal debate?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 200,
+    "output_tokens": 44,
+    "llm_seconds": 181.795,
+    "wait_seconds": 60.005,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "65": {
+    "question": "How old do you have to be to stand for a seat in a municipal assembly or a rural municipal assembly?",
+    "rewrite": {
+      "query": "What is the minimum age qualification required for a person to be a candidate for the office of a member of the Municipal Assembly or the Rural Municipal Assembly?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the minimum age qualification required for a person to be a candidate for the office of a member of the Municipal Assembly or the Rural Municipal Assembly?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 198,
+    "output_tokens": 35,
+    "llm_seconds": 0.715,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "66": {
+    "question": "Halfway through the year, the money Parliament approved for a government service has run out. What can the Finance Minister do?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the expenditure of additional funds from the Federal Consolidated Fund when the appropriations granted for a service in the Appropriation Act are found to be insufficient?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions regarding the expenditure of additional funds from the Federal Consolidated Fund when the appropriations granted for a service in the Appropriation Act are found to be insufficient?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 201,
+    "output_tokens": 38,
+    "llm_seconds": 16.838,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "67": {
+    "question": "Can the police lock someone up to stop something they might do, without charging them with any crime?",
+    "rewrite": {
+      "query": "Under what legal conditions may the authorities exercise the power of preventive detention to restrict the liberty of an individual without the filing of formal criminal charges?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Under what legal conditions may the authorities exercise the power of preventive detention to restrict the liberty of an individual without the filing of formal criminal charges?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 196,
+    "output_tokens": 33,
+    "llm_seconds": 0.915,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "68": {
+    "question": "The same legal question is being argued in a High Court case and a Supreme Court case. Can the Supreme Court take both and decide them together?",
+    "rewrite": {
+      "query": "Does the Supreme Court of Nepal possess the authority to consolidate and adjudicate multiple pending cases involving common legal issues or questions of constitutional interpretation that are simultaneously before both a High Court and the Supreme Court?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Supreme Court of Nepal possess the authority to consolidate and adjudicate multiple pending cases involving common legal issues or questions of constitutional interpretation that are simultaneously before both a High Court and the Supreme Court?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 205,
+    "output_tokens": 44,
+    "llm_seconds": 21.28,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "69": {
+    "question": "Which province is Chitwan district in?",
+    "rewrite": {
+      "query": "In which province is the Chitwan district situated pursuant to the territorial division of the Federation of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"In which province is the Chitwan district situated pursuant to the territorial division of the Federation of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 184,
+    "output_tokens": 25,
+    "llm_seconds": 4.957,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "70": {
+    "question": "Does each province have its own Public Service Commission?",
+    "rewrite": {
+      "query": "Is there a constitutional provision for the establishment and operation of a Provincial Public Service Commission within each province of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is there a constitutional provision for the establishment and operation of a Provincial Public Service Commission within each province of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 27,
+    "llm_seconds": 180.791,
+    "wait_seconds": 60.005,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "71": {
+    "question": "How long do members of the Madhesi Commission serve?",
+    "rewrite": {
+      "query": "What is the term of office for the Chairperson and members of the Madhesi Commission under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the term of office for the Chairperson and members of the Madhesi Commission under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 27,
+    "llm_seconds": 28.102,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "72": {
+    "question": "Since what date has the current Constitution been in force?",
+    "rewrite": {
+      "query": "On what date did the Constitution of Nepal enter into force?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"On what date did the Constitution of Nepal enter into force?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 17,
+    "llm_seconds": 0.782,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "73": {
+    "question": "How many people sit in the upper house of Parliament, and how long do they serve?",
+    "rewrite": {
+      "query": "What is the total number of members in the National Assembly and what is the term of office for such members as stipulated by the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the total number of members in the National Assembly and what is the term of office for such members as stipulated by the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 34,
+    "llm_seconds": 0.862,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "74": {
+    "question": "Was the Constitution adopted by an ordinary parliament or by a special assembly?",
+    "rewrite": {
+      "query": "Whether the Constitution of Nepal was promulgated by an ordinary federal parliament or by a Constituent Assembly.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Whether the Constitution of Nepal was promulgated by an ordinary federal parliament or by a Constituent Assembly.\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 24,
+    "llm_seconds": 181.852,
+    "wait_seconds": 60.006,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "75": {
+    "question": "A minister who is not an MP comes to Parliament. Can she speak in the debate, and can she vote?",
+    "rewrite": {
+      "query": "What are the rights of a person appointed as a Minister who is not a member of either House of the Federal Parliament regarding participation in the proceedings, discussions, and the exercise of voting rights in the Federal Parliament?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the rights of a person appointed as a Minister who is not a member of either House of the Federal Parliament regarding participation in the proceedings, discussions, and the exercise of voting rights in the Federal Parliament?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 199,
+    "output_tokens": 47,
+    "llm_seconds": 0.812,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "76": {
+    "question": "Can members of the federal Parliament discuss a court case that has not been decided yet?",
+    "rewrite": {
+      "query": "Is there a restriction on the discussion of a matter pending in any court of Nepal within the Federal Parliament?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is there a restriction on the discussion of a matter pending in any court of Nepal within the Federal Parliament?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 193,
+    "output_tokens": 26,
+    "llm_seconds": 0.7,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "77": {
+    "question": "What do you need to be appointed to the National Dalit Commission?",
+    "rewrite": {
+      "query": "What are the qualifications and criteria required for the appointment of the Chairperson and members of the National Dalit Commission under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the qualifications and criteria required for the appointment of the Chairperson and members of the National Dalit Commission under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 31,
+    "llm_seconds": 0.945,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "78": {
+    "question": "Who can become the chairperson of the National Human Rights Commission?",
+    "rewrite": {
+      "query": "What are the qualifications and eligibility requirements for the appointment of the Chairperson of the National Human Rights Commission under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the qualifications and eligibility requirements for the appointment of the Chairperson of the National Human Rights Commission under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 188,
+    "output_tokens": 30,
+    "llm_seconds": 2.945,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "79": {
+    "question": "A Supreme Court judge was removed by impeachment. Does she still get a pension?",
+    "rewrite": {
+      "query": "Does the entitlement to pension, gratuity, and other facilities of a Judge of the Supreme Court remain applicable following their removal from office through the process of impeachment?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the entitlement to pension, gratuity, and other facilities of a Judge of the Supreme Court remain applicable following their removal from office through the process of impeachment?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 37,
+    "llm_seconds": 0.699,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "80": {
+    "question": "The Chief Justice is abroad for a few weeks. Who runs the Supreme Court meanwhile?",
+    "rewrite": {
+      "query": "In the event of the temporary absence of the Chief Justice of Nepal, what are the legal provisions for the performance of the duties of the Acting Chief Justice of the Supreme Court?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"In the event of the temporary absence of the Chief Justice of Nepal, what are the legal provisions for the performance of the duties of the Acting Chief Justice of the Supreme Court?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 193,
+    "output_tokens": 40,
+    "llm_seconds": 0.836,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "81": {
+    "question": "Who sits on the council that recommends who becomes Chief Justice?",
+    "rewrite": {
+      "query": "Identify the composition of the Constitutional Council responsible for making recommendations for the appointment of the Chief Justice of Nepal.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Identify the composition of the Constitutional Council responsible for making recommendations for the appointment of the Chief Justice of Nepal.\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 188,
+    "output_tokens": 26,
+    "llm_seconds": 0.864,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "82": {
+    "question": "If a province does something that seriously threatens the country's sovereignty, can the President dismiss its government?",
+    "rewrite": {
+      "query": "Under what conditions may the President of Nepal issue an order to suspend or dissolve a Provincial Assembly and the provincial government in the event of an act that creates a serious threat to the sovereignty, territorial integrity, or autonomy of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Under what conditions may the President of Nepal issue an order to suspend or dissolve a Provincial Assembly and the provincial government in the event of an act that creates a serious threat to the sovereignty, territorial integrity, or autonomy of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 197,
+    "output_tokens": 50,
+    "llm_seconds": 0.82,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "83": {
+    "question": "Can our province sign a deal with a company to build a factory, without asking the central government?",
+    "rewrite": {
+      "query": "Does a province possess the constitutional authority to enter into an investment agreement with a private entity for the establishment of an industrial facility without obtaining the approval of the Federal Government?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does a province possess the constitutional authority to enter into an investment agreement with a private entity for the establishment of an industrial facility without obtaining the approval of the Federal Government?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 196,
+    "output_tokens": 38,
+    "llm_seconds": 0.893,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "84": {
+    "question": "Our municipality wants to start charging a new local tax. Is it allowed to?",
+    "rewrite": {
+      "query": "What are the constitutional provisions and concurrent powers granted to local levels regarding the imposition and collection of local taxes and levies?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the constitutional provisions and concurrent powers granted to local levels regarding the imposition and collection of local taxes and levies?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 28,
+    "llm_seconds": 0.614,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "85": {
+    "question": "A province and the federal government disagree about which of them has power over something. Which court decides?",
+    "rewrite": {
+      "query": "Which court has the authority to resolve disputes regarding the exercise of concurrent powers or jurisdictions between the Federal Government and the Province?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Which court has the authority to resolve disputes regarding the exercise of concurrent powers or jurisdictions between the Federal Government and the Province?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 196,
+    "output_tokens": 29,
+    "llm_seconds": 2.225,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "86": {
+    "question": "The provincial assembly is not in session, but something urgent needs a new law. What can the province do?",
+    "rewrite": {
+      "query": "What is the procedure for the promulgation of an ordinance by the Chief of Province when the Provincial Assembly is not in session and circumstances exist which render it necessary to take immediate action?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the procedure for the promulgation of an ordinance by the Chief of Province when the Provincial Assembly is not in session and circumstances exist which render it necessary to take immediate action?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 198,
+    "output_tokens": 41,
+    "llm_seconds": 0.749,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "87": {
+    "question": "Is there a right in Nepal to be protected from starving?",
+    "rewrite": {
+      "query": "Does the Constitution of Nepal provide a fundamental right regarding the entitlement to food and the right to be protected from the state of starvation?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Constitution of Nepal provide a fundamental right regarding the entitlement to food and the right to be protected from the state of starvation?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 188,
+    "output_tokens": 31,
+    "llm_seconds": 0.803,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "88": {
+    "question": "A factory's waste ruined our village river and our crops. Can we claim compensation?",
+    "rewrite": {
+      "query": "What is the legal procedure for seeking compensation for damages to crops and water sources resulting from environmental pollution caused by an industrial establishment, as protected under the right to a clean and healthy environment?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the legal procedure for seeking compensation for damages to crops and water sources resulting from environmental pollution caused by an industrial establishment, as protected under the right to a clean and healthy environment?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 42,
+    "llm_seconds": 1.272,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "89": {
+    "question": "How old must you be to become a commissioner of the anti-corruption commission (CIAA)?",
+    "rewrite": {
+      "query": "What is the required minimum age for a person to be appointed as the Chief Commissioner or a Commissioner of the Commission for the Investigation of Abuse of Authority?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the required minimum age for a person to be appointed as the Chief Commissioner or a Commissioner of the Commission for the Investigation of Abuse of Authority?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 195,
+    "output_tokens": 35,
+    "llm_seconds": 1.741,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "90": {
+    "question": "Can someone who lost the provincial assembly election still be made a provincial minister?",
+    "rewrite": {
+      "query": "Does a person who has been defeated in the election of the Provincial Assembly remain eligible to be appointed as a Minister of the Province?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does a person who has been defeated in the election of the Provincial Assembly remain eligible to be appointed as a Minister of the Province?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 31,
+    "llm_seconds": 1.281,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "91": {
+    "question": "Does the Supreme Court have to give a yearly report, and to whom?",
+    "rewrite": {
+      "query": "What is the constitutional requirement regarding the submission of the annual report by the Supreme Court, and to which constitutional body must such report be presented?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the constitutional requirement regarding the submission of the annual report by the Supreme Court, and to which constitutional body must such report be presented?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 33,
+    "llm_seconds": 0.643,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "92": {
+    "question": "How long does a provincial assembly last, and can its term be extended?",
+    "rewrite": {
+      "query": "What is the fixed term of a Provincial Assembly, and under what circumstances may its term be extended beyond this period?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the fixed term of a Provincial Assembly, and under what circumstances may its term be extended beyond this period?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 28,
+    "llm_seconds": 1.019,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "93": {
+    "question": "If the Vice-President resigns, who receives the resignation?",
+    "rewrite": {
+      "query": "To which authority shall the Vice-President of Nepal submit their written resignation?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"To which authority shall the Vice-President of Nepal submit their written resignation?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 20,
+    "llm_seconds": 2.259,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "94": {
+    "question": "Who decides how much the President is paid?",
+    "rewrite": {
+      "query": "What is the authority or procedure for determining the remuneration and benefits of the President of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the authority or procedure for determining the remuneration and benefits of the President of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 185,
+    "output_tokens": 23,
+    "llm_seconds": 1.166,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "95": {
+    "question": "Can I ask a court whether the government followed its own internal rules for dividing up its work?",
+    "rewrite": {
+      "query": "Does the judicial power of the court extend to the judicial review of the executive branch's compliance with established procedures and the allocation of official business as prescribed by the constitution and existing laws?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the judicial power of the court extend to the judicial review of the executive branch's compliance with established procedures and the allocation of official business as prescribed by the constitution and existing laws?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 195,
+    "output_tokens": 42,
+    "llm_seconds": 1.514,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "96": {
+    "question": "Who chairs the meetings of a municipal assembly?",
+    "rewrite": {
+      "query": "Who is the presiding officer designated to chair the meetings of the Municipal Assembly under the constitutional provisions for local level governance?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Who is the presiding officer designated to chair the meetings of the Municipal Assembly under the constitutional provisions for local level governance?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 185,
+    "output_tokens": 28,
+    "llm_seconds": 3.276,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "97": {
+    "question": "Who appoints the secretary of a provincial assembly?",
+    "rewrite": {
+      "query": "Who is the authority responsible for the appointment of the Secretary of the Provincial Assembly in accordance with the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Who is the authority responsible for the appointment of the Secretary of the Provincial Assembly in accordance with the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 185,
+    "output_tokens": 28,
+    "llm_seconds": 3.101,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "98": {
+    "question": "Does the government have to report every year on what it has done to follow the State's directive principles?",
+    "rewrite": {
+      "query": "Is there a constitutional mandate requiring the Government of Nepal to submit an annual report regarding the implementation of the policies, obligations, and responsibilities set forth under the directive principles, policies, and obligations of the State?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is there a constitutional mandate requiring the Government of Nepal to submit an annual report regarding the implementation of the policies, obligations, and responsibilities set forth under the directive principles, policies, and obligations of the State?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 198,
+    "output_tokens": 47,
+    "llm_seconds": 1.473,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "99": {
+    "question": "Can a committee of the House of Representatives give directions to the National Human Rights Commission?",
+    "rewrite": {
+      "query": "Does the authority of the committees of the House of Representatives include the power to issue directives to the National Human Rights Commission under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the authority of the committees of the House of Representatives include the power to issue directives to the National Human Rights Commission under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 193,
+    "output_tokens": 34,
+    "llm_seconds": 0.889,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "100": {
+    "question": "What happens to a bill that is still being discussed when the House of Representatives is dissolved?",
+    "rewrite": {
+      "query": "What is the status of a Bill that is pending in the House of Representatives upon the dissolution of the House?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the status of a Bill that is pending in the House of Representatives upon the dissolution of the House?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 27,
+    "llm_seconds": 0.795,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "101": {
+    "question": "How many years in prison can someone get for stealing?",
+    "rewrite": {
+      "query": "What is the prescribed term of imprisonment for the commission of the offense of theft under the laws of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the prescribed term of imprisonment for the commission of the offense of theft under the laws of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 26,
+    "llm_seconds": 179.395,
+    "wait_seconds": 60.01,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "102": {
+    "question": "Is smoking banned in public places?",
+    "rewrite": {
+      "query": "Does the Constitution of Nepal provide for the right of citizens to live in a clean and healthy environment, and does it establish any restrictions on the use of tobacco products in public spaces?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Constitution of Nepal provide for the right of citizens to live in a clean and healthy environment, and does it establish any restrictions on the use of tobacco products in public spaces?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 183,
+    "output_tokens": 41,
+    "llm_seconds": 183.218,
+    "wait_seconds": 60.01,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "103": {
+    "question": "What is the fine for throwing rubbish on the street?",
+    "rewrite": {
+      "query": "What are the legal penalties for the act of littering or improper waste disposal in public spaces under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal penalties for the act of littering or improper waste disposal in public spaces under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 29,
+    "llm_seconds": 0.971,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "104": {
+    "question": "Is Bitcoin legal in Nepal?",
+    "rewrite": {
+      "query": "Does the legal tender status and regulation of digital currency fall under the authority of the central bank pursuant to the powers granted by the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the legal tender status and regulation of digital currency fall under the authority of the central bank pursuant to the powers granted by the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 182,
+    "output_tokens": 34,
+    "llm_seconds": 0.939,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "105": {
+    "question": "Do I have to wear a helmet when riding a motorbike?",
+    "rewrite": {
+      "query": "Is there a statutory obligation for a person operating a motorcycle to utilize protective headgear as mandated under the traffic regulations and road safety provisions of the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is there a statutory obligation for a person operating a motorcycle to utilize protective headgear as mandated under the traffic regulations and road safety provisions of the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 188,
+    "output_tokens": 37,
+    "llm_seconds": 0.869,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "106": {
+    "question": "Can I fly a drone over Kathmandu?",
+    "rewrite": {
+      "query": "What are the legal requirements and restrictions concerning the operation of unmanned aerial vehicles within the airspace of Kathmandu under the sovereign authority and regulatory framework of the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal requirements and restrictions concerning the operation of unmanned aerial vehicles within the airspace of Kathmandu under the sovereign authority and regulatory framework of the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 184,
+    "output_tokens": 37,
+    "llm_seconds": 1.961,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "107": {
+    "question": "How old do you have to be to get a driving licence?",
+    "rewrite": {
+      "query": "What is the minimum age prescribed by law for a person to obtain a license to operate a motor vehicle under the Constitution of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the minimum age prescribed by law for a person to obtain a license to operate a motor vehicle under the Constitution of Nepal?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 31,
+    "llm_seconds": 0.925,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "108": {
+    "question": "How old do you have to be to buy alcohol?",
+    "rewrite": {
+      "query": "What is the minimum age prescribed by law for the purchase of intoxicating substances?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the minimum age prescribed by law for the purchase of intoxicating substances?\"}",
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 20,
+    "llm_seconds": 0.909,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  }
+}

@@ -1,0 +1,2018 @@
+{
+  "1": {
+    "question": "How much extra pay do I get for overtime?",
+    "rewrite": {
+      "query": "What is the prescribed rate of remuneration for work performed by an employee beyond the maximum daily or weekly working hours as defined under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the prescribed rate of remuneration for work performed by an employee beyond the maximum daily or weekly working hours as defined under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 181,
+    "output_tokens": 33,
+    "llm_seconds": 1.081,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "2": {
+    "question": "How much notice is needed before ending a job of more than one year?",
+    "rewrite": {
+      "query": "What is the mandatory notice period required for the termination of employment by an employer for an employee who has completed more than one year of service?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the mandatory notice period required for the termination of employment by an employer for an employee who has completed more than one year of service?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 33,
+    "llm_seconds": 0.813,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "3": {
+    "question": "Can my employer make me work overtime, and if so how much extra will I be paid?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the requirement for an employee to perform overtime work and the calculation of the prescribed rate of remuneration for such additional working hours?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions regarding the requirement for an employee to perform overtime work and the calculation of the prescribed rate of remuneration for such additional working hours?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 190,
+    "output_tokens": 35,
+    "llm_seconds": 419.622,
+    "wait_seconds": 180.011,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "4": {
+    "question": "Do part-time workers get paid differently for overtime?",
+    "rewrite": {
+      "query": "Is an employer legally obligated to provide overtime remuneration for part-time workers under the Labour Act, and does the calculation for such additional work hours differ from that of full-time employees?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is an employer legally obligated to provide overtime remuneration for part-time workers under the Labour Act, and does the calculation for such additional work hours differ from that of full-time employees?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 182,
+    "output_tokens": 42,
+    "llm_seconds": 1.332,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "5": {
+    "question": "Can my employer move me from a full-time job to part-time work without asking me?",
+    "rewrite": {
+      "query": "Is it legally permissible for an employer to unilaterally alter the terms of employment by changing a full-time contract to part-time work without the prior consent of the employee?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is it legally permissible for an employer to unilaterally alter the terms of employment by changing a full-time contract to part-time work without the prior consent of the employee?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 191,
+    "output_tokens": 39,
+    "llm_seconds": 99.856,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "6": {
+    "question": "What does an employer owe me if he ends my job without the required notice?",
+    "rewrite": {
+      "query": "What are the employer's liabilities for payment of remuneration and facilities in lieu of the mandatory notice period in the event of termination of employment without providing the stipulated notice?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the employer's liabilities for payment of remuneration and facilities in lieu of the mandatory notice period in the event of termination of employment without providing the stipulated notice?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 187,
+    "output_tokens": 38,
+    "llm_seconds": 1.094,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "7": {
+    "question": "Which earlier laws were cancelled when the Labour Act 2074 came in?",
+    "rewrite": {
+      "query": "Which previous labor-related enactments were repealed upon the commencement of the Labour Act, 2074 (2017)?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Which previous labor-related enactments were repealed upon the commencement of the Labour Act, 2074 (2017)?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 188,
+    "output_tokens": 34,
+    "llm_seconds": 0.837,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "8": {
+    "question": "Who counts as a labour under this law?",
+    "rewrite": {
+      "query": "What is the legal definition and criteria for the classification of an individual as a worker or labourer under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the legal definition and criteria for the classification of an individual as a worker or labourer under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 180,
+    "output_tokens": 29,
+    "llm_seconds": 0.736,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "9": {
+    "question": "Who decides if there is a dispute about whether I was actually employed?",
+    "rewrite": {
+      "query": "Which authority holds the jurisdiction to adjudicate a dispute regarding the existence of an employer-employee relationship?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Which authority holds the jurisdiction to adjudicate a dispute regarding the existence of an employer-employee relationship?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 185,
+    "output_tokens": 25,
+    "llm_seconds": 1.091,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "10": {
+    "question": "What is the minimum age for a child to work?",
+    "rewrite": {
+      "query": "What is the minimum age prescribed for the engagement of a person in employment under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the minimum age prescribed for the engagement of a person in employment under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 182,
+    "output_tokens": 24,
+    "llm_seconds": 18.628,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "11": {
+    "question": "My workplace is closed during the off-season. Do I still get any pay during that time?",
+    "rewrite": {
+      "query": "What is the entitlement of an employee to remuneration during a period where the establishment is temporarily closed due to seasonal operations under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement of an employee to remuneration during a period where the establishment is temporarily closed due to seasonal operations under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 191,
+    "output_tokens": 32,
+    "llm_seconds": 1.263,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "12": {
+    "question": "Our union wants to go on strike. How much notice do we have to give, and who must be told?",
+    "rewrite": {
+      "query": "What are the legal requirements regarding the mandatory notice period and the designated recipients of a notice of strike to be issued by a trade union under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal requirements regarding the mandatory notice period and the designated recipients of a notice of strike to be issued by a trade union under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 194,
+    "output_tokens": 36,
+    "llm_seconds": 0.798,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "13": {
+    "question": "My employer fired me and I think it was unfair. How long do I have to challenge the decision?",
+    "rewrite": {
+      "query": "What is the limitation period for a worker to file a complaint against the employer for termination of employment without reasonable grounds or following due process under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the limitation period for a worker to file a complaint against the employer for termination of employment without reasonable grounds or following due process under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 36,
+    "llm_seconds": 1.126,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "14": {
+    "question": "I am a foreign worker in Nepal. Can I send my salary back to my home country?",
+    "rewrite": {
+      "query": "What are the provisions under the Labour Act of Nepal regarding the repatriation of earnings or the transfer of remuneration by a foreign worker to their home country?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions under the Labour Act of Nepal regarding the repatriation of earnings or the transfer of remuneration by a foreign worker to their home country?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 190,
+    "output_tokens": 34,
+    "llm_seconds": 17.198,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "15": {
+    "question": "My employer never deposited my provident fund and gratuity. Who can I complain to and what can they make him do?",
+    "rewrite": {
+      "query": "What is the procedure for filing a complaint against an employer for the non-payment of social security contributions, specifically the provident fund and gratuity, and what enforcement actions may be taken by the relevant authorities?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the procedure for filing a complaint against an employer for the non-payment of social security contributions, specifically the provident fund and gratuity, and what enforcement actions may be taken by the relevant authorities?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 195,
+    "output_tokens": 46,
+    "llm_seconds": 0.932,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "16": {
+    "question": "Our company sells chemicals to factories. What paperwork must we give the factory owner about them?",
+    "rewrite": {
+      "query": "What are the requirements for an employer to provide safety information and documentation regarding hazardous chemical substances to employees or relevant workplace entities under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the requirements for an employer to provide safety information and documentation regarding hazardous chemical substances to employees or relevant workplace entities under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 189,
+    "output_tokens": 33,
+    "llm_seconds": 1.123,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "17": {
+    "question": "My complaint to the labour office could not be settled. How long does the office have to give a decision?",
+    "rewrite": {
+      "query": "What is the prescribed time limit for the Labour Office to issue a decision regarding an industrial dispute or complaint that could not be settled through mediation?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the prescribed time limit for the Labour Office to issue a decision regarding an industrial dispute or complaint that could not be settled through mediation?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 193,
+    "output_tokens": 33,
+    "llm_seconds": 0.902,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "18": {
+    "question": "An inspector ordered our workshop to stop work because of danger. We think that is wrong. What can we do, and how fast must it be decided?",
+    "rewrite": {
+      "query": "What are the legal provisions and the prescribed timeframe for filing an administrative appeal against a prohibition order issued by a labour inspector regarding the cessation of work due to unsafe working conditions?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions and the prescribed timeframe for filing an administrative appeal against a prohibition order issued by a labour inspector regarding the cessation of work due to unsafe working conditions?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 202,
+    "output_tokens": 39,
+    "llm_seconds": 1.022,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "19": {
+    "question": "The agency that found me this job is asking me to pay them a commission. Is that allowed?",
+    "rewrite": {
+      "query": "Whether an employment agency or any other person is permitted to charge or collect fees, commission, or any other costs from a worker in exchange for facilitating recruitment or employment.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Whether an employment agency or any other person is permitted to charge or collect fees, commission, or any other costs from a worker in exchange for facilitating recruitment or employment.\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 191,
+    "output_tokens": 38,
+    "llm_seconds": 0.819,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "20": {
+    "question": "A government office thinks one of our machines is dangerous. Can it ban us from using it?",
+    "rewrite": {
+      "query": "Under the Labour Act, does a labour inspector have the authority to issue an order prohibiting the operation of machinery or equipment deemed to pose an immediate risk to the health or safety of employees?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Under the Labour Act, does a labour inspector have the authority to issue an order prohibiting the operation of machinery or equipment deemed to pose an immediate risk to the health or safety of employees?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 190,
+    "output_tokens": 42,
+    "llm_seconds": 0.806,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "21": {
+    "question": "My employer told me to stay home until work restarts. Do I still get paid while I wait?",
+    "rewrite": {
+      "query": "Is an employer legally obligated to provide remuneration to an employee who has been instructed to remain on standby during a period of work suspension?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is an employer legally obligated to provide remuneration to an employee who has been instructed to remain on standby during a period of work suspension?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 191,
+    "output_tokens": 31,
+    "llm_seconds": 0.686,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "22": {
+    "question": "We are a small company with 12 workers. Do we have to set up any committee for staff matters?",
+    "rewrite": {
+      "query": "What are the requirements for the constitution of a labour relations committee in an establishment with twelve employees under the Labour Act of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the requirements for the constitution of a labour relations committee in an establishment with twelve employees under the Labour Act of Nepal?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 194,
+    "output_tokens": 30,
+    "llm_seconds": 0.894,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "23": {
+    "question": "I got injured at work and I am in hospital. Can my employer fire me while I am being treated, and do I still get paid?",
+    "rewrite": {
+      "query": "Does the Labour Act prohibit the termination of an employment contract during the period of medical treatment for a workplace injury, and what are the employer's obligations regarding remuneration during the worker's incapacity?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Labour Act prohibit the termination of an employment contract during the period of medical treatment for a workplace injury, and what are the employer's obligations regarding remuneration during the worker's incapacity?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 200,
+    "output_tokens": 44,
+    "llm_seconds": 0.771,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "24": {
+    "question": "I have been away from work for medical treatment, but it was not caused by a workplace accident. How long is my job protected?",
+    "rewrite": {
+      "query": "What is the maximum duration of job protection for an employee who is unable to attend work due to a medical condition or treatment unrelated to a workplace injury?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the maximum duration of job protection for an employee who is unable to attend work due to a medical condition or treatment unrelated to a workplace injury?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 198,
+    "output_tokens": 35,
+    "llm_seconds": 0.823,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "25": {
+    "question": "I worked as a casual labourer for one day. When must I be paid?",
+    "rewrite": {
+      "query": "What is the mandatory timeline for the payment of remuneration for a worker engaged on a daily wage basis under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the mandatory timeline for the payment of remuneration for a worker engaged on a daily wage basis under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 188,
+    "output_tokens": 29,
+    "llm_seconds": 0.813,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "26": {
+    "question": "Can my employer make me wait two months between salary payments?",
+    "rewrite": {
+      "query": "Is it legally permissible for an employer to defer the payment of remuneration for a period exceeding one month according to the provisions regarding the payment of salary?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is it legally permissible for an employer to defer the payment of remuneration for a period exceeding one month according to the provisions regarding the payment of salary?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 183,
+    "output_tokens": 34,
+    "llm_seconds": 0.611,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "27": {
+    "question": "How often does the government look again at the minimum wage?",
+    "rewrite": {
+      "query": "What is the frequency of the periodic review conducted by the Government of Nepal regarding the determination and revision of the minimum wage for employees?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the frequency of the periodic review conducted by the Government of Nepal regarding the determination and revision of the minimum wage for employees?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 183,
+    "output_tokens": 31,
+    "llm_seconds": 2.763,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "28": {
+    "question": "Can my company transfer me to a different company, and what happens to my years of service?",
+    "rewrite": {
+      "query": "Under what legal conditions may an employer transfer an employee to another entity, and how is the continuity of service and accrued benefits preserved during such an inter-company transfer?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Under what legal conditions may an employer transfer an employee to another entity, and how is the continuity of service and accrued benefits preserved during such an inter-company transfer?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 190,
+    "output_tokens": 38,
+    "llm_seconds": 0.813,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "29": {
+    "question": "What is the minimum monthly salary in rupees?",
+    "rewrite": {
+      "query": "What is the prescribed minimum monthly remuneration as determined by the Government of Nepal for an employee under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the prescribed minimum monthly remuneration as determined by the Government of Nepal for an employee under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 180,
+    "output_tokens": 27,
+    "llm_seconds": 0.816,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "30": {
+    "question": "Do employees get paid during protest, i mean if they protest for a week and don't work in that period, do they get paid or not?",
+    "rewrite": {
+      "query": "Whether an employee is entitled to remuneration during a period of absence from work due to participation in a strike, lockout, or industrial action.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Whether an employee is entitled to remuneration during a period of absence from work due to participation in a strike, lockout, or industrial action.\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 202,
+    "output_tokens": 32,
+    "llm_seconds": 2.046,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "31": {
+    "question": "How many days of paternity leave is available?",
+    "rewrite": {
+      "query": "What is the entitlement period for paternal leave under the Labour Act of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement period for paternal leave under the Labour Act of Nepal?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 180,
+    "output_tokens": 20,
+    "llm_seconds": 0.817,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "32": {
+    "question": "What happens to a worker who stays away from work without getting leave approved?",
+    "rewrite": {
+      "query": "What are the legal consequences for a worker who remains absent from their duties without obtaining prior approval or sanction for leave under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal consequences for a worker who remains absent from their duties without obtaining prior approval or sanction for leave under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 32,
+    "llm_seconds": 0.814,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "33": {
+    "question": "is smoking cigarettes allowed during break in the workplace?",
+    "rewrite": {
+      "query": "Whether the consumption of tobacco products during designated break periods constitutes a violation of the occupational health and safety obligations or disciplinary conduct codes prescribed under the Labour Act for the workplace.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Whether the consumption of tobacco products during designated break periods constitutes a violation of the occupational health and safety obligations or disciplinary conduct codes prescribed under the Labour Act for the workplace.\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 181,
+    "output_tokens": 38,
+    "llm_seconds": 1.024,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "34": {
+    "question": "Does a company need to show any work experience to get a license to supply workers?",
+    "rewrite": {
+      "query": "What are the requirements regarding professional experience for obtaining a license to operate as a labor supplier under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the requirements regarding professional experience for obtaining a license to operate as a labor supplier under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 188,
+    "output_tokens": 27,
+    "llm_seconds": 1.132,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "35": {
+    "question": "Can I ask to be moved to a different manager because we do not get along?",
+    "rewrite": {
+      "query": "Does an employee have the right to request a transfer to a different supervisor or department due to interpersonal conflict or a lack of compatibility within the workplace?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does an employee have the right to request a transfer to a different supervisor or department due to interpersonal conflict or a lack of compatibility within the workplace?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 188,
+    "output_tokens": 34,
+    "llm_seconds": 1.316,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "36": {
+    "question": "is there provision of any notice period while leaving a company or is that decided by company's own constitution",
+    "rewrite": {
+      "query": "What are the legal requirements regarding the notice period for the voluntary resignation of an employee under the Labour Act, and to what extent may internal company bylaws regulate this resignation procedure?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal requirements regarding the notice period for the voluntary resignation of an employee under the Labour Act, and to what extent may internal company bylaws regulate this resignation procedure?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 39,
+    "llm_seconds": 2.213,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "37": {
+    "question": "If I carelessly damage a machine at work, what can happen to me?",
+    "rewrite": {
+      "query": "What are the disciplinary actions or liabilities for a worker who causes damage to the employer's property or equipment due to negligence or lack of due care?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the disciplinary actions or liabilities for a worker who causes damage to the employer's property or equipment due to negligence or lack of due care?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 35,
+    "llm_seconds": 1.215,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "38": {
+    "question": "How much money does my employer have to put into my provident fund and gratuity?",
+    "rewrite": {
+      "query": "What are the employer's mandatory contribution obligations regarding the Provident Fund and Gratuity for an employee under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the employer's mandatory contribution obligations regarding the Provident Fund and Gratuity for an employee under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 188,
+    "output_tokens": 30,
+    "llm_seconds": 0.647,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "39": {
+    "question": "Our workers went on a legal strike and our company lost money. Can we take them or their union to court for the loss?",
+    "rewrite": {
+      "query": "Is an employer legally entitled to claim compensation or initiate legal proceedings against employees or a trade union for financial losses incurred as a result of a lawful strike?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is an employer legally entitled to claim compensation or initiate legal proceedings against employees or a trade union for financial losses incurred as a result of a lawful strike?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 197,
+    "output_tokens": 35,
+    "llm_seconds": 1.221,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "40": {
+    "question": "My job contract says I get less pay and benefits than the labour law says. Is that contract still valid?",
+    "rewrite": {
+      "query": "What is the legal validity of an employment contract that stipulates terms, remuneration, or benefits that are less favorable to the worker than those prescribed by the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the legal validity of an employment contract that stipulates terms, remuneration, or benefits that are less favorable to the worker than those prescribed by the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 193,
+    "output_tokens": 37,
+    "llm_seconds": 1.422,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "41": {
+    "question": "I work in a job that can never stop, and I had to work on my weekly day off. What do I get in return?",
+    "rewrite": {
+      "query": "What is the entitlement of a worker engaged in an essential service or continuous work who is required to work on their designated weekly rest day?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement of a worker engaged in an essential service or continuous work who is required to work on their designated weekly rest day?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 199,
+    "output_tokens": 32,
+    "llm_seconds": 0.603,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "42": {
+    "question": "We want to start a company that sends workers to other businesses. Do we need a license, and for how many kinds of work can we supply workers?",
+    "rewrite": {
+      "query": "What are the licensing requirements and the permitted scope of professional activities for an entity operating as a labor supplier providing outsourcing services to other employers under the Labor Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the licensing requirements and the permitted scope of professional activities for an entity operating as a labor supplier providing outsourcing services to other employers under the Labor Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 202,
+    "output_tokens": 36,
+    "llm_seconds": 0.837,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "43": {
+    "question": "Can the Labour Court change a decision made by the labour office?",
+    "rewrite": {
+      "query": "What is the jurisdiction of the Labour Court regarding the review or modification of decisions issued by the Labour Office under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the jurisdiction of the Labour Court regarding the review or modification of decisions issued by the Labour Office under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 184,
+    "output_tokens": 30,
+    "llm_seconds": 0.889,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "44": {
+    "question": "After I quit my job, can my old employer stop me from working for a competitor?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the enforceability of post-employment non-compete clauses or restrictive covenants preventing an employee from working for a competing entity after the termination of an employment contract?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions regarding the enforceability of post-employment non-compete clauses or restrictive covenants preventing an employee from working for a competing entity after the termination of an employment contract?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 189,
+    "output_tokens": 43,
+    "llm_seconds": 1.01,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "45": {
+    "question": "Can I run my own business that competes with my employer while I still work for them?",
+    "rewrite": {
+      "query": "Does an employee have a legal obligation to refrain from engaging in any business or profession that competes with their employer while maintaining an active employment relationship under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does an employee have a legal obligation to refrain from engaging in any business or profession that competes with their employer while maintaining an active employment relationship under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 189,
+    "output_tokens": 37,
+    "llm_seconds": 0.809,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "46": {
+    "question": "My spouse died. How many days of mourning leave do I get, and is it paid?",
+    "rewrite": {
+      "query": "What is the entitlement and remuneration status of mourning leave for an employee upon the death of their spouse under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement and remuneration status of mourning leave for an employee upon the death of their spouse under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 190,
+    "output_tokens": 29,
+    "llm_seconds": 1.19,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "47": {
+    "question": "Do I get any extra money from my employer for festivals like Dashain?",
+    "rewrite": {
+      "query": "What are the provisions concerning the payment of festival allowance to an employee under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions concerning the payment of festival allowance to an employee under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 23,
+    "llm_seconds": 1.146,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "48": {
+    "question": "Does my employer have to arrange insurance for me, and for how much?",
+    "rewrite": {
+      "query": "What are the employer's statutory obligations regarding the provision of accident insurance for employees and the minimum coverage amount required under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the employer's statutory obligations regarding the provision of accident insurance for employees and the minimum coverage amount required under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 32,
+    "llm_seconds": 1.082,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "49": {
+    "question": "What can an employer do to a worker who sexually harasses a colleague?",
+    "rewrite": {
+      "query": "What are the departmental actions or grounds for dismissal that an employer may impose upon an employee found guilty of sexual harassment against a colleague under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the departmental actions or grounds for dismissal that an employer may impose upon an employee found guilty of sexual harassment against a colleague under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 35,
+    "llm_seconds": 181.081,
+    "wait_seconds": 60.004,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "50": {
+    "question": "I gave my resignation in writing and my employer ignored it. Am I still employed after that?",
+    "rewrite": {
+      "query": "What is the legal status of an employment relationship when an employee has submitted a written resignation notice to the employer?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the legal status of an employment relationship when an employee has submitted a written resignation notice to the employer?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 190,
+    "output_tokens": 27,
+    "llm_seconds": 1.321,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "51": {
+    "question": "Do I get a rest break during a long shift?",
+    "rewrite": {
+      "query": "What is the entitlement of an employee to a rest break during daily working hours under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement of an employee to a rest break during daily working hours under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 182,
+    "output_tokens": 25,
+    "llm_seconds": 0.657,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "52": {
+    "question": "Do I get a pay raise every year?",
+    "rewrite": {
+      "query": "Is there a statutory requirement for an annual increment in the remuneration of an employee under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is there a statutory requirement for an annual increment in the remuneration of an employee under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 180,
+    "output_tokens": 25,
+    "llm_seconds": 0.86,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "53": {
+    "question": "At what age must I retire?",
+    "rewrite": {
+      "query": "What is the mandatory retirement age for an employee as stipulated under the Labour Act of Nepal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the mandatory retirement age for an employee as stipulated under the Labour Act of Nepal?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 178,
+    "output_tokens": 23,
+    "llm_seconds": 1.646,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "54": {
+    "question": "After I left my job, can I ask my employer for a letter showing how long I worked there?",
+    "rewrite": {
+      "query": "What is the legal obligation of an employer to provide a work experience certificate to an employee upon the termination of the employment contract?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the legal obligation of an employer to provide a work experience certificate to an employee upon the termination of the employment contract?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 30,
+    "llm_seconds": 0.771,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "55": {
+    "question": "Can my employer put cameras to watch me while I work?",
+    "rewrite": {
+      "query": "Under the Labour Act, what are the legal provisions and limitations regarding the employer's authority to conduct surveillance or monitor employees within the workplace?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Under the Labour Act, what are the legal provisions and limitations regarding the employer's authority to conduct surveillance or monitor employees within the workplace?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 183,
+    "output_tokens": 33,
+    "llm_seconds": 0.825,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "56": {
+    "question": "Does my company have to provide a daycare or creche for workers' children?",
+    "rewrite": {
+      "query": "What are the legal requirements for an employer to establish a childcare facility or creche for the children of employees under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal requirements for an employer to establish a childcare facility or creche for the children of employees under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 187,
+    "output_tokens": 31,
+    "llm_seconds": 0.92,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "57": {
+    "question": "Can my employer make me work from home permanently?",
+    "rewrite": {
+      "query": "Does the Labour Act provide an employer with the authority to unilaterally and permanently transition an employee's place of work to a remote work arrangement?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Labour Act provide an employer with the authority to unilaterally and permanently transition an employee's place of work to a remote work arrangement?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 181,
+    "output_tokens": 33,
+    "llm_seconds": 2.65,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "58": {
+    "question": "Can my employer make me wear a uniform and pay for it myself?",
+    "rewrite": {
+      "query": "Whether an employer is legally permitted to mandate the use of a uniform and require the employee to bear the associated costs under the Labour Act.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Whether an employer is legally permitted to mandate the use of a uniform and require the employee to bear the associated costs under the Labour Act.\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 185,
+    "output_tokens": 32,
+    "llm_seconds": 180.705,
+    "wait_seconds": 60.01,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "59": {
+    "question": "Can a nursing mother get breaks at work to feed her baby?",
+    "rewrite": {
+      "query": "What are the provisions under the Labour Act for nursing breaks to be granted to a female employee for the purpose of breastfeeding her child?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions under the Labour Act for nursing breaks to be granted to a female employee for the purpose of breastfeeding her child?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 184,
+    "output_tokens": 31,
+    "llm_seconds": 0.93,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "60": {
+    "question": "Can my employer ban me from using my phone or social media at work?",
+    "rewrite": {
+      "query": "Does an employer possess the legal authority under the Labour Act to restrict an employee's use of mobile devices or social media platforms during working hours as part of their workplace discipline and internal regulation?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does an employer possess the legal authority under the Labour Act to restrict an employee's use of mobile devices or social media platforms during working hours as part of their workplace discipline and internal regulation?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 43,
+    "llm_seconds": 2.139,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "61": {
+    "question": "came from my village to work on a road project far from home. is the contractor supposed to give us a place to stay and food and water or do we arrange it ourselves?",
+    "rewrite": {
+      "query": "What are the legal obligations of an employer regarding the provision of residential accommodation, food, and drinking water for workers deployed at a project site located away from their permanent place of residence under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal obligations of an employer regarding the provision of residential accommodation, food, and drinking water for workers deployed at a project site located away from their permanent place of residence under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 207,
+    "output_tokens": 45,
+    "llm_seconds": 0.969,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "62": {
+    "question": "My boss cut money from my salary for the helmet and boots he gave me. Is he allowed to charge me for that?",
+    "rewrite": {
+      "query": "Is an employer legally permitted to make deductions from an employee's remuneration for the provision of safety equipment such as helmets and boots under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is an employer legally permitted to make deductions from an employee's remuneration for the provision of safety equipment such as helmets and boots under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 196,
+    "output_tokens": 35,
+    "llm_seconds": 0.847,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "63": {
+    "question": "how many days can i be sick before the office asks for a doctor paper",
+    "rewrite": {
+      "query": "What is the requirement for a worker to submit a medical certificate issued by a registered medical practitioner to obtain sick leave under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the requirement for a worker to submit a medical certificate issued by a registered medical practitioner to obtain sick leave under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 32,
+    "llm_seconds": 1.164,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "64": {
+    "question": "Do I get extra pay for working the night shift?",
+    "rewrite": {
+      "query": "What is the entitlement to additional remuneration for work performed during night shift hours under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement to additional remuneration for work performed during night shift hours under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 182,
+    "output_tokens": 24,
+    "llm_seconds": 5.575,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "65": {
+    "question": "As a woman, how many paid public holidays do I get every year?",
+    "rewrite": {
+      "query": "What is the entitlement of a female worker regarding the number of annual paid public holidays under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement of a female worker regarding the number of annual paid public holidays under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 26,
+    "llm_seconds": 0.913,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "66": {
+    "question": "How do I earn home leave, and is there a limit to how much of it I can save up?",
+    "rewrite": {
+      "query": "What are the provisions regarding the accrual of home leave for an employee and the maximum threshold for the accumulation of such leave under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions regarding the accrual of home leave for an employee and the maximum threshold for the accumulation of such leave under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 193,
+    "output_tokens": 34,
+    "llm_seconds": 1.565,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "67": {
+    "question": "My shift starts at 4:30 in the morning when it's still dark. I'm a woman. Does the company have to arrange a vehicle for me?",
+    "rewrite": {
+      "query": "What are the legal obligations of an employer regarding the provision of safe transportation for female employees assigned to work shifts that conclude or commence during nighttime hours?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal obligations of an employer regarding the provision of safe transportation for female employees assigned to work shifts that conclude or commence during nighttime hours?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 207,
+    "output_tokens": 34,
+    "llm_seconds": 1.48,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "68": {
+    "question": "My employer is keeping my citizenship card and won't give it back until my contract ends. Is that allowed?",
+    "rewrite": {
+      "query": "Is an employer legally permitted to retain the citizenship certificate of an employee as a condition of employment or until the expiration of the employment agreement?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is an employer legally permitted to retain the citizenship certificate of an employee as a condition of employment or until the expiration of the employment agreement?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 194,
+    "output_tokens": 32,
+    "llm_seconds": 0.601,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "69": {
+    "question": "they told me im on probation. how long does that last and can they just let me go during it",
+    "rewrite": {
+      "query": "What is the maximum duration of the probationary period for a worker, and what are the legal grounds for the termination of employment during this period under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the maximum duration of the probationary period for a worker, and what are the legal grounds for the termination of employment during this period under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 37,
+    "llm_seconds": 4.081,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "70": {
+    "question": "A man in my team does the exact same work as me but gets a higher salary. Is that legal?",
+    "rewrite": {
+      "query": "Is it permissible under the Labour Act for an employer to provide different remuneration to employees performing work of equal value?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is it permissible under the Labour Act for an employer to provide different remuneration to employees performing work of equal value?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 193,
+    "output_tokens": 27,
+    "llm_seconds": 0.814,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "71": {
+    "question": "can the company cut my union membership fee directly from my salary",
+    "rewrite": {
+      "query": "Is the employer legally authorized to perform a deduction of trade union membership fees directly from the remuneration of an employee?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is the employer legally authorized to perform a deduction of trade union membership fees directly from the remuneration of an employee?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 183,
+    "output_tokens": 27,
+    "llm_seconds": 0.808,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "72": {
+    "question": "My son is sick and I need to stay home to look after him. How many days of leave do I get for that?",
+    "rewrite": {
+      "query": "What is the entitlement of a worker to sick leave for the purpose of caring for a dependent family member under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the entitlement of a worker to sick leave for the purpose of caring for a dependent family member under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 197,
+    "output_tokens": 30,
+    "llm_seconds": 20.161,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "73": {
+    "question": "I started working in a shop 3 months ago but the owner never gave me any contract, it was all verbal. Is that ok?",
+    "rewrite": {
+      "query": "What are the legal requirements regarding the obligation of an employer to provide a written employment contract to an employee who has been engaged in work for three months?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal requirements regarding the obligation of an employer to provide a written employment contract to an employee who has been engaged in work for three months?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 199,
+    "output_tokens": 35,
+    "llm_seconds": 4.38,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "74": {
+    "question": "Our factory was sold to a new owner last month. Do we lose our jobs or have to start from zero?",
+    "rewrite": {
+      "query": "What are the rights and continuity of service of employees in the event of a change in the ownership of an enterprise or the transfer of the business under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the rights and continuity of service of employees in the event of a change in the ownership of an enterprise or the transfer of the business under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 194,
+    "output_tokens": 38,
+    "llm_seconds": 4.798,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "75": {
+    "question": "I'm pregnant and my job involves lifting heavy things. Can I ask to be moved to lighter work, and would they be allowed to cut my pay if they do that?",
+    "rewrite": {
+      "query": "What are the provisions regarding the reassignment of a pregnant employee to lighter duties and the protection of remuneration during such a period under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions regarding the reassignment of a pregnant employee to lighter duties and the protection of remuneration during such a period under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 207,
+    "output_tokens": 34,
+    "llm_seconds": 67.384,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "76": {
+    "question": "Is my company supposed to give me a pay slip every month showing my salary and deductions?",
+    "rewrite": {
+      "query": "What are the requirements for an employer to provide an employee with a record of remuneration and deductions on a periodic basis under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the requirements for an employer to provide an employee with a record of remuneration and deductions on a periodic basis under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 189,
+    "output_tokens": 32,
+    "llm_seconds": 0.907,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "77": {
+    "question": "I've been suspended while they investigate a complaint against me. do I get any salary during this time?",
+    "rewrite": {
+      "query": "Is an employee entitled to remuneration during the period of suspension while an investigation into a complaint or charge is being conducted?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is an employee entitled to remuneration during the period of suspension while an investigation into a complaint or charge is being conducted?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 193,
+    "output_tokens": 28,
+    "llm_seconds": 0.827,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "78": {
+    "question": "My boss slapped me in front of everyone at work. Does the labour law say anything about this?",
+    "rewrite": {
+      "query": "What are the legal provisions under the Labour Act regarding the occurrence of physical assault or workplace violence committed by an employer against an employee in the presence of others?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions under the Labour Act regarding the occurrence of physical assault or workplace violence committed by an employer against an employee in the presence of others?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 191,
+    "output_tokens": 36,
+    "llm_seconds": 3.154,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "79": {
+    "question": "I was laid off last year when the company cut staff. Now I heard they are hiring again. Do I get the first chance at the job?",
+    "rewrite": {
+      "query": "What is the legal entitlement of a worker retrenched due to workforce reduction regarding the priority of re-employment when the employer begins recruiting for the same or similar positions?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the legal entitlement of a worker retrenched due to workforce reduction regarding the priority of re-employment when the employer begins recruiting for the same or similar positions?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 201,
+    "output_tokens": 38,
+    "llm_seconds": 2.654,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "80": {
+    "question": "Do I get any leave for my own wedding?",
+    "rewrite": {
+      "query": "Is a worker entitled to special leave with pay for the purpose of their own marriage under the provisions for leave entitlements in the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is a worker entitled to special leave with pay for the purpose of their own marriage under the provisions for leave entitlements in the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 181,
+    "output_tokens": 32,
+    "llm_seconds": 0.808,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "81": {
+    "question": "The company I worked for shut down for good. How soon do they have to pay what they owe us, and do workers get paid before the banks and others?",
+    "rewrite": {
+      "query": "What is the timeline for the settlement of outstanding remuneration and benefits upon the permanent closure of an establishment, and does the claim of employees for such payments hold priority over the claims of other creditors?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the timeline for the settlement of outstanding remuneration and benefits upon the permanent closure of an establishment, and does the claim of employees for such payments hold priority over the claims of other creditors?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 204,
+    "output_tokens": 43,
+    "llm_seconds": 99.315,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "82": {
+    "question": "im a trekking guide. if i get hurt or sick up in the mountains is the company responsible to get me down",
+    "rewrite": {
+      "query": "What is the liability of an employer regarding the provision of medical treatment and rescue for a worker who suffers from an occupational injury or illness while performing duties at a remote workplace?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the liability of an employer regarding the provision of medical treatment and rescue for a worker who suffers from an occupational injury or illness while performing duties at a remote workplace?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 194,
+    "output_tokens": 39,
+    "llm_seconds": 1.168,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "83": {
+    "question": "The owner says if I don't keep working for him without pay he will tell the police I stole from him. Can he do that?",
+    "rewrite": {
+      "query": "Does the threat of false criminal accusations to coerce an employee into providing unpaid labor constitute prohibited forced labor or exploitation under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the threat of false criminal accusations to coerce an employee into providing unpaid labor constitute prohibited forced labor or exploitation under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 200,
+    "output_tokens": 31,
+    "llm_seconds": 0.653,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "84": {
+    "question": "Can I take a few days of leave to sit my university exams?",
+    "rewrite": {
+      "query": "Entitlement to educational leave for an employee appearing in university examinations under the Labour Act of Nepal.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Entitlement to educational leave for an employee appearing in university examinations under the Labour Act of Nepal.\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 185,
+    "output_tokens": 24,
+    "llm_seconds": 116.722,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "85": {
+    "question": "how long after something illegal happens at work can i still complain about it",
+    "rewrite": {
+      "query": "What is the limitation period for an employee to file a complaint regarding an act committed against them in contravention of the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the limitation period for an employee to file a complaint regarding an act committed against them in contravention of the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 185,
+    "output_tokens": 31,
+    "llm_seconds": 0.808,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "86": {
+    "question": "I gave my boss a written complaint about my unpaid benefits. How long does he have to sort it out, and where do I go if he doesn't?",
+    "rewrite": {
+      "query": "What is the statutory timeframe for an employer to resolve a written complaint regarding non-payment of employee benefits, and what are the prescribed legal channels for dispute resolution if the employer fails to provide redress?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the statutory timeframe for an employer to resolve a written complaint regarding non-payment of employee benefits, and what are the prescribed legal channels for dispute resolution if the employer fails to provide redress?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 204,
+    "output_tokens": 44,
+    "llm_seconds": 0.937,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "87": {
+    "question": "I work as a house helper for a family. Can they stop me from going home for Tihar?",
+    "rewrite": {
+      "query": "Does the Labour Act apply to a domestic worker regarding the entitlement to public holidays and the leave provisions for festivals?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Labour Act apply to a domestic worker regarding the entitlement to public holidays and the leave provisions for festivals?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 27,
+    "llm_seconds": 184.472,
+    "wait_seconds": 60.009,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "88": {
+    "question": "Does my workplace need to have separate toilets for men and women?",
+    "rewrite": {
+      "query": "What are the requirements for an employer regarding the provision of separate sanitary facilities for male and female workers at the workplace as stipulated under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the requirements for an employer regarding the provision of separate sanitary facilities for male and female workers at the workplace as stipulated under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 184,
+    "output_tokens": 34,
+    "llm_seconds": 181.434,
+    "wait_seconds": 60.01,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "89": {
+    "question": "what counts as casual work, like how many days in a month",
+    "rewrite": {
+      "query": "What is the definition of casual employment under the Labour Act, and what is the maximum duration of days within a month that constitutes such work?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the definition of casual employment under the Labour Act, and what is the maximum duration of days within a month that constitutes such work?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 184,
+    "output_tokens": 33,
+    "llm_seconds": 1.762,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "90": {
+    "question": "There's a gas smell in the factory and no supervisor is around. Can I just stop the work myself?",
+    "rewrite": {
+      "query": "Does an employee have the right to abstain from work in the event of an immediate and serious risk to health or safety at the workplace in the absence of a supervisor?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does an employee have the right to abstain from work in the event of an immediate and serious risk to health or safety at the workplace in the absence of a supervisor?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 194,
+    "output_tokens": 38,
+    "llm_seconds": 1.632,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "91": {
+    "question": "My new employer is asking me to pay a 20,000 rupee security deposit before I can start. Is that allowed?",
+    "rewrite": {
+      "query": "Is it permissible for an employer to demand a security deposit from a worker as a condition of recruitment or commencement of employment under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is it permissible for an employer to demand a security deposit from a worker as a condition of recruitment or commencement of employment under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 199,
+    "output_tokens": 33,
+    "llm_seconds": 3.056,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "92": {
+    "question": "I'm in the Armed Police Force. Does the Labour Act apply to me?",
+    "rewrite": {
+      "query": "Does the scope of the Labour Act apply to personnel serving in the Armed Police Force, or are they excluded under the provisions defining the applicability of the Act to security bodies?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the scope of the Labour Act apply to personnel serving in the Armed Police Force, or are they excluded under the provisions defining the applicability of the Act to security bodies?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 188,
+    "output_tokens": 39,
+    "llm_seconds": 0.909,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "93": {
+    "question": "Is there any period leave for women during menstruation?",
+    "rewrite": {
+      "query": "Does the Labour Act provide for any specific leave entitlement for female employees regarding menstruation?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does the Labour Act provide for any specific leave entitlement for female employees regarding menstruation?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 181,
+    "output_tokens": 21,
+    "llm_seconds": 0.604,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "94": {
+    "question": "I got this factory job through a manpower agency, but now I found out the agency has no license. Who is actually my employer?",
+    "rewrite": {
+      "query": "Identify the legal employer when an employee is engaged at an enterprise through an agency that lacks a valid license as required under the Labour Act.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Identify the legal employer when an employee is engaged at an enterprise through an agency that lacks a valid license as required under the Labour Act.\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 198,
+    "output_tokens": 32,
+    "llm_seconds": 1.155,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "95": {
+    "question": "Can my company check my criminal record with the police before hiring me?",
+    "rewrite": {
+      "query": "Is it legally permissible for an employer to conduct a background check regarding the criminal record of a candidate as part of the recruitment and selection process under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is it legally permissible for an employer to conduct a background check regarding the criminal record of a candidate as part of the recruitment and selection process under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 185,
+    "output_tokens": 37,
+    "llm_seconds": 6.21,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "96": {
+    "question": "My yearly reviews keep coming out bad and I don't agree with them. Can I object, and can they fire me because of them?",
+    "rewrite": {
+      "query": "What are the legal procedures for a worker to appeal against an unsatisfactory performance appraisal, and under what conditions can an employer initiate the termination of employment based on poor performance under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal procedures for a worker to appeal against an unsatisfactory performance appraisal, and under what conditions can an employer initiate the termination of employment based on poor performance under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 200,
+    "output_tokens": 42,
+    "llm_seconds": 0.898,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "97": {
+    "question": "do i really have to wear the safety gear the company gives, its so uncomfortable in summer",
+    "rewrite": {
+      "query": "Is a worker legally obligated to use the occupational health and safety equipment provided by the employer, even if the worker finds such equipment physically uncomfortable to wear?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is a worker legally obligated to use the occupational health and safety equipment provided by the employer, even if the worker finds such equipment physically uncomfortable to wear?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 189,
+    "output_tokens": 35,
+    "llm_seconds": 0.906,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "98": {
+    "question": "Do I get paid leave to go donate blood?",
+    "rewrite": {
+      "query": "Is an employee entitled to paid leave for the purpose of blood donation under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is an employee entitled to paid leave for the purpose of blood donation under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 181,
+    "output_tokens": 23,
+    "llm_seconds": 0.772,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "99": {
+    "question": "We are adopting a baby. Do I get any leave for adoption?",
+    "rewrite": {
+      "query": "Is a worker entitled to adoption leave under the Labour Act for the purpose of adopting a child?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is a worker entitled to adoption leave under the Labour Act for the purpose of adopting a child?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 185,
+    "output_tokens": 24,
+    "llm_seconds": 0.726,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "100": {
+    "question": "Can my boss read my personal emails on the office computer?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the privacy of correspondence and the extent of employer monitoring of communication transmitted through workplace information and communication technology equipment?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions regarding the privacy of correspondence and the extent of employer monitoring of communication transmitted through workplace information and communication technology equipment?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 183,
+    "output_tokens": 32,
+    "llm_seconds": 0.869,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "101": {
+    "question": "Our company is losing money and is laying off 20 of us. I have worked there for 6 years. How much compensation do I get?",
+    "rewrite": {
+      "query": "What is the calculation of retrenchment compensation for an employee with six years of service whose employment is terminated due to the economic crisis of the employer?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the calculation of retrenchment compensation for an employee with six years of service whose employment is terminated due to the economic crisis of the employer?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 202,
+    "output_tokens": 35,
+    "llm_seconds": 1.255,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "102": {
+    "question": "I am on maternity leave and the Social Security Fund is paying me. Does my employer also have to pay my salary for that time?",
+    "rewrite": {
+      "query": "Whether an employer is legally obligated to provide remuneration to a female employee during the period of maternity leave while the employee is simultaneously receiving maternity benefits from the Social Security Fund pursuant to the Labour Act.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Whether an employer is legally obligated to provide remuneration to a female employee during the period of maternity leave while the employee is simultaneously receiving maternity benefits from the Social Security Fund pursuant to the Labour Act.\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 198,
+    "output_tokens": 43,
+    "llm_seconds": 180.736,
+    "wait_seconds": 60.003,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "103": {
+    "question": "The government announced a new minimum wage. From what date do employers have to pay it?",
+    "rewrite": {
+      "query": "What is the effective date of implementation for a revised minimum remuneration as determined by the Government of Nepal for an employer to comply with the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the effective date of implementation for a revised minimum remuneration as determined by the Government of Nepal for an employer to comply with the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 189,
+    "output_tokens": 34,
+    "llm_seconds": 0.599,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "104": {
+    "question": "We have a case at the Labour Court, but we have now reached a deal with our employer. Can we settle and drop the case, and do we pay any fee?",
+    "rewrite": {
+      "query": "Is there a provision for the settlement of a dispute through mutual agreement between an employer and an employee during the pendency of a case before the Labour Court, and are there any prescribed fees or charges associated with such withdrawal?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Is there a provision for the settlement of a dispute through mutual agreement between an employer and an employee during the pendency of a case before the Labour Court, and are there any prescribed fees or charges associated with such withdrawal?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 206,
+    "output_tokens": 49,
+    "llm_seconds": 181.034,
+    "wait_seconds": 60.002,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "105": {
+    "question": "Who in a company decides the punishment when a worker breaks the rules?",
+    "rewrite": {
+      "query": "Which authority within an enterprise is empowered to impose disciplinary action upon an employee for the breach of internal rules or conduct?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Which authority within an enterprise is empowered to impose disciplinary action upon an employee for the breach of internal rules or conduct?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 185,
+    "output_tokens": 28,
+    "llm_seconds": 2.504,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "106": {
+    "question": "I pick tea leaves on a tea estate far from any town. Does the owner have to give us somewhere to live and medical help?",
+    "rewrite": {
+      "query": "What are the legal obligations of a tea estate employer regarding the provision of residential accommodation and medical facilities for workers employed in remote areas under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal obligations of a tea estate employer regarding the provision of residential accommodation and medical facilities for workers employed in remote areas under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 198,
+    "output_tokens": 35,
+    "llm_seconds": 27.979,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "107": {
+    "question": "I am doing an apprenticeship in a factory through my technical school. Can they make me work 10 hours a day?",
+    "rewrite": {
+      "query": "What are the legal limitations regarding daily working hours for an apprentice engaged in an internship or training program at an industrial establishment?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal limitations regarding daily working hours for an apprentice engaged in an internship or training program at an industrial establishment?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 196,
+    "output_tokens": 29,
+    "llm_seconds": 2.782,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "108": {
+    "question": "I am a manager in my company. Can I join the union's strike?",
+    "rewrite": {
+      "query": "Does an employee in a managerial position have the legal right to participate in a strike or lockout initiated by a trade union under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does an employee in a managerial position have the legal right to participate in a strike or lockout initiated by a trade union under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 188,
+    "output_tokens": 33,
+    "llm_seconds": 0.838,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "109": {
+    "question": "I applied to the Labour Office more than a year ago and they still have not decided. Can anyone else decide it?",
+    "rewrite": {
+      "query": "What is the legal procedure for seeking a review or an alternative resolution when a dispute submitted to the Labour Office remains pending beyond the prescribed timeframe for a decision?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the legal procedure for seeking a review or an alternative resolution when a dispute submitted to the Labour Office remains pending beyond the prescribed timeframe for a decision?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 195,
+    "output_tokens": 36,
+    "llm_seconds": 0.636,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "110": {
+    "question": "Can I join a trade union at my workplace?",
+    "rewrite": {
+      "query": "What are the provisions regarding the right of a worker to form or join a trade union at their workplace under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the provisions regarding the right of a worker to form or join a trade union at their workplace under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 181,
+    "output_tokens": 30,
+    "llm_seconds": 0.727,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "111": {
+    "question": "The Labour Court ordered our employer to pay us, but he keeps delaying. What can the court do to him?",
+    "rewrite": {
+      "query": "What are the legal enforcement measures and consequences applicable to an employer who fails to comply with or delays the execution of a final order or decision issued by the Labour Court?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal enforcement measures and consequences applicable to an employer who fails to comply with or delays the execution of a final order or decision issued by the Labour Court?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 194,
+    "output_tokens": 38,
+    "llm_seconds": 1.284,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "112": {
+    "question": "Does our employer need a written health and safety policy?",
+    "rewrite": {
+      "query": "What are the legal requirements for an employer regarding the formulation and implementation of a written occupational health and safety policy under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal requirements for an employer regarding the formulation and implementation of a written occupational health and safety policy under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 182,
+    "output_tokens": 31,
+    "llm_seconds": 1.053,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "113": {
+    "question": "I am a foreign worker in Nepal and my contract does not say how long it lasts. How long is it valid?",
+    "rewrite": {
+      "query": "What is the status of a contract of employment for an indefinite period concerning a foreign worker under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the status of a contract of employment for an indefinite period concerning a foreign worker under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 195,
+    "output_tokens": 27,
+    "llm_seconds": 0.839,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "114": {
+    "question": "Our company has 15 workers of its own and 8 sent by a manpower agency. Does it have to form a safety committee?",
+    "rewrite": {
+      "query": "Whether an establishment employing fifteen direct workers and eight outsourced workers from a labor supplier is required to constitute a workplace safety and health committee under the Labour Act.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Whether an establishment employing fifteen direct workers and eight outsourced workers from a labor supplier is required to constitute a workplace safety and health committee under the Labour Act.\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 199,
+    "output_tokens": 35,
+    "llm_seconds": 180.92,
+    "wait_seconds": 60.013,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "115": {
+    "question": "Can the labour office check whether a shop is employing children, and rescue them?",
+    "rewrite": {
+      "query": "Does a Labour Inspector have the authority to conduct inspections of an enterprise to ensure compliance with prohibitions against the employment of child labour and to take measures for the rescue of children found to be employed in violation of the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does a Labour Inspector have the authority to conduct inspections of an enterprise to ensure compliance with prohibitions against the employment of child labour and to take measures for the rescue of children found to be employed in violation of the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 187,
+    "output_tokens": 49,
+    "llm_seconds": 0.878,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "116": {
+    "question": "I complained to a labour inspector about my boss. Can I ask for my name to be kept secret?",
+    "rewrite": {
+      "query": "Does a worker who has filed a complaint against an employer with a Labour Inspector have the right to request the confidentiality of their identity?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Does a worker who has filed a complaint against an employer with a Labour Inspector have the right to request the confidentiality of their identity?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 31,
+    "llm_seconds": 4.085,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "117": {
+    "question": "A man took workers abroad and made them work under threats, without pay. What punishment can he get?",
+    "rewrite": {
+      "query": "What are the legal penalties for an employer or person who engages in forced labor, bonded labor, or the withholding of remuneration for workers in contravention of the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal penalties for an employer or person who engages in forced labor, bonded labor, or the withholding of remuneration for workers in contravention of the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 39,
+    "llm_seconds": 0.936,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "118": {
+    "question": "A worker died because the factory owner knowingly ignored the safety rules. Can the owner go to jail?",
+    "rewrite": {
+      "query": "What are the criminal liabilities and imprisonment provisions for an employer who causes the death of a worker due to willful negligence or failure to comply with occupational health and safety standards?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the criminal liabilities and imprisonment provisions for an employer who causes the death of a worker due to willful negligence or failure to comply with occupational health and safety standards?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 191,
+    "output_tokens": 38,
+    "llm_seconds": 0.82,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "119": {
+    "question": "I was hired for a project, and the project has now been extended. Does my job still end on the date in my contract?",
+    "rewrite": {
+      "query": "Whether an employment agreement for a fixed period remains terminated upon the specified date of expiry notwithstanding the extension of the project for which the worker was engaged.",
+      "readable": true
+    },
+    "reply": "{\"query\": \"Whether an employment agreement for a fixed period remains terminated upon the specified date of expiry notwithstanding the extension of the project for which the worker was engaged.\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 198,
+    "output_tokens": 34,
+    "llm_seconds": 0.733,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "120": {
+    "question": "The labour office told us our complaint is not theirs to decide. What happens to it now?",
+    "rewrite": {
+      "query": "What is the procedure for the transfer of a labor dispute or complaint when it is determined to be outside the jurisdiction of the Labor Office?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the procedure for the transfer of a labor dispute or complaint when it is determined to be outside the jurisdiction of the Labor Office?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 190,
+    "output_tokens": 32,
+    "llm_seconds": 5.103,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "121": {
+    "question": "My employer never bought the insurance it was supposed to, and I got hurt at work. Who pays me?",
+    "rewrite": {
+      "query": "What is the liability of an employer for the payment of medical treatment and compensation to an employee who sustains an injury during the course of employment when the employer has failed to procure the mandatory accident insurance?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the liability of an employer for the payment of medical treatment and compensation to an employee who sustains an injury during the course of employment when the employer has failed to procure the mandatory accident insurance?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 193,
+    "output_tokens": 44,
+    "llm_seconds": 1.1,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "122": {
+    "question": "Our union has been negotiating our demands with the employer for three weeks without agreement. What can we do next?",
+    "rewrite": {
+      "query": "What are the legal procedures for dispute resolution and the subsequent right to strike following the failure of collective bargaining negotiations between a trade union and an employer?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal procedures for dispute resolution and the subsequent right to strike following the failure of collective bargaining negotiations between a trade union and an employer?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 193,
+    "output_tokens": 34,
+    "llm_seconds": 0.82,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "123": {
+    "question": "My boss cancelled my approved home leave because of a rush order. Is that allowed? Could he do the same with sick leave?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding an employer's authority to cancel or withhold approved home leave due to operational requirements, and does the same authority apply to sick leave under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal provisions regarding an employer's authority to cancel or withhold approved home leave due to operational requirements, and does the same authority apply to sick leave under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 197,
+    "output_tokens": 42,
+    "llm_seconds": 0.916,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "124": {
+    "question": "Can my employer fire me without giving any reason?",
+    "rewrite": {
+      "query": "What are the legal requirements and procedures for the termination of employment by an employer, specifically regarding the obligation to provide valid grounds for such dismissal under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal requirements and procedures for the termination of employment by an employer, specifically regarding the obligation to provide valid grounds for such dismissal under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 181,
+    "output_tokens": 37,
+    "llm_seconds": 0.916,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "125": {
+    "question": "How long does a collective agreement between our union and the company stay valid?",
+    "rewrite": {
+      "query": "What is the period of validity for a collective bargaining agreement concluded between the employer and the trade union?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What is the period of validity for a collective bargaining agreement concluded between the employer and the trade union?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 186,
+    "output_tokens": 25,
+    "llm_seconds": 0.747,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  },
+  "126": {
+    "question": "I am paid per piece in a garment factory. How is the rate per piece decided?",
+    "rewrite": {
+      "query": "What are the legal requirements and procedures for determining the remuneration rates for piece-rate workers within an industrial establishment under the Labour Act?",
+      "readable": true
+    },
+    "reply": "{\"query\": \"What are the legal requirements and procedures for determining the remuneration rates for piece-rate workers within an industrial establishment under the Labour Act?\"}",
+    "rules": "1b729bbb838b",
+    "input_tokens": 189,
+    "output_tokens": 31,
+    "llm_seconds": 3.502,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "3246de5",
+    "date": "2026-12-25"
+  }
+}
