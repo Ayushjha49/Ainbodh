@@ -2,10 +2,13 @@
 #
 # Usage:
 #   python src/eval_answers.py <top_k> [model] [mode] [dry] [options]
-#   mode: pieces (default) | whole | unique | rrf      (see pipeline.py)
+#   mode: pieces (default) | whole | unique | rrf | rewrite      (see pipeline.py)
+#         rewrite (Stage 4.4) reads the saved rewrites in eval/rewrites_<act>.json
+#         (src/rewrite_queries.py); the Act filter must be the Act itself.
 #   dry : no Gemini calls. Rebuild every prompt, check that the retrieved
 #         sections and prompt length equal the saved results file, then
-#         score the saved answers.
+#         score the saved answers. Questions without a saved answer get a
+#         pile check instead (gold in the rebuilt pile, prompt words).
 #   options (any order, after the others):
 #     cache=off       always call Gemini (needed to measure noise)
 #     temperature=0   set Gemini's temperature (default: Gemini's own default)
@@ -35,6 +38,7 @@ import corpus
 import metrics
 import pipeline
 import prompting
+import rewrite_queries
 
 # Split the command line into plain words and key=value options
 words = []
@@ -87,6 +91,30 @@ if act_filter != act_id:
 if tag != "":
     results_name = results_name + "_" + tag
 results_path = os.path.join(config.EVAL_DIR, results_name + ".json")
+
+# Rewrite mode: the rewrites were made beforehand, with the rewrite rules of this Act
+rewrites = {}
+if mode == "rewrite":
+    if act_filter != act_id:
+        raise SystemExit("mode rewrite: the rewrites were made per Act, so filter= must be the Act itself")
+    rewrites_file = rewrite_queries.rewrites_path(act_id)
+    if not os.path.exists(rewrites_file):
+        raise SystemExit("No rewrites yet: run python src/rewrite_queries.py act=" + act_id)
+    with open(rewrites_file, "r", encoding="utf-8") as f:
+        rewrites = json.load(f)
+    current_rules = rewrite_queries.rules_fingerprint(prompting.rewrite_rules_for(act_id))
+    for qid in rewrites:
+        if rewrites[qid]["rules"] != current_rules:
+            raise SystemExit("Rewrite " + qid + " was made with other rewrite rules than the current ones")
+
+
+def rewrite_for(qid, question):
+    # The saved rewrite of one question ("" if the rewrite failed). None outside rewrite mode.
+    if mode != "rewrite":
+        return None
+    if qid not in rewrites or rewrites[qid]["question"] != question:
+        raise SystemExit("Question " + qid + " has no saved rewrite for its current text")
+    return rewrites[qid]["rewrite"]["query"]
 
 
 def saved_rule_sets(results):
@@ -154,12 +182,21 @@ if dry_run:
     print("DRY RUN | mode:", mode, "| top_k:", top_k, "| saved answers:", len(results), "in", results_name + ".json")
     same = 0
     checked = 0
+    unsaved_recalls = []       # questions without a saved answer: gold in the rebuilt pile
+    unsaved_prompt_words = []
     for row in questions:
         qid = row["id"]
         if qid not in results:
+            output = system.answer_question(row["question"], mode, top_k, dry_run=True,
+                                            rewrite_query=rewrite_for(qid, row["question"]))
+            unsaved_prompt_words.append(output["prompt_words"])
+            if row["type"] != "not_in_act":
+                groups = corpus.gold_key_groups(row["gold_sections"], act_id, act_filter)
+                unsaved_recalls.append(metrics.group_recall_at_k(groups, output["retrieved"], top_k))
             continue
         checked = checked + 1
-        output = system.answer_question(row["question"], mode, top_k, dry_run=True)
+        output = system.answer_question(row["question"], mode, top_k, dry_run=True,
+                                        rewrite_query=rewrite_for(qid, row["question"]))
         saved = results[qid]
         problems = []
         if output["retrieved"] != saved["retrieved"]:
@@ -173,6 +210,10 @@ if dry_run:
         else:
             print("DIFF", qid, "|", " | ".join(problems))
     print("Identical:", same, "of", checked)
+    if len(unsaved_prompt_words) > 0:
+        print("Questions without a saved answer:", len(unsaved_prompt_words),
+              "| gold in the rebuilt pile (answerable):", round(metrics.average(unsaved_recalls), 3),
+              "| average prompt words:", round(metrics.average(unsaved_prompt_words)))
 
 # ---------- Run the questions ----------
 this_run = run_info()
@@ -181,7 +222,7 @@ if not dry_run:
     print("Code:", this_run["git_commit"], "| uncommitted changes:", this_run["uncommitted_changes"],
           "| cache:", use_cache, "| temperature:", temperature, "| file:", results_name + ".json")
     # Warm-up: the first search is slow while the models load into memory. Not timed.
-    system.answer_question("warm-up question", mode, top_k, dry_run=True)
+    system.answer_question("warm-up question", mode, top_k, dry_run=True, rewrite_query="")
 
 for row in questions:
     qid = row["id"]
@@ -189,7 +230,8 @@ for row in questions:
         continue
 
     try:
-        output = system.answer_question(row["question"], mode, top_k)
+        output = system.answer_question(row["question"], mode, top_k,
+                                        rewrite_query=rewrite_for(qid, row["question"]))
     except Exception as error:
         print("")
         print("Stopped at question", qid, "because the LLM call failed:")
@@ -217,6 +259,17 @@ for row in questions:
         "use_cache": use_cache,
         "run": this_run,
     }
+    if mode == "rewrite":
+        # The rewrite call was made beforehand; its cost belongs to this answer
+        saved_rewrite = rewrites[qid]
+        results[qid]["rewrite"] = {
+            "query": output["rewrite_query"],
+            "input_tokens": saved_rewrite["input_tokens"],
+            "output_tokens": saved_rewrite["output_tokens"],
+            "llm_seconds": saved_rewrite["llm_seconds"],
+            "wait_seconds": saved_rewrite["wait_seconds"],
+            "rules": saved_rewrite["rules"],
+        }
     with open(results_path, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
 

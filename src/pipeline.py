@@ -6,6 +6,9 @@
 #   "whole"  : top k pieces, but the whole sections are sent
 #   "unique" : one piece per section (fast search), whole sections sent
 #   "rrf"    : RRF of fast search + reranker, whole sections sent (current baseline)
+#   "rewrite": Stage 4.4, always-on rewrite: the question AND its rewrite are each searched as in
+#              "rrf", their rankings fused with RRF (retrieval.search_many), whole sections sent.
+#              The rewrite is made beforehand (src/rewrite_queries.py) and passed in.
 
 import time
 
@@ -20,6 +23,7 @@ ANSWER_MODES = {
     "whole": {"search_mode": "pieces", "whole_sections": True},
     "unique": {"search_mode": "dense", "whole_sections": True},
     "rrf": {"search_mode": "rrf", "whole_sections": True},
+    "rewrite": {"search_mode": "rrf", "whole_sections": True},
 }
 
 
@@ -35,12 +39,18 @@ class Pipeline:
         self.llm = llm   # can be None for a dry run
         self.act_filter = act_filter   # "labour", "constitution" or "all"
 
-    def answer_question(self, question, mode="rrf", top_k=config.TOP_K, dry_run=False):
+    def answer_question(self, question, mode="rrf", top_k=config.TOP_K, dry_run=False, rewrite_query=None):
         # dry_run=True: retrieve and build the prompt, but do not call the LLM
+        # rewrite_query: needed in "rewrite" mode ("" = the rewrite failed: the question is searched alone)
         settings = ANSWER_MODES[mode]
 
         start = time.time()
-        result = self.retriever.search(question, settings["search_mode"], top_k)
+        if mode == "rewrite":
+            if rewrite_query is None:
+                raise ValueError("Mode rewrite needs the rewritten question")
+            result = self.retriever.search_many([question, rewrite_query], top_k)
+        else:
+            result = self.retriever.search(question, settings["search_mode"], top_k)
         retrieve_seconds = time.time() - start
         hits = result["hits"]
 
@@ -68,6 +78,7 @@ class Pipeline:
             "llm_seconds": None,
             "wait_seconds": None,
             "from_cache": None,
+            "rewrite_query": rewrite_query,
         }
         if dry_run:
             return output

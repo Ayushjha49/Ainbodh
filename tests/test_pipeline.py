@@ -59,3 +59,49 @@ def test_answer_modes_map_to_search_modes():
     for mode in ["whole", "unique", "rrf"]:
         pipe.answer_question("q", mode, top_k=2, dry_run=True)
     assert retriever.modes_asked == ["pieces", "dense", "rrf"]
+
+
+class FakeManyRetriever(FakeRetriever):
+    # Records what search_many was asked; the rewrite brings section 40 to the front
+    def __init__(self):
+        FakeRetriever.__init__(self)
+        self.queries_asked = []
+
+    def search_many(self, queries, top_k):
+        self.queries_asked.append(queries)
+        hits = [
+            {"section_no": "40", "piece": None, "score": 0.03},
+            {"section_no": "31", "piece": None, "score": 0.02},
+        ]
+        return {"hits": hits[:top_k], "all_sections": ["40", "31"], "best_dense_score": 0.8,
+                "per_query": [], "timings": {"search_seconds": 0.02, "rerank_seconds": 0.0}}
+
+
+def test_rewrite_mode_searches_with_question_and_rewrite():
+    retriever = FakeManyRetriever()
+    pipe = Pipeline(retriever, SECTION_BY_NUMBER, llm=None)
+    output = pipe.answer_question("Day off?", "rewrite", top_k=2, dry_run=True, rewrite_query="weekly leave")
+    assert retriever.queries_asked == [["Day off?", "weekly leave"]]
+    assert retriever.modes_asked == []   # the plain search is not used
+    assert output["retrieved"] == ["40", "31"]
+    assert output["rewrite_query"] == "weekly leave"
+    # The prompt shows the person's own question, never the rewrite
+    assert "Day off?" in output["prompt"]
+    assert "weekly leave" not in output["prompt"]
+
+
+def test_rewrite_mode_needs_a_rewrite():
+    pipe = Pipeline(FakeManyRetriever(), SECTION_BY_NUMBER, llm=None)
+    try:
+        pipe.answer_question("Day off?", "rewrite", top_k=2, dry_run=True)
+        assert False, "should have refused"
+    except ValueError as error:
+        assert "rewrite" in str(error)
+
+
+def test_other_modes_ignore_the_rewrite_argument():
+    retriever = FakeManyRetriever()
+    pipe = Pipeline(retriever, SECTION_BY_NUMBER, llm=None)
+    output = pipe.answer_question("Day off?", "rrf", top_k=2, dry_run=True)
+    assert retriever.queries_asked == []
+    assert output["rewrite_query"] is None
