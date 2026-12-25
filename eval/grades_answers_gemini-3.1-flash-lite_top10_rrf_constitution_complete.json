@@ -1,0 +1,1854 @@
+{
+  "1": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3812,
+    "output_tokens": 16,
+    "llm_seconds": 2.065,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "2": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5406,
+    "output_tokens": 16,
+    "llm_seconds": 5.169,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "3": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3407,
+    "output_tokens": 16,
+    "llm_seconds": 4.069,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "4": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution does not specify the number of paid holiday days, leaving such details to be determined by federal law or employment contracts.",
+      "legal_terms": [
+        "labour rights",
+        "conditions of employment",
+        "remuneration and facilities",
+        "federal law"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution does not specify the number of paid holiday days, leaving such details to be determined by federal law or employment contracts.\", \"legal_terms\": [\"labour rights\", \"conditions of employment\", \"remuneration and facilities\", \"federal law\"]}",
+    "input_tokens": 3853,
+    "output_tokens": 60,
+    "llm_seconds": 2.87,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "5": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5025,
+    "output_tokens": 16,
+    "llm_seconds": 3.743,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "6": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2274,
+    "output_tokens": 16,
+    "llm_seconds": 1.484,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "7": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain provisions regarding the right to access emergency medical treatment at government hospitals or the obligations of such facilities during medical emergencies.",
+      "legal_terms": [
+        "right to health",
+        "emergency medical services",
+        "public health service",
+        "fundamental rights"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain provisions regarding the right to access emergency medical treatment at government hospitals or the obligations of such facilities during medical emergencies.\", \"legal_terms\": [\"right to health\", \"emergency medical services\", \"public health service\", \"fundamental rights\"]}",
+    "input_tokens": 5394,
+    "output_tokens": 61,
+    "llm_seconds": 2.066,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "8": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 1716,
+    "output_tokens": 16,
+    "llm_seconds": 1.239,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "9": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution of Nepal states that remuneration shall be as provided by federal law, but the specific lowest monthly salary amount is not provided in the Constitution itself.",
+      "legal_terms": [
+        "remuneration",
+        "federal law",
+        "minimum wage",
+        "labour legislation"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution of Nepal states that remuneration shall be as provided by federal law, but the specific lowest monthly salary amount is not provided in the Constitution itself.\", \"legal_terms\": [\"remuneration\", \"federal law\", \"minimum wage\", \"labour legislation\"]}",
+    "input_tokens": 4575,
+    "output_tokens": 62,
+    "llm_seconds": 2.487,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "10": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2337,
+    "output_tokens": 16,
+    "llm_seconds": 3.347,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "11": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 1760,
+    "output_tokens": 16,
+    "llm_seconds": 5.615,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "12": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4221,
+    "output_tokens": 16,
+    "llm_seconds": 1.712,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "13": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided articles detail internal auditing, budgeting, and appropriation procedures, but they do not establish a general public right to access specific expenditure information from government offices.",
+      "legal_terms": [
+        "Right to information",
+        "Transparency of public expenditure",
+        "Public records access",
+        "Accountability of public agencies"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided articles detail internal auditing, budgeting, and appropriation procedures, but they do not establish a general public right to access specific expenditure information from government offices.\", \"legal_terms\": [\"Right to information\", \"Transparency of public expenditure\", \"Public records access\", \"Accountability of public agencies\"]}",
+    "input_tokens": 2123,
+    "output_tokens": 68,
+    "llm_seconds": 3.808,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "14": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided articles do not contain rules regarding labor law, employment contracts, or overtime compensation rates.",
+      "legal_terms": [
+        "remuneration",
+        "labor law",
+        "overtime pay",
+        "conditions of service"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided articles do not contain rules regarding labor law, employment contracts, or overtime compensation rates.\", \"legal_terms\": [\"remuneration\", \"labor law\", \"overtime pay\", \"conditions of service\"]}",
+    "input_tokens": 4779,
+    "output_tokens": 52,
+    "llm_seconds": 2.145,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "15": {
+    "grade": {
+      "enough": false,
+      "missing": "A specific legal framework or statute defining the scope, authorization process, and circumstances under which the government may legally access personal correspondence.",
+      "legal_terms": [
+        "right to privacy",
+        "reasonable restriction",
+        "lawful interception",
+        "correspondence",
+        "inviolability"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"A specific legal framework or statute defining the scope, authorization process, and circumstances under which the government may legally access personal correspondence.\", \"legal_terms\": [\"right to privacy\", \"reasonable restriction\", \"lawful interception\", \"correspondence\", \"inviolability\"]}",
+    "input_tokens": 2094,
+    "output_tokens": 61,
+    "llm_seconds": 1.56,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "16": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2517,
+    "output_tokens": 16,
+    "llm_seconds": 2.363,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "17": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 6711,
+    "output_tokens": 16,
+    "llm_seconds": 1.265,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "18": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3698,
+    "output_tokens": 16,
+    "llm_seconds": 1.727,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "19": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution of Nepal does not specify the duration of maternity leave, which would be defined by federal labor or civil service laws.",
+      "legal_terms": [
+        "maternity leave",
+        "labor law",
+        "employment benefits"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution of Nepal does not specify the duration of maternity leave, which would be defined by federal labor or civil service laws.\", \"legal_terms\": [\"maternity leave\", \"labor law\", \"employment benefits\"]}",
+    "input_tokens": 3727,
+    "output_tokens": 52,
+    "llm_seconds": 327.275,
+    "wait_seconds": 120.006,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "20": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2262,
+    "output_tokens": 16,
+    "llm_seconds": 181.418,
+    "wait_seconds": 60.005,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "21": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 6634,
+    "output_tokens": 16,
+    "llm_seconds": 1.705,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "22": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2524,
+    "output_tokens": 16,
+    "llm_seconds": 1.531,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "23": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5561,
+    "output_tokens": 16,
+    "llm_seconds": 5.448,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "24": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3521,
+    "output_tokens": 16,
+    "llm_seconds": 3.354,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "25": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3484,
+    "output_tokens": 16,
+    "llm_seconds": 58.414,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "26": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 1877,
+    "output_tokens": 16,
+    "llm_seconds": 2.767,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "27": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution of Nepal does not specify the amount or calculation of gratuity for private sector employees; this would be governed by the Labor Act or other relevant federal labor legislation.",
+      "legal_terms": [
+        "labor law",
+        "gratuity payment",
+        "termination of employment",
+        "employment benefits"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution of Nepal does not specify the amount or calculation of gratuity for private sector employees; this would be governed by the Labor Act or other relevant federal labor legislation.\", \"legal_terms\": [\"labor law\", \"gratuity payment\", \"termination of employment\", \"employment benefits\"]}",
+    "input_tokens": 2594,
+    "output_tokens": 67,
+    "llm_seconds": 3.477,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "28": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3768,
+    "output_tokens": 16,
+    "llm_seconds": 2.601,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "29": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4233,
+    "output_tokens": 16,
+    "llm_seconds": 118.054,
+    "wait_seconds": 60.005,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "30": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4461,
+    "output_tokens": 16,
+    "llm_seconds": 1.889,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "31": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3563,
+    "output_tokens": 16,
+    "llm_seconds": 9.455,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "32": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution of Nepal does not specify the criminal penalties for theft of private property, including motorbikes, which are typically defined in separate penal legislation.",
+      "legal_terms": [
+        "criminal offence",
+        "punishment by law",
+        "penal code",
+        "offence against property"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution of Nepal does not specify the criminal penalties for theft of private property, including motorbikes, which are typically defined in separate penal legislation.\", \"legal_terms\": [\"criminal offence\", \"punishment by law\", \"penal code\", \"offence against property\"]}",
+    "input_tokens": 3229,
+    "output_tokens": 64,
+    "llm_seconds": 1.617,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "33": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4070,
+    "output_tokens": 16,
+    "llm_seconds": 3.844,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "34": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4203,
+    "output_tokens": 16,
+    "llm_seconds": 623.702,
+    "wait_seconds": 480.017,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "35": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5783,
+    "output_tokens": 16,
+    "llm_seconds": 26.21,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "36": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2628,
+    "output_tokens": 16,
+    "llm_seconds": 15.888,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "37": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text contains regulations regarding political parties and the Auditor-General, but does not contain laws regarding the registration of private commercial companies.",
+      "legal_terms": [
+        "company incorporation",
+        "business registration",
+        "certificate of incorporation",
+        "statutory documents",
+        "company act"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text contains regulations regarding political parties and the Auditor-General, but does not contain laws regarding the registration of private commercial companies.\", \"legal_terms\": [\"company incorporation\", \"business registration\", \"certificate of incorporation\", \"statutory documents\", \"company act\"]}",
+    "input_tokens": 3556,
+    "output_tokens": 63,
+    "llm_seconds": 183.923,
+    "wait_seconds": 60.001,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "38": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3938,
+    "output_tokens": 16,
+    "llm_seconds": 1.123,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "39": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4937,
+    "output_tokens": 16,
+    "llm_seconds": 0.883,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "40": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3291,
+    "output_tokens": 16,
+    "llm_seconds": 3.443,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "41": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5341,
+    "output_tokens": 16,
+    "llm_seconds": 1.131,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "42": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain specific speed limit regulations for highways.",
+      "legal_terms": [
+        "traffic regulations",
+        "road safety standards",
+        "transportation management",
+        "highway speed limit",
+        "motor vehicle acts"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain specific speed limit regulations for highways.\", \"legal_terms\": [\"traffic regulations\", \"road safety standards\", \"transportation management\", \"highway speed limit\", \"motor vehicle acts\"]}",
+    "input_tokens": 7276,
+    "output_tokens": 51,
+    "llm_seconds": 1.121,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "43": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4723,
+    "output_tokens": 16,
+    "llm_seconds": 57.506,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "44": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4306,
+    "output_tokens": 16,
+    "llm_seconds": 1.734,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "45": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2108,
+    "output_tokens": 16,
+    "llm_seconds": 1.691,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "46": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3027,
+    "output_tokens": 16,
+    "llm_seconds": 8.41,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "47": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution of Nepal does not specify the minimum age requirement for obtaining a driving licence.",
+      "legal_terms": [
+        "driving licence",
+        "licensing authority",
+        "motor vehicle regulation",
+        "legal age eligibility"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution of Nepal does not specify the minimum age requirement for obtaining a driving licence.\", \"legal_terms\": [\"driving licence\", \"licensing authority\", \"motor vehicle regulation\", \"legal age eligibility\"]}",
+    "input_tokens": 4911,
+    "output_tokens": 50,
+    "llm_seconds": 88.352,
+    "wait_seconds": 60.003,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "48": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 6479,
+    "output_tokens": 16,
+    "llm_seconds": 66.802,
+    "wait_seconds": 60.005,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "49": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2333,
+    "output_tokens": 16,
+    "llm_seconds": 552.711,
+    "wait_seconds": 240.027,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "50": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 7733,
+    "output_tokens": 16,
+    "llm_seconds": 1.924,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "51": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 7051,
+    "output_tokens": 16,
+    "llm_seconds": 435.386,
+    "wait_seconds": 420.011,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "52": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4925,
+    "output_tokens": 16,
+    "llm_seconds": 36.495,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "53": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided texts do not contain regulations regarding passport issuance procedures, processing time, or fees.",
+      "legal_terms": [
+        "issuance of passports",
+        "administrative fees",
+        "travel documents",
+        "consular services"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided texts do not contain regulations regarding passport issuance procedures, processing time, or fees.\", \"legal_terms\": [\"issuance of passports\", \"administrative fees\", \"travel documents\", \"consular services\"]}",
+    "input_tokens": 4762,
+    "output_tokens": 51,
+    "llm_seconds": 7.556,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "54": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3573,
+    "output_tokens": 16,
+    "llm_seconds": 2.368,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "55": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 6997,
+    "output_tokens": 16,
+    "llm_seconds": 68.519,
+    "wait_seconds": 60.008,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "56": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2744,
+    "output_tokens": 16,
+    "llm_seconds": 4.823,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "57": {
+    "grade": {
+      "enough": false,
+      "missing": "The specific tax rates or slabs for income tax, which are determined by federal law/statute, are not provided.",
+      "legal_terms": [
+        "income tax",
+        "tax slabs",
+        "fiscal legislation",
+        "tax rate"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The specific tax rates or slabs for income tax, which are determined by federal law/statute, are not provided.\", \"legal_terms\": [\"income tax\", \"tax slabs\", \"fiscal legislation\", \"tax rate\"]}",
+    "input_tokens": 2544,
+    "output_tokens": 54,
+    "llm_seconds": 1.244,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "58": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5811,
+    "output_tokens": 16,
+    "llm_seconds": 1.407,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "59": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4189,
+    "output_tokens": 16,
+    "llm_seconds": 1.091,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "60": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution does not specify the criteria or monetary limits for setting bail for specific types of crimes.",
+      "legal_terms": [
+        "bail amount",
+        "judicial discretion",
+        "criminal procedure",
+        "pre-trial detention"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution does not specify the criteria or monetary limits for setting bail for specific types of crimes.\", \"legal_terms\": [\"bail amount\", \"judicial discretion\", \"criminal procedure\", \"pre-trial detention\"]}",
+    "input_tokens": 3997,
+    "output_tokens": 51,
+    "llm_seconds": 0.957,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "61": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4941,
+    "output_tokens": 16,
+    "llm_seconds": 1.191,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "62": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4590,
+    "output_tokens": 16,
+    "llm_seconds": 5.825,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "63": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5063,
+    "output_tokens": 16,
+    "llm_seconds": 1.714,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "64": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3002,
+    "output_tokens": 16,
+    "llm_seconds": 1.34,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "65": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3637,
+    "output_tokens": 16,
+    "llm_seconds": 1.41,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "66": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2931,
+    "output_tokens": 16,
+    "llm_seconds": 0.931,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "67": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3735,
+    "output_tokens": 16,
+    "llm_seconds": 1.17,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "68": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2627,
+    "output_tokens": 16,
+    "llm_seconds": 0.736,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "69": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4826,
+    "output_tokens": 16,
+    "llm_seconds": 1.952,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "70": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2945,
+    "output_tokens": 16,
+    "llm_seconds": 3.986,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "71": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4983,
+    "output_tokens": 16,
+    "llm_seconds": 1.941,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "72": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4014,
+    "output_tokens": 16,
+    "llm_seconds": 60.305,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "73": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4941,
+    "output_tokens": 16,
+    "llm_seconds": 1.325,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "74": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5364,
+    "output_tokens": 16,
+    "llm_seconds": 3.82,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "75": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4051,
+    "output_tokens": 16,
+    "llm_seconds": 0.86,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "76": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution of Nepal specifically prohibits discussion in the Federal Parliament on matters that are sub judice in any court of Nepal, as stated in Article 105(1).",
+      "legal_terms": [
+        "sub judice",
+        "dispensation of justice",
+        "restriction on discussion",
+        "judicial act"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution of Nepal specifically prohibits discussion in the Federal Parliament on matters that are sub judice in any court of Nepal, as stated in Article 105(1).\", \"legal_terms\": [\"sub judice\", \"dispensation of justice\", \"restriction on discussion\", \"judicial act\"]}",
+    "input_tokens": 2394,
+    "output_tokens": 70,
+    "llm_seconds": 3.112,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "77": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5814,
+    "output_tokens": 16,
+    "llm_seconds": 2.046,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "78": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 6706,
+    "output_tokens": 16,
+    "llm_seconds": 0.88,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "79": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5143,
+    "output_tokens": 16,
+    "llm_seconds": 37.985,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "80": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3390,
+    "output_tokens": 16,
+    "llm_seconds": 1.116,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "81": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3930,
+    "output_tokens": 16,
+    "llm_seconds": 1.438,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "82": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3943,
+    "output_tokens": 16,
+    "llm_seconds": 1.373,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "83": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 1943,
+    "output_tokens": 16,
+    "llm_seconds": 1.507,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "84": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 1992,
+    "output_tokens": 16,
+    "llm_seconds": 1.141,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "85": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3688,
+    "output_tokens": 16,
+    "llm_seconds": 1.862,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "86": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2277,
+    "output_tokens": 16,
+    "llm_seconds": 1.363,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "87": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2578,
+    "output_tokens": 16,
+    "llm_seconds": 2.921,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "88": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 7548,
+    "output_tokens": 16,
+    "llm_seconds": 4.229,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "89": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 6391,
+    "output_tokens": 16,
+    "llm_seconds": 1.175,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "90": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4237,
+    "output_tokens": 16,
+    "llm_seconds": 0.819,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "91": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3103,
+    "output_tokens": 16,
+    "llm_seconds": 0.767,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "92": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4247,
+    "output_tokens": 16,
+    "llm_seconds": 0.844,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "93": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5199,
+    "output_tokens": 16,
+    "llm_seconds": 1.796,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "94": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3316,
+    "output_tokens": 16,
+    "llm_seconds": 2.221,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "95": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2576,
+    "output_tokens": 16,
+    "llm_seconds": 1.031,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "96": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3554,
+    "output_tokens": 16,
+    "llm_seconds": 1.011,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "97": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3312,
+    "output_tokens": 16,
+    "llm_seconds": 1.335,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "98": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5258,
+    "output_tokens": 16,
+    "llm_seconds": 1.39,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "99": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5973,
+    "output_tokens": 16,
+    "llm_seconds": 1.468,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "100": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4870,
+    "output_tokens": 16,
+    "llm_seconds": 1.233,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "101": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution of Nepal does not specify the length of imprisonment for the crime of theft; this is determined by federal criminal legislation.",
+      "legal_terms": [
+        "criminal offence",
+        "punishment",
+        "imprisonment",
+        "federal law"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution of Nepal does not specify the length of imprisonment for the crime of theft; this is determined by federal criminal legislation.\", \"legal_terms\": [\"criminal offence\", \"punishment\", \"imprisonment\", \"federal law\"]}",
+    "input_tokens": 4475,
+    "output_tokens": 56,
+    "llm_seconds": 0.966,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "102": {
+    "grade": {
+      "enough": false,
+      "missing": "A specific legal rule or act, such as a Tobacco Control and Regulation Act, is needed to determine the legality of smoking in public places.",
+      "legal_terms": [
+        "public health legislation",
+        "tobacco control regulations",
+        "prohibited conduct",
+        "designated public areas"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"A specific legal rule or act, such as a Tobacco Control and Regulation Act, is needed to determine the legality of smoking in public places.\", \"legal_terms\": [\"public health legislation\", \"tobacco control regulations\", \"prohibited conduct\", \"designated public areas\"]}",
+    "input_tokens": 6449,
+    "output_tokens": 63,
+    "llm_seconds": 2.296,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "103": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided articles do not contain any regulations or penalties regarding littering or waste disposal in public areas.",
+      "legal_terms": [
+        "public nuisance",
+        "waste management regulations",
+        "environmental sanitation",
+        "local government authority",
+        "offence and penalty"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided articles do not contain any regulations or penalties regarding littering or waste disposal in public areas.\", \"legal_terms\": [\"public nuisance\", \"waste management regulations\", \"environmental sanitation\", \"local government authority\", \"offence and penalty\"]}",
+    "input_tokens": 2777,
+    "output_tokens": 58,
+    "llm_seconds": 2.219,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "104": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution does not explicitly define or categorize virtual currencies, crypto-assets, or Bitcoin as legal tender or prohibited financial instruments, which would require specific legislative acts or regulations.",
+      "legal_terms": [
+        "legal tender",
+        "financial instrument",
+        "monetary policy",
+        "foreign exchange",
+        "securities regulation"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution does not explicitly define or categorize virtual currencies, crypto-assets, or Bitcoin as legal tender or prohibited financial instruments, which would require specific legislative acts or regulations.\", \"legal_terms\": [\"legal tender\", \"financial instrument\", \"monetary policy\", \"foreign exchange\", \"securities regulation\"]}",
+    "input_tokens": 2226,
+    "output_tokens": 70,
+    "llm_seconds": 0.907,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "105": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided constitutional articles do not contain any rules or regulations regarding traffic laws, motorcycle safety, or the requirement to wear a helmet.",
+      "legal_terms": [
+        "traffic regulations",
+        "road safety",
+        "motor vehicle act",
+        "public safety mandates"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided constitutional articles do not contain any rules or regulations regarding traffic laws, motorcycle safety, or the requirement to wear a helmet.\", \"legal_terms\": [\"traffic regulations\", \"road safety\", \"motor vehicle act\", \"public safety mandates\"]}",
+    "input_tokens": 2919,
+    "output_tokens": 58,
+    "llm_seconds": 1.652,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "106": {
+    "grade": {
+      "enough": false,
+      "missing": "The Constitution does not contain specific regulations or traffic rules governing the operation of unmanned aerial vehicles (drones) in public airspace.",
+      "legal_terms": [
+        "air space",
+        "civil aviation",
+        "air traffic regulations",
+        "safety standards",
+        "restricted zones"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Constitution does not contain specific regulations or traffic rules governing the operation of unmanned aerial vehicles (drones) in public airspace.\", \"legal_terms\": [\"air space\", \"civil aviation\", \"air traffic regulations\", \"safety standards\", \"restricted zones\"]}",
+    "input_tokens": 3067,
+    "output_tokens": 60,
+    "llm_seconds": 3.468,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "107": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain any regulations regarding the issuance of driving licenses or the age requirements for them.",
+      "legal_terms": [
+        "driving license",
+        "motor vehicle act",
+        "traffic regulations"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain any regulations regarding the issuance of driving licenses or the age requirements for them.\", \"legal_terms\": [\"driving license\", \"motor vehicle act\", \"traffic regulations\"]}",
+    "input_tokens": 4452,
+    "output_tokens": 48,
+    "llm_seconds": 0.962,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  },
+  "108": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain any laws or regulations regarding the legal age for purchasing alcohol in Nepal.",
+      "legal_terms": [
+        "legal drinking age",
+        "sale of alcohol",
+        "intoxicating substances",
+        "regulatory framework"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain any laws or regulations regarding the legal age for purchasing alcohol in Nepal.\", \"legal_terms\": [\"legal drinking age\", \"sale of alcohol\", \"intoxicating substances\", \"regulatory framework\"]}",
+    "input_tokens": 3700,
+    "output_tokens": 54,
+    "llm_seconds": 0.985,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "2d1941a",
+    "date": "2026-12-25"
+  }
+}

@@ -1,0 +1,2169 @@
+{
+  "1": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2810,
+    "output_tokens": 16,
+    "llm_seconds": 0.998,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "2": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3597,
+    "output_tokens": 16,
+    "llm_seconds": 115.964,
+    "wait_seconds": 60.005,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "3": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3054,
+    "output_tokens": 16,
+    "llm_seconds": 3.695,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "4": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2447,
+    "output_tokens": 16,
+    "llm_seconds": 2.609,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "5": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2072,
+    "output_tokens": 16,
+    "llm_seconds": 1.222,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "6": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3793,
+    "output_tokens": 16,
+    "llm_seconds": 1.464,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "7": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3000,
+    "output_tokens": 16,
+    "llm_seconds": 2.634,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "8": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3288,
+    "output_tokens": 16,
+    "llm_seconds": 1.742,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "9": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3979,
+    "output_tokens": 16,
+    "llm_seconds": 1.68,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "10": {
+    "grade": {
+      "enough": false,
+      "missing": "The specific minimum age for a child to be employed is not defined in the provided sections.",
+      "legal_terms": [
+        "minimum age",
+        "employment of children",
+        "child labour",
+        "prohibited age"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The specific minimum age for a child to be employed is not defined in the provided sections.\", \"legal_terms\": [\"minimum age\", \"employment of children\", \"child labour\", \"prohibited age\"]}",
+    "input_tokens": 2037,
+    "output_tokens": 50,
+    "llm_seconds": 1.992,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "11": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2722,
+    "output_tokens": 16,
+    "llm_seconds": 8.911,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "12": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4665,
+    "output_tokens": 16,
+    "llm_seconds": 5.293,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "13": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2456,
+    "output_tokens": 16,
+    "llm_seconds": 181.774,
+    "wait_seconds": 60.004,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "14": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2787,
+    "output_tokens": 16,
+    "llm_seconds": 1.493,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "15": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2927,
+    "output_tokens": 16,
+    "llm_seconds": 1.207,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "16": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3703,
+    "output_tokens": 16,
+    "llm_seconds": 69.978,
+    "wait_seconds": 60.001,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "17": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3262,
+    "output_tokens": 16,
+    "llm_seconds": 2.414,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "18": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5047,
+    "output_tokens": 16,
+    "llm_seconds": 1.664,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "19": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4448,
+    "output_tokens": 16,
+    "llm_seconds": 1.035,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "20": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5333,
+    "output_tokens": 16,
+    "llm_seconds": 195.707,
+    "wait_seconds": 180.015,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "21": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3005,
+    "output_tokens": 16,
+    "llm_seconds": 1.071,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "22": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3331,
+    "output_tokens": 16,
+    "llm_seconds": 1.397,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "23": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2767,
+    "output_tokens": 16,
+    "llm_seconds": 1.122,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "24": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2759,
+    "output_tokens": 16,
+    "llm_seconds": 80.6,
+    "wait_seconds": 60.01,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "25": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2758,
+    "output_tokens": 16,
+    "llm_seconds": 7.865,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "26": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3316,
+    "output_tokens": 16,
+    "llm_seconds": 182.218,
+    "wait_seconds": 60.001,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "27": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3331,
+    "output_tokens": 16,
+    "llm_seconds": 1.289,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "28": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4029,
+    "output_tokens": 16,
+    "llm_seconds": 1.44,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "29": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text explains the procedure for fixing the minimum remuneration (Sections 106 and 107) but does not state the actual numerical value of the minimum monthly salary in Nepalese rupees.",
+      "legal_terms": [
+        "minimum remuneration",
+        "minimum wage fixation",
+        "basic remuneration"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text explains the procedure for fixing the minimum remuneration (Sections 106 and 107) but does not state the actual numerical value of the minimum monthly salary in Nepalese rupees.\", \"legal_terms\": [\"minimum remuneration\", \"minimum wage fixation\", \"basic remuneration\"]}",
+    "input_tokens": 3635,
+    "output_tokens": 68,
+    "llm_seconds": 2.237,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "30": {
+    "grade": {
+      "enough": false,
+      "missing": "The rule determining whether a protest qualifies as a legal 'strike' under the Act and the specific impact of that categorization on remuneration.",
+      "legal_terms": [
+        "strike",
+        "remuneration",
+        "collective agreement",
+        "prevailing law"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The rule determining whether a protest qualifies as a legal 'strike' under the Act and the specific impact of that categorization on remuneration.\", \"legal_terms\": [\"strike\", \"remuneration\", \"collective agreement\", \"prevailing law\"]}",
+    "input_tokens": 3357,
+    "output_tokens": 57,
+    "llm_seconds": 1.446,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "31": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 1842,
+    "output_tokens": 16,
+    "llm_seconds": 2.924,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "32": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4399,
+    "output_tokens": 16,
+    "llm_seconds": 1.09,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "33": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain specific rules regarding whether smoking cigarettes is permitted during breaks in the workplace.",
+      "legal_terms": [
+        "workplace conduct",
+        "disciplinary policy",
+        "occupational safety regulations",
+        "company rules"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain specific rules regarding whether smoking cigarettes is permitted during breaks in the workplace.\", \"legal_terms\": [\"workplace conduct\", \"disciplinary policy\", \"occupational safety regulations\", \"company rules\"]}",
+    "input_tokens": 2365,
+    "output_tokens": 53,
+    "llm_seconds": 1.732,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "34": {
+    "grade": {
+      "enough": false,
+      "missing": "The Act does not explicitly state that a company must possess or demonstrate prior work experience as a requirement for obtaining a labor supply license; it only mentions submitting prescribed details, fees, and documents.",
+      "legal_terms": [
+        "license to supply labours",
+        "prescribed details and documents",
+        "application process",
+        "qualifications for license"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Act does not explicitly state that a company must possess or demonstrate prior work experience as a requirement for obtaining a labor supply license; it only mentions submitting prescribed details, fees, and documents.\", \"legal_terms\": [\"license to supply labours\", \"prescribed details and documents\", \"application process\", \"qualifications for license\"]}",
+    "input_tokens": 3546,
+    "output_tokens": 75,
+    "llm_seconds": 0.966,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "35": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text contains rules regarding the transfer of a labour between offices, branches, units, or enterprises, but it does not specify whether a labourer has the right to request a transfer specifically to change their supervisor or manager due to interpersonal conflicts.",
+      "legal_terms": [
+        "transfer of a labour",
+        "conditions of service",
+        "transfer of work",
+        "nature and level of work"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text contains rules regarding the transfer of a labour between offices, branches, units, or enterprises, but it does not specify whether a labourer has the right to request a transfer specifically to change their supervisor or manager due to interpersonal conflicts.\", \"legal_terms\": [\"transfer of a labour\", \"conditions of service\", \"transfer of work\", \"nature and level of work\"]}",
+    "input_tokens": 4234,
+    "output_tokens": 86,
+    "llm_seconds": 64.65,
+    "wait_seconds": 60.006,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "36": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3022,
+    "output_tokens": 16,
+    "llm_seconds": 180.977,
+    "wait_seconds": 60.01,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "37": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3562,
+    "output_tokens": 16,
+    "llm_seconds": 108.331,
+    "wait_seconds": 60.009,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "38": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2688,
+    "output_tokens": 16,
+    "llm_seconds": 11.901,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "39": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4763,
+    "output_tokens": 16,
+    "llm_seconds": 92.553,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "40": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3176,
+    "output_tokens": 16,
+    "llm_seconds": 1.713,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "41": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2421,
+    "output_tokens": 16,
+    "llm_seconds": 181.874,
+    "wait_seconds": 60.007,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "42": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3314,
+    "output_tokens": 16,
+    "llm_seconds": 22.327,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "43": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2739,
+    "output_tokens": 16,
+    "llm_seconds": 1.755,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "44": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain provisions regarding the validity or enforceability of non-compete clauses or restrictive covenants in employment contracts.",
+      "legal_terms": [
+        "non-compete agreement",
+        "restrictive covenant",
+        "restraint of trade",
+        "confidentiality obligation"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain provisions regarding the validity or enforceability of non-compete clauses or restrictive covenants in employment contracts.\", \"legal_terms\": [\"non-compete agreement\", \"restrictive covenant\", \"restraint of trade\", \"confidentiality obligation\"]}",
+    "input_tokens": 4116,
+    "output_tokens": 64,
+    "llm_seconds": 8.071,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "45": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5005,
+    "output_tokens": 16,
+    "llm_seconds": 1.551,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "46": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2196,
+    "output_tokens": 16,
+    "llm_seconds": 1.106,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "47": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3780,
+    "output_tokens": 16,
+    "llm_seconds": 1.699,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "48": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2619,
+    "output_tokens": 16,
+    "llm_seconds": 1.808,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "49": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3885,
+    "output_tokens": 16,
+    "llm_seconds": 1.392,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "50": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3395,
+    "output_tokens": 16,
+    "llm_seconds": 1.512,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "51": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2480,
+    "output_tokens": 16,
+    "llm_seconds": 3.235,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "52": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3577,
+    "output_tokens": 16,
+    "llm_seconds": 1.648,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "53": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2866,
+    "output_tokens": 16,
+    "llm_seconds": 1.828,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "54": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2915,
+    "output_tokens": 16,
+    "llm_seconds": 3.513,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "55": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain any regulations regarding the use of surveillance technology, video monitoring, or the privacy rights of employees in the workplace.",
+      "legal_terms": [
+        "workplace surveillance",
+        "right to privacy",
+        "monitoring equipment",
+        "employee monitoring"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain any regulations regarding the use of surveillance technology, video monitoring, or the privacy rights of employees in the workplace.\", \"legal_terms\": [\"workplace surveillance\", \"right to privacy\", \"monitoring equipment\", \"employee monitoring\"]}",
+    "input_tokens": 2847,
+    "output_tokens": 60,
+    "llm_seconds": 1.196,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "56": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain any requirements or provisions regarding the mandatory provision of a daycare or creche for workers' children.",
+      "legal_terms": [
+        "workplace facilities",
+        "employer obligations",
+        "welfare provisions",
+        "childcare facilities"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain any requirements or provisions regarding the mandatory provision of a daycare or creche for workers' children.\", \"legal_terms\": [\"workplace facilities\", \"employer obligations\", \"welfare provisions\", \"childcare facilities\"]}",
+    "input_tokens": 2519,
+    "output_tokens": 58,
+    "llm_seconds": 2.391,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "57": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain any regulations or rules regarding remote work, telecommuting, or the ability of an employer to change the workplace location to an employee's residence on a permanent basis.",
+      "legal_terms": [
+        "workplace location",
+        "conditions of service",
+        "telecommuting",
+        "permanent residence"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain any regulations or rules regarding remote work, telecommuting, or the ability of an employer to change the workplace location to an employee's residence on a permanent basis.\", \"legal_terms\": [\"workplace location\", \"conditions of service\", \"telecommuting\", \"permanent residence\"]}",
+    "input_tokens": 3057,
+    "output_tokens": 71,
+    "llm_seconds": 103.813,
+    "wait_seconds": 60.001,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "58": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain specific regulations regarding the requirement for employees to wear uniforms or whether an employer can mandate an employee to pay for the costs of such uniforms.",
+      "legal_terms": [
+        "uniform requirement",
+        "employer costs",
+        "deduction from salary",
+        "workplace attire"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain specific regulations regarding the requirement for employees to wear uniforms or whether an employer can mandate an employee to pay for the costs of such uniforms.\", \"legal_terms\": [\"uniform requirement\", \"employer costs\", \"deduction from salary\", \"workplace attire\"]}",
+    "input_tokens": 3145,
+    "output_tokens": 66,
+    "llm_seconds": 2.648,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "59": {
+    "grade": {
+      "enough": false,
+      "missing": "The law needs to specify whether and how much time a female employee is allowed to take as breaks during work hours specifically for breastfeeding or nursing her child.",
+      "legal_terms": [
+        "nursing breaks",
+        "breastfeeding accommodation",
+        "maternity benefits",
+        "working conditions"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The law needs to specify whether and how much time a female employee is allowed to take as breaks during work hours specifically for breastfeeding or nursing her child.\", \"legal_terms\": [\"nursing breaks\", \"breastfeeding accommodation\", \"maternity benefits\", \"working conditions\"]}",
+    "input_tokens": 1849,
+    "output_tokens": 63,
+    "llm_seconds": 3.933,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "60": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain specific regulations regarding the use of personal electronic devices, mobile phones, or social media usage during working hours.",
+      "legal_terms": [
+        "misconduct",
+        "workplace rules",
+        "disciplinary action",
+        "employment contract"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain specific regulations regarding the use of personal electronic devices, mobile phones, or social media usage during working hours.\", \"legal_terms\": [\"misconduct\", \"workplace rules\", \"disciplinary action\", \"employment contract\"]}",
+    "input_tokens": 3591,
+    "output_tokens": 58,
+    "llm_seconds": 2.581,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "61": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3011,
+    "output_tokens": 16,
+    "llm_seconds": 0.995,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "62": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4825,
+    "output_tokens": 16,
+    "llm_seconds": 1.236,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "63": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2781,
+    "output_tokens": 16,
+    "llm_seconds": 2.395,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "64": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided sections do not specify if night work or shift work entitles a labourer to additional remuneration beyond regular pay.",
+      "legal_terms": [
+        "night shift premium",
+        "night work allowance",
+        "additional remuneration",
+        "working hours"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided sections do not specify if night work or shift work entitles a labourer to additional remuneration beyond regular pay.\", \"legal_terms\": [\"night shift premium\", \"night work allowance\", \"additional remuneration\", \"working hours\"]}",
+    "input_tokens": 3002,
+    "output_tokens": 55,
+    "llm_seconds": 1.072,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "65": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 1672,
+    "output_tokens": 16,
+    "llm_seconds": 181.095,
+    "wait_seconds": 60.003,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "66": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2650,
+    "output_tokens": 16,
+    "llm_seconds": 0.959,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "67": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2449,
+    "output_tokens": 16,
+    "llm_seconds": 2.75,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "68": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain any rule regarding the withholding of personal identification documents (such as citizenship cards) by an employer.",
+      "legal_terms": [
+        "retention of documents",
+        "personal identification",
+        "employment conditions",
+        "misappropriation of property"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain any rule regarding the withholding of personal identification documents (such as citizenship cards) by an employer.\", \"legal_terms\": [\"retention of documents\", \"personal identification\", \"employment conditions\", \"misappropriation of property\"]}",
+    "input_tokens": 3746,
+    "output_tokens": 60,
+    "llm_seconds": 2.039,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "69": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2644,
+    "output_tokens": 16,
+    "llm_seconds": 29.128,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "70": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5125,
+    "output_tokens": 16,
+    "llm_seconds": 195.139,
+    "wait_seconds": 180.009,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "71": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5068,
+    "output_tokens": 16,
+    "llm_seconds": 1.815,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "72": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided sections do not specify if a labour is entitled to paid or unpaid leave to care for a sick child (family member).",
+      "legal_terms": [
+        "dependent leave",
+        "caregiver leave",
+        "compassionate leave",
+        "leave entitlement"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided sections do not specify if a labour is entitled to paid or unpaid leave to care for a sick child (family member).\", \"legal_terms\": [\"dependent leave\", \"caregiver leave\", \"compassionate leave\", \"leave entitlement\"]}",
+    "input_tokens": 1844,
+    "output_tokens": 59,
+    "llm_seconds": 80.209,
+    "wait_seconds": 60.005,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "73": {
+    "grade": {
+      "enough": false,
+      "missing": "The law specifies the requirements for employment contracts, but does not explicitly state the specific consequences or legal validity of an employment relationship that has persisted for three months without a written contract, other than indicating that an employment relationship is established via verbal agreement.",
+      "legal_terms": [
+        "employment contract",
+        "verbal employment",
+        "employment relationship",
+        "casual employment"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The law specifies the requirements for employment contracts, but does not explicitly state the specific consequences or legal validity of an employment relationship that has persisted for three months without a written contract, other than indicating that an employment relationship is established via verbal agreement.\", \"legal_terms\": [\"employment contract\", \"verbal employment\", \"employment relationship\", \"casual employment\"]}",
+    "input_tokens": 3320,
+    "output_tokens": 78,
+    "llm_seconds": 1.505,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "74": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3487,
+    "output_tokens": 16,
+    "llm_seconds": 1.902,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "75": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3954,
+    "output_tokens": 16,
+    "llm_seconds": 1.498,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "76": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain a requirement for the employer to provide a monthly pay slip or salary statement to the employee.",
+      "legal_terms": [
+        "remuneration statement",
+        "pay slip",
+        "deduction record",
+        "salary breakdown"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain a requirement for the employer to provide a monthly pay slip or salary statement to the employee.\", \"legal_terms\": [\"remuneration statement\", \"pay slip\", \"deduction record\", \"salary breakdown\"]}",
+    "input_tokens": 4643,
+    "output_tokens": 57,
+    "llm_seconds": 1.519,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "77": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4755,
+    "output_tokens": 16,
+    "llm_seconds": 103.687,
+    "wait_seconds": 60.002,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "78": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5173,
+    "output_tokens": 16,
+    "llm_seconds": 2.327,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "79": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3747,
+    "output_tokens": 16,
+    "llm_seconds": 4.429,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "80": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not mention leave entitlements for a labour's own wedding.",
+      "legal_terms": [
+        "marriage leave",
+        "special leave",
+        "leave entitlement"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not mention leave entitlements for a labour's own wedding.\", \"legal_terms\": [\"marriage leave\", \"special leave\", \"leave entitlement\"]}",
+    "input_tokens": 1860,
+    "output_tokens": 42,
+    "llm_seconds": 1.674,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "81": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2909,
+    "output_tokens": 16,
+    "llm_seconds": 3.718,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "82": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2706,
+    "output_tokens": 16,
+    "llm_seconds": 0.962,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "83": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text describes disciplinary procedures, employment termination, and misconduct, but it does not contain rules regarding coercion, duress, criminal extortion, or the legality of an employer threatening false police reports to force unpaid labor.",
+      "legal_terms": [
+        "coercion",
+        "duress",
+        "extortion",
+        "criminal intimidation",
+        "abuse of process"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text describes disciplinary procedures, employment termination, and misconduct, but it does not contain rules regarding coercion, duress, criminal extortion, or the legality of an employer threatening false police reports to force unpaid labor.\", \"legal_terms\": [\"coercion\", \"duress\", \"extortion\", \"criminal intimidation\", \"abuse of process\"]}",
+    "input_tokens": 4183,
+    "output_tokens": 79,
+    "llm_seconds": 2.276,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "84": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not mention study leave or leave for educational purposes as an entitlement for labourers.",
+      "legal_terms": [
+        "study leave",
+        "educational leave",
+        "leave entitlement"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not mention study leave or leave for educational purposes as an entitlement for labourers.\", \"legal_terms\": [\"study leave\", \"educational leave\", \"leave entitlement\"]}",
+    "input_tokens": 1901,
+    "output_tokens": 45,
+    "llm_seconds": 2.826,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "85": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3387,
+    "output_tokens": 16,
+    "llm_seconds": 1.664,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "86": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4212,
+    "output_tokens": 16,
+    "llm_seconds": 1.217,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "87": {
+    "grade": {
+      "enough": false,
+      "missing": "The law does not define specific entitlement to religious or cultural leave for domestic workers beyond the general requirement for employers to allow celebration of festivals according to culture or religion.",
+      "legal_terms": [
+        "domestic labours",
+        "festival leave",
+        "cultural practice",
+        "remuneration"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The law does not define specific entitlement to religious or cultural leave for domestic workers beyond the general requirement for employers to allow celebration of festivals according to culture or religion.\", \"legal_terms\": [\"domestic labours\", \"festival leave\", \"cultural practice\", \"remuneration\"]}",
+    "input_tokens": 3501,
+    "output_tokens": 63,
+    "llm_seconds": 2.203,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "88": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain specific requirements regarding the installation or provision of separate toilet facilities for men and women in the workplace.",
+      "legal_terms": [
+        "occupational health and safety",
+        "workplace facilities",
+        "workplace environment",
+        "sanitary arrangements"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain specific requirements regarding the installation or provision of separate toilet facilities for men and women in the workplace.\", \"legal_terms\": [\"occupational health and safety\", \"workplace facilities\", \"workplace environment\", \"sanitary arrangements\"]}",
+    "input_tokens": 3056,
+    "output_tokens": 61,
+    "llm_seconds": 1.193,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "89": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2884,
+    "output_tokens": 16,
+    "llm_seconds": 2.365,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "90": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4283,
+    "output_tokens": 16,
+    "llm_seconds": 5.023,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "91": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain a specific prohibition against an employer demanding a security deposit from a new employee prior to starting work.",
+      "legal_terms": [
+        "security deposit",
+        "pre-employment conditions",
+        "prohibited financial exactions",
+        "unlawful monetary requirement"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain a specific prohibition against an employer demanding a security deposit from a new employee prior to starting work.\", \"legal_terms\": [\"security deposit\", \"pre-employment conditions\", \"prohibited financial exactions\", \"unlawful monetary requirement\"]}",
+    "input_tokens": 3888,
+    "output_tokens": 62,
+    "llm_seconds": 1.519,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "92": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 5012,
+    "output_tokens": 16,
+    "llm_seconds": 2.437,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "93": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not mention any provisions for menstrual leave.",
+      "legal_terms": [
+        "menstrual leave",
+        "female labour",
+        "paid leave"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not mention any provisions for menstrual leave.\", \"legal_terms\": [\"menstrual leave\", \"female labour\", \"paid leave\"]}",
+    "input_tokens": 3105,
+    "output_tokens": 39,
+    "llm_seconds": 3.326,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "94": {
+    "grade": {
+      "enough": false,
+      "missing": "The Act does not explicitly state the legal status of an employer-employee relationship when the labour supplier is unlicensed, nor does it specify the liability of the 'main employer' in the absence of a validly licensed labour supplier.",
+      "legal_terms": [
+        "labour supplier",
+        "main employer",
+        "employment contract",
+        "unlicensed labour supply"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The Act does not explicitly state the legal status of an employer-employee relationship when the labour supplier is unlicensed, nor does it specify the liability of the 'main employer' in the absence of a validly licensed labour supplier.\", \"legal_terms\": [\"labour supplier\", \"main employer\", \"employment contract\", \"unlicensed labour supply\"]}",
+    "input_tokens": 4152,
+    "output_tokens": 78,
+    "llm_seconds": 2.487,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "95": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain any regulations regarding pre-employment background checks or the ability of an employer to access a candidate's criminal record.",
+      "legal_terms": [
+        "pre-employment screening",
+        "background check",
+        "criminal record",
+        "hiring process"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain any regulations regarding pre-employment background checks or the ability of an employer to access a candidate's criminal record.\", \"legal_terms\": [\"pre-employment screening\", \"background check\", \"criminal record\", \"hiring process\"]}",
+    "input_tokens": 4873,
+    "output_tokens": 62,
+    "llm_seconds": 2.781,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "96": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4506,
+    "output_tokens": 16,
+    "llm_seconds": 182.529,
+    "wait_seconds": 60.005,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "97": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3019,
+    "output_tokens": 16,
+    "llm_seconds": 1.023,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "98": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain any provision regarding leave for blood donation.",
+      "legal_terms": [
+        "paid leave",
+        "leave entitlement",
+        "employment benefits"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain any provision regarding leave for blood donation.\", \"legal_terms\": [\"paid leave\", \"leave entitlement\", \"employment benefits\"]}",
+    "input_tokens": 1857,
+    "output_tokens": 40,
+    "llm_seconds": 3.397,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "99": {
+    "grade": {
+      "enough": false,
+      "missing": "A provision stating whether adoption leave is granted or if maternity leave applies to adoptive parents.",
+      "legal_terms": [
+        "adoption leave",
+        "child adoption",
+        "entitlement to leave",
+        "parental leave"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"A provision stating whether adoption leave is granted or if maternity leave applies to adoptive parents.\", \"legal_terms\": [\"adoption leave\", \"child adoption\", \"entitlement to leave\", \"parental leave\"]}",
+    "input_tokens": 1471,
+    "output_tokens": 50,
+    "llm_seconds": 1.329,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "100": {
+    "grade": {
+      "enough": false,
+      "missing": "The provided text does not contain any regulations regarding the privacy of employee communications or the employer's right to monitor electronic correspondence on company devices.",
+      "legal_terms": [
+        "privacy of correspondence",
+        "electronic monitoring",
+        "workplace privacy",
+        "personal data protection"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The provided text does not contain any regulations regarding the privacy of employee communications or the employer's right to monitor electronic correspondence on company devices.\", \"legal_terms\": [\"privacy of correspondence\", \"electronic monitoring\", \"workplace privacy\", \"personal data protection\"]}",
+    "input_tokens": 3910,
+    "output_tokens": 61,
+    "llm_seconds": 3.381,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "101": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3364,
+    "output_tokens": 16,
+    "llm_seconds": 183.597,
+    "wait_seconds": 60.005,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "102": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3300,
+    "output_tokens": 16,
+    "llm_seconds": 8.965,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "103": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2467,
+    "output_tokens": 16,
+    "llm_seconds": 7.422,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "104": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3022,
+    "output_tokens": 16,
+    "llm_seconds": 24.064,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "105": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4063,
+    "output_tokens": 16,
+    "llm_seconds": 17.45,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "106": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2345,
+    "output_tokens": 16,
+    "llm_seconds": 2.276,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "107": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2778,
+    "output_tokens": 16,
+    "llm_seconds": 2.542,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "108": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3956,
+    "output_tokens": 16,
+    "llm_seconds": 1.012,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "109": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3549,
+    "output_tokens": 16,
+    "llm_seconds": 1.785,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "110": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3777,
+    "output_tokens": 16,
+    "llm_seconds": 16.858,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "111": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3055,
+    "output_tokens": 16,
+    "llm_seconds": 2.035,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "112": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3290,
+    "output_tokens": 16,
+    "llm_seconds": 1.341,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "113": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2041,
+    "output_tokens": 16,
+    "llm_seconds": 2.43,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "114": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3215,
+    "output_tokens": 16,
+    "llm_seconds": 4.073,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "115": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4154,
+    "output_tokens": 16,
+    "llm_seconds": 1.862,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "116": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4726,
+    "output_tokens": 16,
+    "llm_seconds": 66.273,
+    "wait_seconds": 60.003,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "117": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3441,
+    "output_tokens": 16,
+    "llm_seconds": 2.612,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "118": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3965,
+    "output_tokens": 16,
+    "llm_seconds": 2.349,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "119": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 4001,
+    "output_tokens": 16,
+    "llm_seconds": 4.655,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "120": {
+    "grade": {
+      "enough": false,
+      "missing": "The rule specifying the mechanism for transferring a case or identifying the competent authority when a complaint is rejected as outside the jurisdiction of a specific office.",
+      "legal_terms": [
+        "jurisdiction",
+        "competent authority",
+        "transfer of case",
+        "legal recourse"
+      ],
+      "readable": true
+    },
+    "reply": "{\"enough\": false, \"missing\": \"The rule specifying the mechanism for transferring a case or identifying the competent authority when a complaint is rejected as outside the jurisdiction of a specific office.\", \"legal_terms\": [\"jurisdiction\", \"competent authority\", \"transfer of case\", \"legal recourse\"]}",
+    "input_tokens": 3502,
+    "output_tokens": 60,
+    "llm_seconds": 2.967,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "121": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2929,
+    "output_tokens": 16,
+    "llm_seconds": 2.341,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "122": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3847,
+    "output_tokens": 16,
+    "llm_seconds": 3.325,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "123": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 2813,
+    "output_tokens": 16,
+    "llm_seconds": 3.061,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "124": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3805,
+    "output_tokens": 16,
+    "llm_seconds": 3.133,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "125": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3728,
+    "output_tokens": 16,
+    "llm_seconds": 1.636,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  },
+  "126": {
+    "grade": {
+      "enough": true,
+      "missing": "",
+      "legal_terms": [],
+      "readable": true
+    },
+    "reply": "{\"enough\": true, \"missing\": \"\", \"legal_terms\": []}",
+    "input_tokens": 3870,
+    "output_tokens": 16,
+    "llm_seconds": 2.179,
+    "wait_seconds": 0.0,
+    "from_cache": false,
+    "git_commit": "c6dd3c0",
+    "date": "2026-12-24"
+  }
+}
