@@ -1526,3 +1526,35 @@ No-answer questions: both signals flag all of them (25/25, 20/20), so every no-a
 **Interview version:**
 I scored the agent's trigger as a classifier before building the loop: an LLM grader caught 5 of 8 bad piles, the free "did it refuse?" signal caught 4, but half of the grader's flags were false alarms on correct answers.
 I chose the free refusal trigger: a grader call on every question makes the agent as expensive as always rewriting, so it could never win on cost.
+
+## Step 35: Do the grader's legal terms find the missing sections? (Stage 4.3a, 25 Dec 2026)
+
+**What:** a free check before any rewrite call. For every question the grader flagged, its saved `legal_terms` became a second search query. Both queries run the normal search (fast search, top 50 to the reranker, RRF), and their two rankings are fused with RRF again (k = 60, equal weights). We measure whether the gold gets into the 50 reranker candidates, and into the top 10. Code: `Retriever.search_many`, `fuse_hit_lists`, `src/rewrite_queries.py check ... second=terms`. With one query the new search gives exactly the old numbers (Labour 0.970 / 0.791, Constitution 0.960 / 0.780).
+
+**Results (answerable questions with a second query: Labour 6, Constitution 4):**
+
+| Law | Search | All gold in the candidates | Recall@10 | MRR |
+|---|---|---|---|---|
+| Labour (101) | question alone | 98 | 0.970 | 0.791 |
+| | question + terms | 101 | 0.980 | 0.801 |
+| Constitution (88) | question alone | 84 | 0.960 | 0.780 |
+| | question + terms | 86 | 0.972 | 0.786 |
+
+| Target | Gold in candidates | Gold in top 10 |
+|---|---|---|
+| Labour 83 ("coercion, duress, ...") | yes (was no) | no |
+| Labour 94 | yes (was no) | no |
+| Labour 120 | yes (was no) | **yes** (rank 7) |
+| Constitution 7 ("right to health") | yes (was no) | **yes** (rank 5) |
+| Constitution 13 ("Right to information") | yes (was no) | no |
+
+Nothing got worse: no question lost a gold section, no first gold ranked lower. The false flags 30, 87 and 15 even ranked their gold higher.
+
+**What we learned:**
+- **Finding is not the same as ranking.** A second query brought all 5 targets into the candidates, even row 83 with the "wrong" term "coercion". But with equal-weight RRF a section found by only one of the two queries gets half the score of one both queries agree on, so 3 of 5 stayed below rank 10.
+- **Row 13 had the "right" term and still missed the top 10**, while row 83 had a "wrong" term and still reached the candidates. Whether a term is right by a lawyer's reading does not predict what the search does; only measuring does.
+- These terms exist only for flagged questions, and the grader is no longer the trigger, so this is a measurement, not a method we will ship. It predicts that a rewrite can find the targets; the ranking step is where the gain may be lost.
+
+**Interview version:**
+Before paying for rewrites I tested free hints from a saved run: a second query brought all five missing sections into the reranker's candidates, but only two into the top 10.
+So the risk is no longer "can we find it" but "does the fusion rank it high enough".
