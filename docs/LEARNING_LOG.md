@@ -1493,3 +1493,32 @@ They are measured before building the loop: the grader runs once on the saved St
 **Interview version:**
 Before building an agent I checked where the misses happen: all five were in the first-stage search, so the agent's job is to rewrite the query, not to rerank.
 I measure the agent's trigger as a classifier first, and fixed the rule for keeping the agent before running it.
+
+## Step 34: Measuring the retry trigger: grader vs refusal (Stage 4.2, 25 Dec 2026)
+
+**What:** the grader read every saved Stage 3 pile once (Labour 126 + Constitution 108 = 234 calls, run by Ayush) and said whether the 10 sections are "enough" to answer. We scored it as a classifier for "the pile lacks a gold section", next to the free signal "the saved answer is a refusal". Truth comes from the gold labels; the grader never sees them.
+
+**Results (answerable questions):**
+
+| Law | Piles lacking gold | Signal | Flagged | Precision | Recall | Wrong flags | Missed |
+|---|---|---|---|---|---|---|---|
+| Labour (101) | 83, 94, 120 | Grader | 6 | 0.50 | 1.00 | 30, 73, 87 | none |
+| | | Refusal | 2 | 1.00 | 0.67 | none | 120 |
+| Constitution (88) | 7, 13, 35, 45, 59 | Grader | 4 | 0.50 | 0.40 | 15, 76 | 35, 45, 59 |
+| | | Refusal | 2 | 1.00 | 0.40 | none | 35, 45, 59 |
+| Both together (189) | 8 | Grader | 10 | 0.50 | **5/8 = 0.63** | 5 | 3 |
+| | | Refusal | 4 | 1.00 | 4/8 = 0.50 | 0 | 4 |
+
+No-answer questions: both signals flag all of them (25/25, 20/20), so every no-answer question will get a retry with either trigger. Grader cost: about 3,400 (Labour) and 4,100 (Constitution) input tokens per question, about the same as the answer itself, so it roughly doubles the calls and the cost per question.
+
+**Decision (by the rule fixed in 4.2):** the **grader** is the trigger. Its recall is higher (5 of 8 vs 4 of 8; 5 of 5 targets vs 4 of 5), so this is not a tie. The one question only the grader catches is row 120, the harmful one (a confident answer built on the wrong rule). A refusal signal can never catch that kind of answer, because it only fires when the model refuses. The cost (one extra call per question, about +1.3 s at p50) is judged acceptable for now; the decision rule in 4.7 still checks it (Labour p95 under 10 s, fewer calls than always-on rewrite).
+
+**This is a close call.** It rests on one question. The price: 5 wrong flags, and all 5 are correct, cited answers (30, 73, 87, 15, 76). Each of them would get a retry, and the rule "no previously correct answer worse" applies to them. On row 76 the grader even named the deciding clause (Article 105(1)) and still said "not enough": it is too strict, not blind.
+
+**Problems seen:**
+- **Neither signal catches a partly missing multi question** (Constitution 35, 45, 59). One gold section is in the pile, the answer uses it, and the grader says "enough". These are not Stage 4 targets; noted as a known limit.
+- **The grader's legal terms are guesses from general legal vocabulary, not from the Act.** Right for 7 ("right to health") and 13 ("Right to information"), wrong for 83 ("coercion", "duress" instead of "forced labour"). The rewrite step must not trust them blindly.
+
+**Interview version:**
+I scored the agent's trigger as a classifier before building the loop: an LLM grader caught 5 of 8 bad piles, the free "did it refuse?" signal caught 4, but half of the grader's flags were false alarms.
+I chose the grader because the one extra miss it caught was a confident wrong answer, which a refusal check can never see.
