@@ -1,0 +1,86 @@
+{
+ "H01": {
+  "id": "120",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_stage3",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H02": {
+  "id": "120",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H03": {
+  "id": "48",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H04": {
+  "id": "94",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_stage3",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H05": {
+  "id": "83",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H06": {
+  "id": "22",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_stage3",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H07": {
+  "id": "78",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H08": {
+  "id": "94",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H09": {
+  "id": "111",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_stage3",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H10": {
+  "id": "48",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_stage3",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H11": {
+  "id": "78",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_stage3",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H12": {
+  "id": "22",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H13": {
+  "id": "111",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H14": {
+  "id": "83",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_stage3",
+  "open_label": "",
+  "slot": "A"
+ }
+}

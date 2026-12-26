@@ -1,0 +1,110 @@
+{
+ "H01": {
+  "id": "82",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite_constitution",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H02": {
+  "id": "52",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H03": {
+  "id": "59",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite_constitution",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H04": {
+  "id": "52",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite_constitution",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H05": {
+  "id": "13",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite_constitution",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H06": {
+  "id": "7",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H07": {
+  "id": "84",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite_constitution",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H08": {
+  "id": "84",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H09": {
+  "id": "31",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite_constitution",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H10": {
+  "id": "7",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite_constitution",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H11": {
+  "id": "82",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H12": {
+  "id": "83",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite_constitution",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H13": {
+  "id": "31",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H14": {
+  "id": "93",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H15": {
+  "id": "93",
+  "run": "answers_gemini-3.1-flash-lite_top10_rewrite_constitution",
+  "open_label": "",
+  "slot": "B"
+ },
+ "H16": {
+  "id": "59",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H17": {
+  "id": "13",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "",
+  "slot": "A"
+ },
+ "H18": {
+  "id": "83",
+  "run": "answers_gemini-3.1-flash-lite_top10_rrf_constitution_complete",
+  "open_label": "",
+  "slot": "A"
+ }
+}

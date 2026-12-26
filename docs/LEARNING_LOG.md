@@ -1711,3 +1711,34 @@ Otherwise the current pipeline stays the default and always-on rewrite stays an 
 **Why fix it first:** with the numbers in front of us, a p95 of 10.4 s could feel "close enough". Writing the rule first removes that choice.
 
 **Problem (26 Dec):** the first `rewrite_live` run crashed before any Gemini call. Its warm-up searched in dry mode, which `rewrite_live` refuses (it cannot rewrite without Gemini). My tests checked the mode, but not the warm-up step that runs before it. **Fix:** the warm-up moved into `Pipeline.warm_up`: it never calls the LLM, and for `rewrite_live` it warms up both searches with a made-up rewrite. A test now warms up every answer mode with an LLM that fails if called, and the real warm-up was run once with the real models and no Gemini client. **Lesson:** test the whole path a run takes, setup steps included, not just the new function.
+
+## Step 42: Always-on rewrite fails its rule; the current pipeline stays the default (Stage 4.7, 26 Dec 2026)
+
+**Hidden relabel (Ayush, 26 Dec):** 16 questions, both answers each (baseline and always-on rewrite), mixed in a fixed random order, run not shown.
+
+| Law | Better with rewrite | Worse with rewrite | Harmful in both versions |
+|---|---|---|---|
+| Labour (7) | 83 (Wrong refusal → Correct), 120 (Faithful but wrong → Correct) | none by rank | **78** (Unsupported claim → Wrong) |
+| Constitution (9) | 7 (Wrong refusal → Correct) | **82** (Correct → Partly correct) | **59** (Wrong → Unsupported claim) |
+
+Unchanged in rank: Labour 22, 48, 94, 111; Constitution 13, 31, 52, 83, 84, 93.
+
+**The three answers, checked against the law text:**
+- **Constitution 82 (worse):** Article 232(3) lets the President *warn* a Provincial Council of Ministers, suspend it and the Provincial Assembly for up to six months, or dissolve them. The baseline gave all three; the rewrite answer left out "warn" (and added 232(7), which is correct). Everything it says is true; one option is missing.
+- **Labour 78 (harmful in both):** the baseline said "an employer (or their representative)" commits an unfair labour practice by assaulting a labour; Section 92(2)(g) says only "any employer", so "(or their representative)" is unsupported. The rewrite answer dropped that, but added "The Labour Office may conduct an inquiry into such complaints and issue necessary orders [Section 163]". Section 163(1)(f), the power to give orders on unfair labour practices, belongs to the **Department**; the Office's powers in 163(2) do not include it. So it sends the worker to the wrong authority: Wrong.
+- **Constitution 59 (harmful in both):** in Article 133(2), the condition "for which no other remedy has been provided ... or ... inadequate or ineffective" belongs to "any other legal right", not to fundamental rights. The baseline said the Supreme Court's power "applies if no other remedy has been provided", which wrongly limits fundamental-rights petitions: Wrong. The rewrite answer softened it ("particularly in cases where ...") but still tied the condition to fundamental rights, and said "Any citizen of Nepal may file a petition ... for the enforcement of fundamental rights [Article 133(2)]": "any citizen" is from 133(1), which is about having laws declared void. Unsupported claim.
+
+**Decision by the rule fixed in Step 41:** condition 1 says no answer may be worse and none harmful. Constitution 82 is worse, and Labour 78 and Constitution 59 are harmful in the rewrite run. **Always-on rewrite does not become the default; it stays an option. The current pipeline stays the default.** The latency condition no longer decides anything.
+
+**A finding about the current default:** the baseline answers of Labour 78 and Constitution 59 are harmful too, and neither had been hand-labelled before (the Stage 3 and option B runs were only sampled). The default pipeline therefore has at least two harmful answers on the dev sets that the automatic metrics scored as fully cited. Both are misreadings of a correctly retrieved section (one added word, one condition attached to the wrong noun), not retrieval misses, so the fix belongs to the answer prompt, not to Stage 4.
+
+**Live timing run (partial, still running at the time of writing):** 93 of 126 Labour questions, all plugged in with Low Power Mode off (saved per answer), cache off. End to end p50 5.7 s; p95 123.7 s, dominated by Gemini calls that hung until the 120 s limit (17 of 93 questions over 10 s). Retrieval p50 3.0 s / p95 3.8 s, rewrite call p50 1.0 s, answer call p50 1.1 s. Not used for the decision.
+
+**What we learned:**
+- A rule that says "none harmful" catches harm that was already there. Both harmful answers were also in the baseline; the comparison was only the first time anyone read them.
+- Rewriting helps retrieval but adds a second source of drift: the answers change wording, and a changed answer can lose a part (82) or gain a wrong extra (78).
+- Hand-labelling changed answers in hiding found what the "cited" metric could not: all three of these answers cite their gold section.
+
+**Interview version:**
+Always-on rewrite fixed 3 of 5 retrieval misses, but a hidden relabel found one answer that got worse and two harmful ones, so by the rule fixed in advance it stayed optional.
+The same relabel showed two harmful answers in the current default that no metric had flagged, both misreadings of the right section, which points the next fix at the answer prompt.
