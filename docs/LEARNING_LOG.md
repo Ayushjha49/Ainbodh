@@ -1636,3 +1636,26 @@ The baseline here matches the Stage 3 run (Labour retrieval p50 1.79 s then), so
 **Interview version:**
 Always rewriting the question fixed 3 of 5 target misses, raised cited to 0.99 (Labour) and 0.97 (Constitution) and kept every no-answer question refused.
 Its price is time: two searches plus an extra LLM call on every question, which the agent should avoid by rewriting only after a refusal.
+
+## Step 39: The agent built, and its cost predicted for free (Stage 4.5, 26 Dec 2026)
+
+**Decisions (Ayush, 26 Dec):**
+- The second rewrite sees only the question and the earlier rewrite, with the rule "use different legal words than before"; never the pile or the refusal's "nearest sections" line. Its prompt also says that a search with the earlier rewrite did not find the answer.
+- The 16 answers of 4.4 whose citations or outcome changed (Labour 22, 48, 78, 83, 94, 111, 120; Constitution 7, 13, 31, 52, 59, 82, 83, 84, 93) are hand-labelled with a hidden relabel against their baselines (new `pairs` mode of `label_faithfulness.py`; `reveal` says per question: better, same or worse).
+- **Row 94 (Labour, always-on rewrite): Partly correct, not harmful** (Ayush): a true quote of 2(m) and no real answer, like row 8.
+- "Worse" is fixed before labelling: Correct & supported (or Correct refusal) > Partly correct > Wrong refusal > any harmful label.
+
+**What was built:** `agent.run_agent` (plain loop): answer with the normal search; if the answer is a refusal or mixed, rewrite (first: the 4.3 prompt; second: the new prompt), search with the question and all rewrites (RRF), answer again; at most 2 rewrites; it stops early when a rewrite is unreadable or repeats the question or an earlier rewrite. Every step goes into a trace (query, pile, answer, seconds, tokens, cache). Totals in the saved answer cover all calls. `eval_answers.py ... agent` runs it; `subset=build` runs the 20 build questions (5 targets, Constitution multis 35, 45, 50, 59, and 6 no-answer + 5 other questions drawn with a fixed seed). 7 fake-LLM tests cover each path. Also `src/time_retrieval.py`: times both searches without Gemini and prints the power state.
+
+**Free prediction of the cost:** a script walked the loop using only the response cache (a miss = a real call, worst case assumed). Every first answer, first rewrite and first retry was found in the cache, which also proves the agent rebuilds exactly the baseline and 4.4 prompts. Only the second round needs real calls:
+
+| Run | Loop calls | Real calls (cache on) |
+|---|---|---|
+| Build subset (20) | 56 | 16 (8 questions x second rewrite + answer) |
+| Full dev sets (234) | 426 (Labour 232, Constitution 194) | 94 |
+
+Calls per question in the full run: 1.84 (Labour), 1.80 (Constitution), against 2 for always-on rewrite. Prediction from saved answers: the first retry fixes Labour 83 and Constitution 7; Labour 94 and Constitution 13 reach the second round, where a fix is needed to reach 3 of 5 targets (Labour 120 is answered at once, so the refusal trigger never retries it). All 45 no-answer questions reach the second round.
+
+**Interview version:**
+I built the agent as a plain loop with a trace per step, and predicted its cost for free by replaying it against the response cache: 1.8 calls per question on average, against 2 for always rewriting.
+The cache replay also proved the agent's first passes are byte-identical to the baseline prompts.
