@@ -1,0 +1,236 @@
+# Stage 4.8: the ONE run of the system on the blind Labour Half A questions (19 Gemini calls).
+#
+# Usage:
+#   python src/blind_half_a.py check   free: only checks that the labels are finished (no models, no Gemini)
+#   python src/blind_half_a.py run     the one real run
+#
+# Rules it enforces:
+# - It refuses to run until every row of eval/blind/labour_half_a_labels.csv is labelled
+#   (same checks as the Constitution weight check), and until that file is committed,
+#   so the labels are fixed in git before any answer is seen.
+# - Half A is run once. The answers go to eval/blind/answers_half_a.json, saved after each one.
+#   If the run stops part way (quota, timeout), "run" again finishes only the missing questions.
+#   Once all 19 are answered it never calls Gemini again: it only prints the saved summary.
+# - It uses the current default pipeline: Labour filter, rrf, default rules, top 10, cache off.
+# - It prints only writer, line and numbers, never a question or an answer.
+# Half B is never read here.
+
+import csv
+import datetime
+import json
+import os
+import subprocess
+import sys
+
+import blind_weight_check
+import config
+import corpus
+import metrics
+
+LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "labour_half_a_labels.csv")
+ANSWERS_PATH = os.path.join(config.EVAL_DIR, "blind", "answers_half_a.json")
+ACT = "labour"
+MODE = "rrf"
+
+
+def row_key(row):
+    # "A:13" = writer A, line 13
+    return row["writer"] + ":" + row["line"]
+
+
+def load_labels(path):
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def load_answers(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_answers(path, answers):
+    temporary = path + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as f:
+        json.dump(answers, f, indent=2, ensure_ascii=False)
+    os.replace(temporary, path)
+
+
+def still_to_run(rows, answers):
+    todo = []
+    for row in rows:
+        if row_key(row) not in answers:
+            todo.append(row)
+    return todo
+
+
+def labels_changed_since_run(rows, answers):
+    # Keys whose type or gold in the labels file differs from what was saved with the answer
+    changed = []
+    for row in rows:
+        key = row_key(row)
+        if key not in answers:
+            continue
+        gold = corpus.gold_text_for_results(row["gold_sections"], ACT, ACT)
+        if answers[key]["type"] != row["type"].strip() or answers[key]["gold"] != gold:
+            changed.append(key)
+    return changed
+
+
+def git_output(arguments):
+    return subprocess.run(["git"] + arguments, capture_output=True, text=True, cwd=config.PROJECT_DIR).stdout.strip()
+
+
+def run_info(system):
+    changes = git_output(["status", "--porcelain", "src", "data", LABELS_PATH])
+    return {
+        "git_commit": git_output(["rev-parse", "--short", "HEAD"]),
+        "uncommitted_changes": changes != "",
+        "model": config.LLM_MODEL_NAME,
+        "mode": MODE,
+        "top_k": config.TOP_K,
+        "rules": system.rule_set,
+        "rerank_weight": system.retriever.rerank_weight,
+        "act_filter": ACT,
+        "use_cache": False,
+        "date": datetime.date.today().isoformat(),
+    }
+
+
+def run_questions(system, todo, answers, path, run, say, power_state=None):
+    # Answers each row in todo, saving after each one. Stops at the first failure.
+    # Returns how many were answered in this call.
+    answered = 0
+    for row in todo:
+        key = row_key(row)
+        try:
+            output = system.answer_question(row["question"], MODE, config.TOP_K)
+        except Exception as error:
+            say("")
+            say("Stopped at writer " + row["writer"] + " line " + row["line"] + " because the LLM call failed:")
+            say(str(error))
+            say("Run 'python src/blind_half_a.py run' again later: it continues with the missing questions only.")
+            break
+        item = {
+            "writer": row["writer"],
+            "line": row["line"],
+            "question": row["question"],
+            "type": row["type"].strip(),
+            "gold": corpus.gold_text_for_results(row["gold_sections"], ACT, ACT),
+            "act_filter": ACT,
+            "retrieved": output["retrieved"],
+            "answer": output["answer"],
+            "prompt_words": output["prompt_words"],
+            "input_tokens": output["input_tokens"],
+            "output_tokens": output["output_tokens"],
+            "thinking_tokens": output["thinking_tokens"],
+            "search_seconds": round(output["search_seconds"], 3),
+            "rerank_seconds": round(output["rerank_seconds"], 3),
+            "retrieve_seconds": round(output["retrieve_seconds"], 3),
+            "llm_seconds": round(output["llm_seconds"], 3),
+            "wait_seconds": round(output["wait_seconds"], 3),
+            "from_cache": output["from_cache"],
+            "run": run,
+        }
+        if power_state is not None:
+            item["power"] = power_state()
+        answers[key] = item
+        save_answers(path, answers)
+        answered = answered + 1
+        say("answered " + str(len(answers)) + " | writer " + row["writer"] + " line " + row["line"])
+    return answered
+
+
+def summary_lines(rows, answers):
+    # Numbers only: never a question or an answer
+    scores = []
+    review = []
+    for row in rows:
+        key = row_key(row)
+        if key not in answers:
+            continue
+        scores.append((key, metrics.score_answer(answers[key])))
+        if metrics.needs_review(answers[key]):
+            review.append(key)
+    summary = metrics.summarize_scores(scores)
+    lines = []
+    lines.append("Blind Labour Half A: " + str(len(scores)) + " of " + str(len(rows)) + " answered"
+                 + " | answerable: " + str(summary["answerable"])
+                 + " | not answered by the Act: " + str(summary["no_answer_total"]))
+    if summary["answerable"] > 0:
+        lines.append("Gold in pile: " + str(round(summary["in_pile"], 3))
+                     + " | cited: " + str(round(summary["cited"], 3))
+                     + " | MRR: " + str(round(summary["mrr"], 3)))
+    lines.append("Wrongly refused: " + (", ".join(summary["wrong_refusals"]) or "none"))
+    lines.append("Not in the Act, refused: " + str(summary["no_answer_refused"]) + " of " + str(summary["no_answer_total"])
+                 + (" | answered anyway: " + ", ".join(summary["no_answer_answered"]) if summary["no_answer_answered"] else ""))
+    lines.append("Needs a human look (answer without every gold cited, or answers a no-answer question): "
+                 + (", ".join(review) or "none"))
+    items = []
+    for key, score in scores:
+        if not answers[key]["from_cache"]:
+            items.append(answers[key])
+    if len(items) > 0:
+        speed = metrics.latency_and_tokens(items)
+        total = speed["seconds"]["total"]
+        lines.append("Latency without retry waits: p50 " + str(total["p50"]) + " s | p95 " + str(total["p95"]) + " s"
+                     + " (" + str(speed["skipped_for_waits"]) + " skipped for waits)")
+    return lines
+
+
+def main(arguments):
+    if len(arguments) != 1 or arguments[0] not in ["check", "run"]:
+        raise SystemExit("Usage: python src/blind_half_a.py check | run")
+    rows = load_labels(LABELS_PATH)
+    pieces, vectors, section_by_key = corpus.load_act_data(ACT)
+    problems = blind_weight_check.check_labels(rows, section_by_key, ACT)
+    if len(problems) > 0:
+        print("Not ready:", len(problems), "problem(s) in", len(rows), "rows. Finish the labels first.")
+        for problem in problems:
+            print("  ", problem)
+        sys.exit(1)
+    answerable = 0
+    for row in rows:
+        if row["type"].strip() != "not_in_act":
+            answerable = answerable + 1
+    print("Labels ready:", len(rows), "questions |", answerable, "answerable |", len(rows) - answerable, "not in the Act")
+
+    answers = load_answers(ANSWERS_PATH)
+    changed = labels_changed_since_run(rows, answers)
+    if len(changed) > 0:
+        print("WARNING: labels changed after these answers were saved:", ", ".join(changed))
+        print("The summary below uses the labels saved with the answers.")
+    todo = still_to_run(rows, answers)
+
+    if arguments[0] == "check":
+        if git_output(["status", "--porcelain", LABELS_PATH]) != "":
+            print("The labels file has uncommitted changes: commit it before 'run'.")
+        print("Already answered:", len(answers), "| still to run:", len(todo), "(Gemini calls)")
+        return
+
+    if len(todo) == 0:
+        print("Half A has already been run once (" + str(len(answers)) + " answers in " + ANSWERS_PATH + ").")
+        print("It is never run again. Saved results:")
+        for line in summary_lines(rows, answers):
+            print(line)
+        return
+    if git_output(["status", "--porcelain", LABELS_PATH]) != "":
+        raise SystemExit("Commit " + LABELS_PATH + " first, so the labels are fixed before any answer is seen.")
+
+    # Loaded only for a real run, so "check" never needs the models or the key
+    import pipeline
+    import time_retrieval
+    print("The one run of Half A:", len(todo), "Gemini calls (" + str(len(answers)) + " already answered). Cache off.")
+    system = pipeline.load_pipeline(MODE, config.LLM_MODEL_NAME, use_cache=False, act_filter=ACT,
+                                    timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
+                                    timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
+    system.warm_up(MODE, config.TOP_K)
+    run_questions(system, todo, answers, ANSWERS_PATH, run_info(system), print, time_retrieval.power_state)
+    print("")
+    for line in summary_lines(rows, answers):
+        print(line)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

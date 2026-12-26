@@ -24,8 +24,9 @@ LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "constitution_labels.csv")
 TYPES = ["single", "multi", "not_in_act"]
 
 
-def check_labels(rows, section_by_key):
+def check_labels(rows, section_by_key, act_id="constitution"):
     # Returns a list of problems (empty = ready). Never includes question text.
+    # Also used by blind_half_a.py for the Labour Act (act_id="labour").
     problems = []
     for row in rows:
         where = "writer " + row["writer"] + " line " + row["line"]
@@ -40,11 +41,14 @@ def check_labels(rows, section_by_key):
             if gold == "":
                 problems.append(where + ": " + kind + " but no gold")
                 continue
-            for group in corpus.gold_key_groups(gold, "constitution", "constitution"):
+            for group in corpus.gold_key_groups(gold, act_id, act_id):
                 for key in group:
                     if key not in section_by_key:
-                        problems.append(where + ": gold '" + key + "' is not an Article, Schedule or the Preamble")
-            groups = corpus.gold_key_groups(gold, "constitution", "constitution")
+                        if act_id == "labour":
+                            problems.append(where + ": gold '" + key + "' is not a Labour Act section")
+                        else:
+                            problems.append(where + ": gold '" + key + "' is not an Article, Schedule or the Preamble")
+            groups = corpus.gold_key_groups(gold, act_id, act_id)
             if kind == "single" and len(groups) != 1:
                 problems.append(where + ": single but the gold has " + str(len(groups)) + " groups")
             if kind == "multi" and len(groups) < 2:
