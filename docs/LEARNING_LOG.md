@@ -1620,6 +1620,19 @@ A shell quoting slip once turned a dry run into real API calls; now every "free"
 
 **Latency (not comparable with the baseline):** retrieval p50 5.2 s against 1.8 s (two searches; the reranker runs twice), Gemini answer p50 1.3 s, plus the rewrite call p50 about 1.0 s. Total with the rewrite: Labour p50 about 8.9 s, p95 about 35 s (timed-out tries included); over the 10 s p95 target. The laptop was on battery in Low Power Mode when checked after the run, so part of the slowdown may be the power state. A plugged-in timing run is needed before any latency claim.
 
+**Correction (26 Dec): the 4.4 latency numbers above are unreliable; do not use them.** The run's power state was not recorded, the laptop was on battery in Low Power Mode right after it, and some calls had timed-out tries. A fair re-measurement of retrieval only (free dry run, no Gemini client): plugged in, Low Power Mode off (checked before and after), both modes in the same session, alternating per question (baseline search, then rewrite search) so both see the same machine state:
+
+| Law | Mode | Fast search p50 / p95 | Reranker p50 / p95 | Retrieval p50 / p95 |
+|---|---|---|---|---|
+| Labour (126) | baseline (rrf) | 0.01 / 0.01 s | 1.72 / 2.49 s | 1.74 / 2.51 s |
+| | rewrite (2 queries) | 0.02 / 0.03 s | 3.46 / 4.87 s | **3.48 / 4.89 s** |
+| Constitution (108) | baseline (rrf) | 0.01 / 0.01 s | 1.53 / 2.54 s | 1.54 / 2.56 s |
+| | rewrite (2 queries) | 0.02 / 0.03 s | 3.60 / 5.75 s | **3.62 / 5.78 s** |
+
+The baseline here matches the Stage 3 run (Labour retrieval p50 1.79 s then), so the conditions are comparable. Rewrite mode doubles retrieval, as expected: the reranker reads 50 pieces for each of the two queries. The rest of the cost is the extra Gemini call (rewrite p50 about 1.0 s). End-to-end p95 for always-on rewrite is not known yet: percentiles cannot be added, so it needs a real run with the cache off, plugged in.
+
+**Lesson:** record the power state with every timed run; a timing that cannot be tied to its conditions is not a result.
+
 **Interview version:**
 Always rewriting the question fixed 3 of 5 target misses, raised cited to 0.99 (Labour) and 0.97 (Constitution) and kept every no-answer question refused.
 Its price is time: two searches plus an extra LLM call on every question, which the agent should avoid by rewriting only after a refusal.
