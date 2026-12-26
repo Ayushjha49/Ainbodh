@@ -342,6 +342,35 @@ Reported, without a threshold: answer words, output tokens, cost per 1,000 quest
 
 **Not in this experiment:** the Constitution. Row 59 came from the Constitution's own rules (option B), so a Labour change cannot fix it. If `careful` wins, its winning sentences are ported to the Constitution rules as a separate experiment later, with the same design (Ayush, 26 Dec).
 
+### Proposed: question kinds — 27 Dec 2026, NOT approved, NOT built
+
+**Why:** labelling the blind Constitution questions showed many real questions are opinions, personal situations, or about other countries' laws (log Step 46). Today the system can only answer or refuse, and the dev sets hardly contain such questions.
+
+**(1) A `kind` column in the blind labels.** One value per question, decided by reading the question only (like `type`, never with the system):
+
+| kind | Meaning | Example shape |
+|---|---|---|
+| `general` | what the law says, in general | "Can the police hold someone without telling them why?" |
+| `personal` | the user's own case; the outcome depends on facts the law cannot know | "My boss did X to me, can I ...?" |
+| `opinion` | asks for a judgement or a view | "Is this rule fair?", "Should Nepal ...?" |
+| `foreign` | about another country's law, or a comparison | "Is it the same in India?" |
+| `other` | none of these | |
+
+`kind` is separate from `type` (single / multi / not_in_act): a personal question can be single, an opinion is usually not_in_act. Cost: one more command in `label_blind.py` (`kind personal`), one more check in `check_labels`, and every blind summary also printed per kind (Recall@10, cited, refusals). Best done **before Ayush labels Half A**, so Half A and the 37 Constitution questions are labelled in one pass and Half A's single run can already be broken down by kind.
+
+**(2) Ainbodh answers each kind in its own way.** Recommended design: **inside the existing answer call**, not a separate classifier call, because a second call doubles the Gemini calls and the hanging-call risk (Step 44), and a keyword classifier would be brittle on real wording.
+- The answer prompt gets one new block: decide the kind, then answer in that shape. Rules use fixed sentences, so code and tests can recognise them, like the refusal sentences:
+  - `general`: as today.
+  - `personal`: give the general rule with citations, then a fixed caveat: "Whether this applies to you depends on facts the law cannot check; for your own case, ask a lawyer or the relevant office."
+  - `foreign`: a fixed sentence "Ainbodh covers only Nepal's laws; it cannot say what another country's law says.", followed by what Nepal's law says if the sections answer that part.
+  - `opinion`: a polite fixed sentence "Ainbodh does not give opinions on whether the law is good or fair.", followed by what the law says on the topic if the sections answer it, else the refusal sentence.
+- `metrics`: new detectors for the three sentences; the caveat is not a refusal, the opinion line alone is a refusal-like answer; citation checks unchanged.
+- Web app: `/ask` returns `kind`; the page shows a caveat note (personal), a "Nepal only" note (foreign), the calm refusal card (opinion).
+
+**Evaluated as an experiment, like `careful`:** a new rule set (`kinds`), default unchanged until it passes. Needs dev questions of each kind (written by reading the law and imagining users, never from `eval/blind/`), a rule fixed before the run (e.g. kind recognised on most dev questions of each kind; Labour and Constitution cited and refusals not worse; hidden relabel: no answer worse, none harmful), and it runs **after** the `careful` experiment, so each change is measured alone (both touch the answer rules).
+
+**Open for Ayush:** approve the kind list (merge `other` into `general`? add `practical`: forms, fees, offices, which the Acts rarely cover?); whether to add the column before labelling Half A.
+
 **Decision rule (fixed 24 Dec 2026, before any agent run; Ayush).** The agent becomes the default only if ALL of these hold on the full dev sets, against the baselines above:
 1. It fixes **at least 3 of the 5 targets** (the gold is found and the answer is no longer a wrong refusal or a harmful answer).
 2. No-answer questions stay refused: **25 / 25** (Labour) and **20 / 20** (Constitution).
@@ -595,3 +624,5 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-26 | **Labour prompt experiment: rule fixed (Ayush), before any run.** One combined variant (`careful`, new rule 4), stated up front; split later only if it fails. Decision rule confirmed as written (more Correct & supported in the hidden relabel of 16; no answer worse and none harmful; cited >= 0.970, 25/25 refusals, no new wrong refusals). Row 59: port to the Constitution later as its own experiment. Order: after the Stage 4 wrap-up. Ayush started labelling the 37 blind Constitution questions. | – | – |
 | 2026-12-26 | **Live rewrite timing run done (126 / 126, plugged in, Low Power Mode off, cache off).** End to end p50 5.75 s, p95 125.0 s; 11 of 252 calls hit the 120 s limit (13 questions over 100 s); without those 13 questions p95 is still 21.4 s. Fresh rewrites did not repeat the 4.4 fixes: rows 83 and 120 were wrongly refused again (gold rank 13 and 11 with the fresh rewrites, 10 and 9 with the saved ones, 59 and 39 without a rewrite). Hanging calls added to Stage 8 as a deployment risk. Log Step 44. | The 4.4 fixes sat at ranks 9-10, so one run of rewrites was not a stable result | Repeat a stochastic step before trusting a fix it makes |
 | 2026-12-27 | **Blind Constitution weight check (rule of 24 Dec): weight 2 NOT confirmed.** 37 blind questions labelled by Ayush by reading the law (610dd72; 29 answerable). Weight 1: Recall@10 0.736, MRR 0.586; weight 2: 0.730, 0.540. Constitution weight back to 1 (all filters 1). Dev set with weight 1: first 60 0.906 / 0.710, all 108 0.949 / 0.748. Out of date: the default Constitution Gemini run (`rrf_constitution_complete`, 107 of 108 prompts differ; re-run = 108 calls); stage3, rewrite and agent Constitution runs are history, not re-run. Finding: blind Recall@10 0.736 vs 0.906 / 0.949 on the dev set (more multi questions in the blind set, 48% vs 19%, explains part). Log Step 45. |
+| 2026-12-27 | **Half A tooling built (Ayush approved):** labels file (19 rows, made without printing questions), `label_blind.py labour`, `blind_half_a.py check | run` (refuses until labels are finished and committed; one run; resumes only missing questions). Constitution default re-run with weight 1 first (`tag=weight1`, 108 calls, Ayush). Slip: two Half A question texts (A 1, A 3) were printed while checking the split file's columns; nothing tuned on them. Log Step 46. |
+| 2026-12-27 | **Observation (Ayush): real questions are often opinions, personal situations, or about other countries' laws.** PROPOSED, not built: (1) a `kind` column in the blind labels (general / personal / opinion / foreign / other), labelled by reading the question only, so blind results can be broken down by kind; (2) a "question kinds" answer design (see Stage 4 section, "Proposed: question kinds"). Waiting for Ayush. |

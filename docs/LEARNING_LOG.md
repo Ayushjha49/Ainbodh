@@ -1841,3 +1841,25 @@ The dev questions were written while reading the law, so they lean on its words;
 **Interview version:**
 I tuned a reranker weight on my dev set and it fixed one question, but on 37 blind questions written by other people it lowered MRR, so by a rule fixed in advance I reverted it: it was overfitting.
 The blind set also showed that retrieval finds 74% of gold Articles on real wording, against 91–95% on my own questions, so dev numbers are an upper bound.
+
+## Step 46: Tools for the blind Labour Half A run, and what real questions look like (27 Dec 2026)
+
+**What:**
+- `eval/blind/labour_half_a_labels.csv`: the 19 Half A questions (writer A 4, B 7, C 3, D 5), made from `labour_split.csv` by a script that printed only counts. Half B is not in it.
+- `src/label_blind.py labour`: the same labelling helper for the Labour Act. "show", "search" and "gold" use the law being labelled; `labour N` / `lsearch WORD` and the new `article N` / `csearch WORD` always reach the Labour Act and the Constitution, so the other law can be checked too.
+- `src/blind_half_a.py check | run`: the one run of Half A (19 Gemini calls, current default pipeline, cache off). It refuses to run until every label is finished and the labels file is committed, so the labels are fixed in git before any answer is seen. It saves after each answer, finishes only the missing questions after a stop, and never calls Gemini again once all 19 are answered. It prints writer, line and numbers only. Tested with made-up rows and a fake pipeline.
+- In the same session the default Constitution run was repeated with weight 1 (`tag=weight1`, 108 calls, run by Ayush), so the README's end-to-end Constitution numbers match the current system.
+
+**A slip:** while checking the columns of `labour_split.csv`, I printed its first lines, which showed the text of two Half A questions (writer A lines 1 and 3). Nothing was tuned on them. From then on only headers and counts were printed.
+
+**Observation (Ayush, from labelling the 37 blind Constitution questions):** many real questions are not "what does the law say about X". They are:
+- opinions ("is this fair", "should Nepal ..."),
+- personal, situation-specific questions whose answer depends on facts the law cannot know,
+- about other countries' laws, or comparisons with them.
+The Constitution states general principles, so for these questions the right response is not a plain answer and not a plain refusal. The dev sets have almost none of them, because they were written while reading the law. This is a second reason, beside wording, why blind numbers are lower (Step 45).
+
+**Proposed (not built):** a question-kind column for the blind labels, and a design for Ainbodh to answer each kind in its own way (plan, 27 Dec rows).
+
+**Interview version:**
+Labelling real users' questions showed that many are opinions, personal situations or about other countries, which my dev set did not contain.
+So beyond retrieval, the system needs to recognise what kind of question it got: give the general rule with a caveat, say when another country's law applies, and decline opinions politely.
