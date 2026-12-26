@@ -342,9 +342,11 @@ Reported, without a threshold: answer words, output tokens, cost per 1,000 quest
 
 **Not in this experiment:** the Constitution. Row 59 came from the Constitution's own rules (option B), so a Labour change cannot fix it. If `careful` wins, its winning sentences are ported to the Constitution rules as a separate experiment later, with the same design (Ayush, 26 Dec).
 
-### Proposed: question kinds — 27 Dec 2026, NOT approved, NOT built
+### Question kinds — proposed 27 Dec 2026; part (1) approved and built the same day, part (2) NOT approved, NOT built
 
 **Why:** labelling the blind Constitution questions showed many real questions are opinions, personal situations, or about other countries' laws (log Step 46). Today the system can only answer or refuse, and the dev sets hardly contain such questions.
+
+**Decided (Ayush, 27 Dec):** kinds = general, personal, opinion, foreign, practical (forms, fees, offices), other. Column added before Half A is labelled; the 37 Constitution labels get kinds in a kind-only pass (`python src/label_blind.py kinds`: type, gold, answer and note locked). Built: `kind` command, kind required by `check_labels` and to finish a row, per-kind tables in `blind_half_a.py` and `blind_weight_check.py` (the latter decides nothing now; it only adds the per-kind table). Log Step 47.
 
 **(1) A `kind` column in the blind labels.** One value per question, decided by reading the question only (like `type`, never with the system):
 
@@ -626,3 +628,4 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-27 | **Blind Constitution weight check (rule of 24 Dec): weight 2 NOT confirmed.** 37 blind questions labelled by Ayush by reading the law (610dd72; 29 answerable). Weight 1: Recall@10 0.736, MRR 0.586; weight 2: 0.730, 0.540. Constitution weight back to 1 (all filters 1). Dev set with weight 1: first 60 0.906 / 0.710, all 108 0.949 / 0.748. Out of date: the default Constitution Gemini run (`rrf_constitution_complete`, 107 of 108 prompts differ; re-run = 108 calls); stage3, rewrite and agent Constitution runs are history, not re-run. Finding: blind Recall@10 0.736 vs 0.906 / 0.949 on the dev set (more multi questions in the blind set, 48% vs 19%, explains part). Log Step 45. |
 | 2026-12-27 | **Half A tooling built (Ayush approved):** labels file (19 rows, made without printing questions), `label_blind.py labour`, `blind_half_a.py check | run` (refuses until labels are finished and committed; one run; resumes only missing questions). Constitution default re-run with weight 1 first (`tag=weight1`, 108 calls, Ayush). Slip: two Half A question texts (A 1, A 3) were printed while checking the split file's columns; nothing tuned on them. Log Step 46. |
 | 2026-12-27 | **Observation (Ayush): real questions are often opinions, personal situations, or about other countries' laws.** PROPOSED, not built: (1) a `kind` column in the blind labels (general / personal / opinion / foreign / other), labelled by reading the question only, so blind results can be broken down by kind; (2) a "question kinds" answer design (see Stage 4 section, "Proposed: question kinds"). Waiting for Ayush. |
+| 2026-12-27 | **Question kinds (1) approved and built (Ayush):** kinds general / personal / opinion / foreign / practical / other; `kind` column, `label_blind.py kinds` (kind-only pass over the 37 Constitution labels), kind required by the label check, per-kind tables in both blind scripts. Design (2) still waiting. Log Step 47. |

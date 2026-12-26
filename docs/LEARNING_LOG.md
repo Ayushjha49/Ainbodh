@@ -1863,3 +1863,17 @@ The Constitution states general principles, so for these questions the right res
 **Interview version:**
 Labelling real users' questions showed that many are opinions, personal situations or about other countries, which my dev set did not contain.
 So beyond retrieval, the system needs to recognise what kind of question it got: give the general rule with a caveat, say when another country's law applies, and decline opinions politely.
+
+## Step 47: A question-kind column for the blind labels (27 Dec 2026)
+
+**What:** Ayush approved part (1) of the question-kinds proposal, with six kinds: general, personal, opinion, foreign, practical (forms, fees, offices) and other. A kind is decided from the question alone, like the type.
+- `label_blind.py`: a `kind` command; a row is finished only with a kind; files made before the column existed get it on the first save (values unchanged).
+- `label_blind.py kinds`: a quick pass over the 37 Constitution labels that can change only the kind (type, gold, answer and note are locked), so the labels used for the weight decision stay as they were.
+- `check_labels` (both blind scripts) requires a kind; `blind_half_a.py` saves the kind with each answer and prints a table per kind; `blind_weight_check.py` prints Recall@10 and MRR per kind (it decides nothing now: weight 1 was settled in Step 45).
+- Added before Half A is labelled, so Half A's single run can already be broken down by kind.
+
+**Why the kind-only pass:** the Constitution labels were already used for a decision. Changing a gold or a type now, after seeing results, would be tuning the labels to the system. The pass makes that impossible by locking every other column.
+
+**Interview version:**
+I added a question-kind label (general, personal, opinion, foreign, practical) to the blind set, decided from the question alone, so results can show where the system fails: on wording, or on questions the law was never meant to answer.
+For labels already used in a decision, the tool only allowed adding the kind, so the earlier labels could not drift.
