@@ -1600,3 +1600,26 @@ The cost shows on questions the law doesn't cover: the rewrite assumes an answer
 **Interview version:**
 I added always-on rewrite as an answer mode and proved with a free dry run that the baselines rebuild identically and the new piles match the retrieval check.
 A shell quoting slip once turned a dry run into real API calls; now every "free" check must print its dry-run line before I trust it.
+
+## Step 38: Always-on rewrite, answered by Gemini (Stage 4.4, 26 Dec 2026)
+
+**What:** every dev question searched with question + saved rewrite and answered (Labour 126, Constitution 108 = 234 calls, run by Ayush). Same model and answer rules as the baselines. Dry checks: both files rebuild identically (126 of 126, 108 of 108), and so does the Labour baseline.
+
+| Law | Run | In pile | Cited | Wrongly refused | No-answer refused |
+|---|---|---|---|---|---|
+| Labour (126) | baseline (Stage 3) | 0.970 | 0.970 | 83, 94 | 25/25 |
+| | always-on rewrite | **0.990** | **0.990** | none (94 is now a mixed answer) | 25/25 |
+| Constitution (108) | baseline (option B) | 0.960 | 0.955 | 7, 13 | 20/20 |
+| | always-on rewrite | **0.972** | **0.966** | 13 | 20/20 |
+
+**Targets:** 3 of 5 fixed (Labour 83 and 120, Constitution 7). Not fixed: Labour 94 (gold never found), Constitution 13 (still refused).
+
+**Changes by the automatic checks:** almost every answer's text changed (Labour 125 of 126, Constitution 98 of 108), which is expected: the noise floor already showed 95 of 100 texts differ between identical runs. No gold citation was lost. Answers whose citations or outcome changed: Labour 22, 48, 78, 83, 94, 111, 120; Constitution 7, 13, 31, 52, 59, 82, 83, 84, 93. No-answer questions: all still refused; some refusal pointers now name other sections (e.g. Labour 60 now points to 131, 132), which are not answers.
+
+**Row 94 (Labour):** a mixed answer. It quotes 2(m) correctly ("employer ... includes a labour provider in the case of a labour supplied pursuant to this Act") with a citation, then says the sections do not answer the question. It does not claim that the agency or the factory is the employer. The baseline refusal quoted the same definition. The truth is Section 66: with an unlicensed supplier, the worker counts as the main employer's labour. My reading: not harmful (supported, no false claim) but not helpful, so still a miss; a reader could take 2(m) to mean the agency is the employer, so it is weaker than a clean refusal. Ayush labels it.
+
+**Latency (not comparable with the baseline):** retrieval p50 5.2 s against 1.8 s (two searches; the reranker runs twice), Gemini answer p50 1.3 s, plus the rewrite call p50 about 1.0 s. Total with the rewrite: Labour p50 about 8.9 s, p95 about 35 s (timed-out tries included); over the 10 s p95 target. The laptop was on battery in Low Power Mode when checked after the run, so part of the slowdown may be the power state. A plugged-in timing run is needed before any latency claim.
+
+**Interview version:**
+Always rewriting the question fixed 3 of 5 target misses, raised cited to 0.99 (Labour) and 0.97 (Constitution) and kept every no-answer question refused.
+Its price is time: two searches plus an extra LLM call on every question, which the agent should avoid by rewriting only after a refusal.
