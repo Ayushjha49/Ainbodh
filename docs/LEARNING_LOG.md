@@ -1759,3 +1759,38 @@ The same relabel showed two harmful answers in the current default that no metri
 **Interview version:**
 I planned the next prompt change the same way as the last one: sample and decision rule fixed before any new answer exists, then a hidden relabel.
 This time the variant's two goals are named up front, so a win or a loss is not misread as the effect of one part.
+
+## Step 44: The live rewrite timing run, and fixes that did not repeat (26 Dec 2026)
+
+**What:** always-on rewrite run live on all 126 Labour questions: Gemini rewrites the question, both searches run, Gemini answers (252 calls; run by Ayush; plugged in and Low Power Mode off for every answer, saved per answer; cache off).
+
+**Latency (seconds):**
+
+| Part | p50 | p95 |
+|---|---|---|
+| Retrieval (two searches) | 3.09 | 3.93 |
+| Rewrite call | 0.96 | 67.7 |
+| Answer call | 1.10 | 101.7 |
+| **Whole question** | **5.75** | **125.0** |
+| Whole question without the 13 questions that had a call over 100 s | 5.57 | 21.4 |
+
+**Hanging calls:** 11 of 252 calls (4.4%; 5 rewrites, 6 answers) took 115 s or more, so they hit the 120 s limit at least once before a retry answered; 13 questions took over 100 s and 25 over 10 s. These hangs alone set the p95. Even without them, p95 is 21.4 s, so always-on rewrite would miss the 10 s target on this laptop. (It is not the default anyway: Step 42.) Added to the plan as a deployment risk: in the web app, with a 30 s limit and one retry, about 1 question in 20 could wait 30–60 s or fail.
+
+**The surprise: the 4.4 fixes did not repeat.** With fresh rewrites, rows 83 and 120 were wrongly refused again, and pile and cited fell back to 0.970 (the baseline). Only 7 of 126 fresh rewrites were word for word the same as the saved ones. The fresh rewrites were close in meaning ("forced labor" is in both for row 83), so the cause is not a bad rewrite but a thin margin. A free check of where the gold section ranks:
+
+| Row (gold) | Question only | + saved rewrite (4.4) | + fresh rewrite (this run) |
+|---|---|---|---|
+| 83 (Section 4) | 59 | **10** | 13 |
+| 120 (Section 159) | 39 | **9** | 11 |
+
+The saved rewrites lifted the gold to ranks 10 and 9, just inside the top 10; the fresh ones to 13 and 11, just outside. Saved rewrite for 83: "Does the threat of false criminal accusations to coerce an employee into providing unpaid labor constitute prohibited forced labor or exploitation under the Labour Act?"; fresh: "Does a threat by an employer to report an employee to law enforcement authorities for alleged theft, contingent upon the employee's refusal to perform unpaid labor, constitute prohibited forced labor or coercion under the Labour Act?". For 120, the saved rewrite said "transfer of a labor dispute ... outside the jurisdiction of the Labor Office"; the fresh one "referral or transfer of a labour dispute ... falls outside the jurisdiction of the Labour Office".
+
+**What this changes:** the 4.4 result "3 of 5 targets fixed" was one draw of a random step. Two of the three fixes sit at the edge of the top 10, so their real fix rate is somewhere between "often" and "rarely", and one run cannot say which. The decision of Step 42 does not change (it failed on the hidden relabel), but the README and log should not present "3 of 5" as stable.
+
+**Lessons:**
+- A fix made by a random step (an LLM rewrite) must be repeated before it counts; a gold section at rank 9 or 10 is a coin flip, not a fix.
+- Hanging calls, not slow ones, decide the p95: 4% of calls stuck at the limit set the tail.
+
+**Interview version:**
+Always-on rewrite seemed to fix 3 of 5 misses, but a second run with fresh rewrites lost two of them: the gold section had only reached rank 9 or 10, so a small change in wording pushed it out.
+The same run showed that 4% of Gemini calls hang until the time limit, and those alone set the p95, so the deployment needs a retry strategy, not a faster model.
