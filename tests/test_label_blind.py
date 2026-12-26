@@ -141,3 +141,51 @@ def test_lsearch_finds_labour_sections_and_search_stays_on_the_constitution(tmp_
     assert "Article 34: Right to Labour | ..." in search_part
     assert "Section " not in search_part
     assert read_file(path)[0]["type"] == ""   # searching never changes the file
+
+
+def drive_labour(path, commands):
+    printed = []
+    answers = list(commands)
+
+    def ask(prompt):
+        return answers.pop(0)
+
+    label_blind.run(path, ask=ask, say=lambda text="": printed.append(str(text)), act_id="labour")
+    return "\n".join(printed)
+
+
+def test_labour_mode_checks_gold_against_the_labour_act(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive_labour(path, ["gold 999", "gold Schedule 5", "gold 45; 47", "type multi",
+                              "answer Paid maternity leave, paid from the Social Security Fund.", "next", "quit"])
+    assert "Blind labels for the Labour Act:" in out
+    assert "Not saved: not in the Labour Act: 999" in out
+    assert "Not saved: not in the Labour Act: Schedule 5" in out
+    row = read_file(path)[0]
+    assert row["gold_sections"] == "45; 47"
+    assert label_blind.is_finished(row)
+
+
+def test_labour_mode_show_and_search_use_the_labour_act_and_the_constitution_stays_reachable(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive_labour(path, ["show 45", "show 999", "search maternity", "article 27", "csearch information",
+                              "labour 31", "quit"])
+    assert "Section 45: Maternity leave" in out
+    assert "No Labour Act Section '999'" in out
+    assert "5 Labour Act section(s) contain 'maternity':" in out
+    assert "Article 27: Right to Information" in out
+    assert "Article 27: Right to Information | ..." in out
+    assert "Section 31:" in out
+
+
+def test_labour_mode_has_no_constitution_unclear_note(tmp_path):
+    path = make_file(tmp_path, [SAMPLE[1]])   # writer A line 9 is unclear only for the Constitution file
+    out = drive_labour(path, ["quit"])
+    assert "check the Labour Act too" not in out
+
+
+def test_constitution_mode_article_and_csearch_still_work(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive(path, ["article 27", "csearch information", "show 45", "quit"])
+    assert "Article 27: Right to Information" in out
+    assert "Article 45:" in out   # "show" is the Constitution here
