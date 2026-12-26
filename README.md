@@ -6,7 +6,7 @@
 
 Built from scratch in plain Python (no RAG framework), with a FastAPI backend and a React page. Every design choice below was measured.
 
-> **Status: development-set numbers; blind evaluation in progress.** Every number below is measured on development sets that were also used for tuning. The **Labour Act** numbers are the main results. The **Constitution** was added later: its numbers come from a separate dev set and are a work in progress; only 15 of its answers are hand-labelled (a small sample). Final numbers will come from a blind set (see [Evaluation data](#evaluation-data)).
+> **Status: development-set numbers; blind evaluation in progress.** Every number below is measured on development sets that were also used for tuning, unless it says "blind". The first blind result (Constitution retrieval) is much lower than the dev set: Recall@10 **0.736** vs 0.906 (see [Blind check](#blind-check-the-dev-set-flatters-the-system)). The **Labour Act** numbers are the main results. The **Constitution** was added later: its numbers come from a separate dev set and are a work in progress; only 15 of its answers are hand-labelled (a small sample). Final numbers will come from a blind set (see [Evaluation data](#evaluation-data)).
 
 ## Results at a glance: Labour Act
 
@@ -143,12 +143,22 @@ A separate development set of 108 questions (`eval/golden_constitution.csv`): 88
 | Setting | Recall@10 / MRR, first 60 | All 108 |
 |---|---|---|
 | Fast search only | 0.812 / 0.661 | – |
-| Fusion, both lists counted equally | 0.906 / 0.710 | 0.949 / 0.748 |
-| **Fusion, reranker counted twice (used)** | **0.927 / 0.741** | **0.960 / 0.780** |
+| **Fusion, both lists counted equally (used)** | **0.906 / 0.710** | **0.949 / 0.748** |
+| Fusion, reranker counted twice (tried, not kept) | 0.927 / 0.741 | 0.960 / 0.780 |
 
-The weight of 2 is used for the Constitution filter only: for the Labour Act, and when both laws are searched, no weight above 1 kept both Recall@10 and MRR at least as good as before. It was chosen on this dev set, so it will be confirmed on the blind questions with a rule fixed in advance (Recall@10 not lower and MRR higher than with weight 1).
+### Blind check: the dev set flatters the system
 
-End to end with Gemini (Constitution filter, all 108): the answers cite 0.955 of the gold Articles, **20 of 20** unanswerable questions were correctly refused, and 2 of 88 answerable questions were wrongly refused (both retrieval misses).
+Counting the reranker twice looked better on this dev set (one more question found), so it was used for a while, with a rule fixed in advance: keep it only if, on the 37 blind Constitution questions, Recall@10 is not lower and MRR is higher. The blind questions were labelled by reading the law, and only retrieval was run on them (no Gemini).
+
+| Blind Constitution questions (29 answerable) | Recall@10 | MRR |
+|---|---|---|
+| **Both lists counted equally (used)** | **0.736** | **0.586** |
+| Reranker counted twice | 0.730 | 0.540 |
+
+- **The weight of 2 was overfitted to the dev set.** It was picked after trying several weights on the questions it was scored on. On unseen questions it was worse, so every filter now counts both lists equally.
+- **Real wording is much harder than the dev questions.** On the blind questions the right Article is in the 10 sections sent for **0.736** of gold Articles, against 0.906 on the first 60 dev questions and 0.949 on all 108. The dev questions were written while reading the law; the blind writers never saw it. Part of the gap is the mix (48% of the blind answerable questions need several Articles, against 19% in the first 60 dev questions), and 29 questions is a small sample (one question ≈ 0.03). **For real users, expect about 1 in 4 needed Articles to be missed**, which the model then has to refuse or answer without.
+
+End to end with Gemini (Constitution filter, all 108): the answers cite 0.955 of the gold Articles, **20 of 20** unanswerable questions were correctly refused, and 2 of 88 answerable questions were wrongly refused (both retrieval misses). *These were measured with the reranker counted twice (retrieval 0.960 / 0.780); with equal weights one more question (row 54) loses its gold Article, and the end-to-end run has not been repeated yet.*
 
 ### Answer quality: a small hand-labelled sample
 
@@ -175,7 +185,7 @@ Five dev questions were missed because the right section never reached the reran
 |---|---|---|---|
 | Labour (101 answerable) | question only (used) | 0.970 | 0.791 |
 | | question + rewrite | 0.990 | 0.843 |
-| Constitution (88 answerable) | question only (used) | 0.960 | 0.780 |
+| Constitution (88 answerable) | question only (used then: reranker counted twice) | 0.960 | 0.780 |
 | | question + rewrite | 0.972 | 0.859 |
 
 No question lost a gold section. For questions the law does not answer, the rewrite assumes an answer exists, and about 3 of the 10 sections sent change.
@@ -331,7 +341,7 @@ docs/      project plan and a step-by-step log of every experiment
 ## Roadmap
 
 1. Fix misreadings in the answer prompt (Labour 78, Constitution 59): the right section is found but a word is added or a condition is attached to the wrong part.
-2. Constitution: hand-label more answers for a faithfulness rate, and fix "both laws" retrieval (the fast search's ranking holds back the right Article).
+2. Constitution: close the gap between dev and blind retrieval (0.906 vs 0.736) without tuning on the blind questions, hand-label more answers for a faithfulness rate, and fix "both laws" retrieval (the fast search's ranking holds back the right Article).
 3. More Acts: the Consumer Protection Act and the Privacy Act.
 4. Docker, CI and a public deployment of the web app, with p95 measured against the 10 s target.
 5. Final numbers on the blind set.
