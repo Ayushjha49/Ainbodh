@@ -11,6 +11,7 @@
 # Commands (type "help" to see them again):
 #   show 27 | show Schedule 5 | show Preamble   print an Article, Schedule or the Preamble in full
 #   search WORD                                 every Article containing the word, with a snippet
+#   lsearch WORD                                every Labour Act section containing the word, with a snippet
 #   labour 31                                   print Labour Act Section 31 (for the unclear questions)
 #   type single | multi | not_in_act
 #   gold 27 | gold 101; 131 | gold 106|107      the dev-set format; every number must exist
@@ -35,6 +36,7 @@ UNCLEAR = [("A", "9"), ("A", "10"), ("A", "18"), ("B", "13"), ("C", "8"), ("C", 
 HELP = """Commands:
   show 27 | show Schedule 5 | show Preamble    print an Article, Schedule or the Preamble
   search WORD                                  Articles containing the word, with a snippet
+  lsearch WORD                                 Labour Act sections containing the word, with a snippet
   labour 31                                    print Labour Act Section 31
   type single | multi | not_in_act
   gold 27 | gold 101; 131 | gold 106|107       (empty for not_in_act: type "gold" alone)
@@ -101,7 +103,7 @@ def gold_problems(gold, section_by_key):
     return problems
 
 
-def search_law(sections, word, snippet_width=70):
+def search_law(act_id, sections, word, snippet_width=70):
     # [(name, snippet), ...] for every unit whose text contains the word (any case)
     found = []
     word_lower = word.lower()
@@ -112,7 +114,7 @@ def search_law(sections, word, snippet_width=70):
             continue
         start = max(0, position - snippet_width // 2)
         snippet = text[start:start + snippet_width + len(word)].replace("\n", " ")
-        found.append((corpus.unit_heading("constitution", section["section_no"], section["section_title"]), snippet))
+        found.append((corpus.unit_heading(act_id, section["section_no"], section["section_title"]), snippet))
     return found
 
 
@@ -173,8 +175,16 @@ def run(path=LABELS_PATH, ask=input, say=print):
             if rest == "":
                 say("Give a word, e.g. search information")
             else:
-                found = search_law(sections, rest)
+                found = search_law("constitution", sections, rest)
                 say(str(len(found)) + " unit(s) contain '" + rest + "':")
+                for name, snippet in found:
+                    say("  " + name + " | ..." + snippet + "...")
+        elif command == "lsearch":
+            if rest == "":
+                say("Give a word, e.g. lsearch maternity")
+            else:
+                found = search_law("labour", labour_sections, rest)
+                say(str(len(found)) + " Labour Act section(s) contain '" + rest + "':")
                 for name, snippet in found:
                     say("  " + name + " | ..." + snippet + "...")
         elif command == "type":

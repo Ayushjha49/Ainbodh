@@ -124,3 +124,20 @@ def test_not_in_act_with_an_empty_gold_finishes_the_question(tmp_path):
     assert "gold saved: (empty)" in out
     assert label_blind.is_finished(row)
     assert "not finished yet" not in out
+
+
+def test_lsearch_finds_labour_sections_and_search_stays_on_the_constitution(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive(path, ["lsearch maternity", "lsearch MATERNITY", "lsearch zzqx", "lsearch", "search maternity", "search labour", "quit"])
+    assert "5 Labour Act section(s) contain 'maternity':" in out
+    assert "Section 45: Maternity leave | ..." in out
+    assert "Section 46: Birth registration certificate to be submitted | ..." in out
+    assert "5 Labour Act section(s) contain 'MATERNITY':" in out   # any case
+    assert "0 Labour Act section(s) contain 'zzqx':" in out
+    assert "Give a word, e.g. lsearch maternity" in out
+    # plain "search" still looks only in the Constitution ("maternity" is not in it)
+    assert "0 unit(s) contain 'maternity':" in out
+    search_part = out.split("unit(s) contain 'labour':")[1]
+    assert "Article 34: Right to Labour | ..." in search_part
+    assert "Section " not in search_part
+    assert read_file(path)[0]["type"] == ""   # searching never changes the file
