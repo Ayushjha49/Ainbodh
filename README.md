@@ -184,14 +184,16 @@ No question lost a gold section. For questions the law does not answer, the rewr
 
 | | Current pipeline | Always-on rewrite | Agent (rewrite only after a refusal, at most twice) |
 |---|---|---|---|
-| Target questions fixed (of 5) | – | **3** (Labour 83, 120; Constitution 7) | 2 (Labour 83; Constitution 7) |
+| Target questions fixed (of 5) | – | **3** (Labour 83, 120; Constitution 7), but not stable: see below | 2 (Labour 83; Constitution 7) |
 | Gold cited, Labour / Constitution | 0.970 / 0.955 | 0.990 / 0.966 | – (20-question build run only) |
 | Questions the law does not answer, refused | 25/25, 20/20 | 25/25, 20/20 | 6 of 6 in the build run |
 | Gemini calls per question | 1 | 2 | about 1.8 (predicted from the cache) |
 | Labour retrieval time, p50 (plugged in, same session) | 1.7 s | 3.5 s (two searches) | 1.7 s, more after a refusal |
 
 - **The agent stays optional.** Its rule needed at least 3 of the 5 targets. A refusal can only trigger a retry when the model refuses, so a confident answer built on the wrong rule (Labour 120) is never retried; and a second rewrite still did not find the Act's own words for 94 ("main employer", "labour supplier"). All 5 targets were in the 20-question build run, so the full run (about 426 calls) could not change the result and was not made.
-- **Always-on rewrite stays optional too.** Its rule: no answer worse than before and none harmful, in a hidden relabel of every answer whose citations or outcome changed (16 questions; both versions mixed in random order, run not shown). Three got better (Labour 83, 120; Constitution 7), but one got worse (Constitution 82 left out one of three options in Article 232(3)), and two were harmful (below). It also costs a second Gemini call and doubles retrieval time. An end-to-end timing run is in progress.
+- **Always-on rewrite stays optional too.** Its rule: no answer worse than before and none harmful, in a hidden relabel of every answer whose citations or outcome changed (16 questions; both versions mixed in random order, run not shown). Three got better (Labour 83, 120; Constitution 7), but one got worse (Constitution 82 left out one of three options in Article 232(3)), and two were harmful (below). It also costs a second Gemini call and doubles retrieval time.
+- **The rewrite's fixes do not repeat reliably.** A second run with freshly made rewrites (all 126 Labour questions) lost the fixes for 83 and 120: the saved rewrites had lifted their gold sections only to ranks 10 and 9, and the fresh ones to 13 and 11, just outside the 10 sections sent. A fix that depends on one draw of an LLM rewrite is not a stable fix.
+- **Latency of that live run** (plugged in, Low Power Mode off, cache off): p50 5.75 s, p95 125 s. 11 of 252 Gemini calls (4%) hung until the 120 s limit; they alone set the p95. Without those questions, p95 is 21.4 s, still over the 10 s target.
 - **The current pipeline remains the default.** Both modes stay in the code (`eval_answers.py ... rewrite` and `... agent`).
 
 **What the relabel found in the current pipeline:** its answers to **Labour 78** and **Constitution 59** are harmful, although both cite the right section and the automatic metrics scored them as fully cited. Neither had been hand-labelled before (the later runs were only sampled; the "2 of 100" above is the Stage 2 run).
