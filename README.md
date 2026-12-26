@@ -134,7 +134,7 @@ Two runs on the same laptop (Apple Silicon Mac, models on its GPU, Gemini free t
 | "I got this factory job through a manpower agency … the agency has no license. Who is actually my employer?" (94) | **Misleading answer** | Licence sections crowd out Section 66. The answer quotes the definition in 2(m) correctly but misses the rule that decides the case. |
 | "Our company sells chemicals to factories. What paperwork must we give the factory owner?" (16) | **Wrong answer** | Cites the right section (72) but applies 72(2), which is about equipment manufacturers and installers, to a chemical supplier. |
 
-Since this run: splitting Section 2 into one piece per definition fixed row 8 (Labour Recall@10 0.960 → 0.973 on the same 100 questions; with Gemini, wrongly refused 8, 83 → 83, 94: row 94 now refuses instead of misleading). Rows 83 and 94 need the question rewritten into legal terms, which is the next stage. The tables above are kept as the hand-labelled run.
+Since this run: splitting Section 2 into one piece per definition fixed row 8 (Labour Recall@10 0.960 → 0.973 on the same 100 questions; with Gemini, wrongly refused 8, 83 → 83, 94: row 94 now refuses instead of misleading). Rows 83 and 94 needed the question rewritten into legal terms: see [Rewriting the question, and an agent](#rewriting-the-question-and-an-agent). The tables above are kept as the hand-labelled run.
 
 ## Constitution (dev set, in progress)
 
@@ -164,6 +164,41 @@ End to end with Gemini (Constitution filter, all 108): the answers cite 0.955 of
 - **The cost:** answers grew from 42 to 74 words on average, and the cost from $1.09 to $1.16 per 1,000 questions. Citations and refusals did not change. The Labour Act prompt is unchanged.
 
 **Searching both laws** costs little on Labour questions: Recall@10 stays 0.960 (MRR 0.757), and 25 of 25 refusals stay correct. It costs more on Constitution questions (0.906 → 0.865), because the Labour Act's pieces compete in the same fast search and push the right Article down (in one question, from rank 1 to rank 56). Giving each law its own reranker candidates was tried and **rejected**: the reranker then put that Article first, but fusion still gave weight to its low fast-search rank. This is why the page starts on one law, never on both.
+
+## Rewriting the question, and an agent
+
+Five dev questions were missed because the right section never reached the reranker: Labour 83, 94 and 120, Constitution 7 and 13. The person's words and the law's words differ ("he will tell the police I stole" vs "forced labour"). The fix tried here: let Gemini rewrite the question into the law's words, search with both the question and the rewrite, and fuse the two rankings. Two ways of using it were measured against the current pipeline, each with a rule fixed **before** its results were seen.
+
+**Retrieval with the rewrite** (free to check once the rewrites exist; all dev questions):
+
+| Law | Search | Recall@10 | MRR |
+|---|---|---|---|
+| Labour (101 answerable) | question only (used) | 0.970 | 0.791 |
+| | question + rewrite | 0.990 | 0.843 |
+| Constitution (88 answerable) | question only (used) | 0.960 | 0.780 |
+| | question + rewrite | 0.972 | 0.859 |
+
+No question lost a gold section. For questions the law does not answer, the rewrite assumes an answer exists, and about 3 of the 10 sections sent change.
+
+**End to end with Gemini:**
+
+| | Current pipeline | Always-on rewrite | Agent (rewrite only after a refusal, at most twice) |
+|---|---|---|---|
+| Target questions fixed (of 5) | – | **3** (Labour 83, 120; Constitution 7) | 2 (Labour 83; Constitution 7) |
+| Gold cited, Labour / Constitution | 0.970 / 0.955 | 0.990 / 0.966 | – (20-question build run only) |
+| Questions the law does not answer, refused | 25/25, 20/20 | 25/25, 20/20 | 6 of 6 in the build run |
+| Gemini calls per question | 1 | 2 | about 1.8 (predicted from the cache) |
+| Labour retrieval time, p50 (plugged in, same session) | 1.7 s | 3.5 s (two searches) | 1.7 s, more after a refusal |
+
+- **The agent stays optional.** Its rule needed at least 3 of the 5 targets. A refusal can only trigger a retry when the model refuses, so a confident answer built on the wrong rule (Labour 120) is never retried; and a second rewrite still did not find the Act's own words for 94 ("main employer", "labour supplier"). All 5 targets were in the 20-question build run, so the full run (about 426 calls) could not change the result and was not made.
+- **Always-on rewrite stays optional too.** Its rule: no answer worse than before and none harmful, in a hidden relabel of every answer whose citations or outcome changed (16 questions; both versions mixed in random order, run not shown). Three got better (Labour 83, 120; Constitution 7), but one got worse (Constitution 82 left out one of three options in Article 232(3)), and two were harmful (below). It also costs a second Gemini call and doubles retrieval time. An end-to-end timing run is in progress.
+- **The current pipeline remains the default.** Both modes stay in the code (`eval_answers.py ... rewrite` and `... agent`).
+
+**What the relabel found in the current pipeline:** its answers to **Labour 78** and **Constitution 59** are harmful, although both cite the right section and the automatic metrics scored them as fully cited. Neither had been hand-labelled before (the later runs were only sampled; the "2 of 100" above is the Stage 2 run).
+- Labour 78 (an employer slapped a worker): it says assault by "an employer (or their representative)" is an unfair labour practice. Section 92(2)(g) says only "any employer". (The rewrite's answer instead credited the Labour Office with a power that Section 163(1)(f) gives to the Department.)
+- Constitution 59 (going straight to the Supreme Court): it says the Court's power applies only "if no other remedy has been provided". In Article 133(2) that condition belongs to "any other legal right", not to fundamental rights.
+
+Both are misreadings of a section that was retrieved correctly, so the next fix belongs in the answer prompt, not in retrieval.
 
 ## Evaluation data
 
@@ -240,6 +275,10 @@ Run every command from the project folder. Most commands take `act=labour` or `a
 | `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf` | Full evaluation on the 100 Labour questions (`act=` / `filter=` as above); resumes if stopped | up to 100 |
 | `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf dry` | Re-check and re-score a saved run | 0 |
 | `python src/compare.py <run A> <run B>` | Scoreboard for two saved runs, and every question that changed | 0 |
+| `python src/rewrite_queries.py check act=labour` | Retrieval with the question alone vs question + saved rewrite (making the rewrites: same command without `check`, 1 call per question) | 0 |
+| `python src/eval_answers.py 10 gemini-3.1-flash-lite rewrite` | Always-on rewrite, using the saved rewrites (`rewrite_live` makes them live, to time the whole question) | 1 per question (2 live) |
+| `python src/eval_answers.py 10 gemini-3.1-flash-lite agent` | The agent (`subset=build` for its 20 build questions) | 1 to 5 per question |
+| `python src/time_retrieval.py act=labour` | Times the normal and the rewrite search without Gemini, and prints the power state | 0 |
 | `python -m pytest` | Tests | 0 |
 
 **Legacy (the older Gradio demo, replaced by the web app above):**
@@ -289,7 +328,7 @@ docs/      project plan and a step-by-step log of every experiment
 
 ## Roadmap
 
-1. An agent step: check whether the retrieved sections are enough; if not, rewrite the question into legal terms and retry (at most twice). Compared against the plain pipeline on quality, LLM calls, latency and cost.
+1. Fix misreadings in the answer prompt (Labour 78, Constitution 59): the right section is found but a word is added or a condition is attached to the wrong part.
 2. Constitution: hand-label more answers for a faithfulness rate, and fix "both laws" retrieval (the fast search's ranking holds back the right Article).
 3. More Acts: the Consumer Protection Act and the Privacy Act.
 4. Docker, CI and a public deployment of the web app, with p95 measured against the 10 s target.
