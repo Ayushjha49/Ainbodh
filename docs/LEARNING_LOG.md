@@ -1699,3 +1699,13 @@ Its price: 2 LLM calls per question instead of 1 (the rewrite adds only about 19
 **Interview version:**
 I built a retry agent and measured it against a decision rule fixed in advance: it fixed 2 of 5 target misses, below the bar of 3, so it stays optional and the simpler always-on rewrite, which fixed 3, is the stronger candidate.
 I also saved about 400 API calls by noticing the full run could not change the outcome once all targets had failed on the cached subset.
+
+## Step 41: The rule for always-on rewrite, fixed before measuring (26 Dec 2026)
+
+**Rule (Ayush, written before the hidden relabel and the timing run):** always-on rewrite becomes the default only if BOTH hold:
+1. In the hidden relabel of the 16 changed answers (Labour 22, 48, 78, 83, 94, 111, 120; Constitution 7, 13, 31, 52, 59, 82, 83, 84, 93), **no answer is worse** than its baseline answer (order fixed in Step 39: Correct > Partly correct > Wrong refusal > harmful) **and none is harmful**.
+2. **Labour end-to-end p95 under 10 s**: measured live on all 126 Labour questions (the rewrite call, both searches and the answer call, 252 Gemini calls), plugged in, Low Power Mode off, cache off.
+
+Otherwise the current pipeline stays the default and always-on rewrite stays an option. The other conditions are already met (3 of 5 targets, all no-answer questions refused, cited higher; Step 40).
+
+**Why fix it first:** with the numbers in front of us, a p95 of 10.4 s could feel "close enough". Writing the rule first removes that choice.
