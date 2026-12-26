@@ -3,6 +3,8 @@
 # Usage:
 #   python src/label_blind.py           the 37 Constitution questions (eval/blind/constitution_labels.csv)
 #   python src/label_blind.py labour    the 19 Labour Half A questions (eval/blind/labour_half_a_labels.csv)
+#   python src/label_blind.py kinds     quick pass over the Constitution file: ONLY the kind can change
+#                                       (type, gold, answer and note are locked); skips rows with a kind
 #
 # Opens the labels file and shows one question at a time (writer and line),
 # starting at the first unfinished one. Every change is saved at once, so you can quit and resume.
@@ -16,6 +18,7 @@
 #   article 27 | csearch WORD                   the Constitution (Article, search)
 #   labour 31 | lsearch WORD                    the Labour Act (Section, search)
 #   type single | multi | not_in_act
+#   kind general | personal | opinion | foreign | practical | other   (from the question only)
 #   gold 27 | gold 101; 131 | gold 106|107      the dev-set format; every number must exist in the law
 #   answer TEXT                                 the reference answer
 #   note TEXT                                   a note (e.g. "Labour Act Section 45 answers it")
@@ -34,8 +37,18 @@ import corpus
 LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "constitution_labels.csv")
 LABOUR_LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "labour_half_a_labels.csv")
 LAW_NAMES = {"constitution": "the Constitution", "labour": "the Labour Act"}
-COLUMNS = ["writer", "line", "question", "type", "gold_sections", "reference_answer", "notes"]
+COLUMNS = ["writer", "line", "question", "type", "kind", "gold_sections", "reference_answer", "notes"]
 TYPES = ["single", "multi", "not_in_act"]
+# What kind of question it is, decided by reading the question only (Ayush, 27 Dec 2026; plan "question kinds")
+KINDS = ["general", "personal", "opinion", "foreign", "practical", "other"]
+KIND_MEANINGS = """Kinds (read the question only):
+  general    what the law says, in general
+  personal   the asker's own case; the outcome depends on facts the law cannot know
+  opinion    asks for a judgement or a view (fair? should?)
+  foreign    about another country's law, or a comparison with it
+  practical  forms, fees, offices, how to do it in practice
+  other      none of these"""
+LOCKED_IN_KIND_PASS = ["type", "gold", "answer", "note"]
 UNCLEAR = [("A", "9"), ("A", "10"), ("A", "18"), ("B", "13"), ("C", "8"), ("C", "12"), ("D", "33")]
 
 HELP = """Commands (show, search and gold use the law being labelled):
@@ -44,6 +57,7 @@ HELP = """Commands (show, search and gold use the law being labelled):
   article 27      csearch WORD                 the Constitution
   labour 31       lsearch WORD                 the Labour Act
   type single | multi | not_in_act
+  kind general | personal | opinion | foreign | practical | other
   gold 27 | gold 101; 131 | gold 106|107       (empty for not_in_act: type "gold" alone)
   answer TEXT     note TEXT
   next    back    quit    help"""
@@ -56,8 +70,13 @@ def load_law(act_id):
 
 
 def load_rows(path):
+    # Files made before the kind column existed get an empty kind (written out on the next save)
     with open(path, "r", encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        if row.get("kind") is None:
+            row["kind"] = ""
+    return rows
 
 
 def save_rows(path, rows):
@@ -71,19 +90,23 @@ def save_rows(path, rows):
     os.replace(temporary, path)
 
 
+def has_kind(row):
+    return row["kind"].strip() in KINDS
+
+
 def is_finished(row):
-    kind = row["type"].strip()
-    if kind not in TYPES or row["reference_answer"].strip() == "":
+    question_type = row["type"].strip()
+    if question_type not in TYPES or not has_kind(row) or row["reference_answer"].strip() == "":
         return False
-    if kind == "not_in_act":
+    if question_type == "not_in_act":
         return row["gold_sections"].strip() == ""
     return row["gold_sections"].strip() != ""
 
 
-def next_unfinished(rows, start):
+def next_unfinished(rows, start, finished=is_finished):
     # The first unfinished row at or after `start`; None if all of them are finished
     for i in range(start, len(rows)):
-        if not is_finished(rows[i]):
+        if not finished(rows[i]):
             return i
     return None
 
@@ -131,7 +154,7 @@ def show_row(row, number, total, say, act_id="constitution"):
         say("(Unclear which law: check the Labour Act too.)")
     say(row["question"])
     say("-" * 80)
-    say("type: " + row["type"] + " | gold: " + row["gold_sections"])
+    say("type: " + row["type"] + " | kind: " + row["kind"] + " | gold: " + row["gold_sections"])
     say("answer: " + row["reference_answer"])
     say("note: " + row["notes"])
 
@@ -165,15 +188,24 @@ def show_search(act_id, sections, word, say):
         say("  " + name + " | ..." + snippet + "...")
 
 
-def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution"):
+def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_only=False):
+    # kinds_only: the quick pass that adds a kind to finished labels; nothing else can change
+    finished = is_finished
+    if kinds_only:
+        finished = has_kind
     rows = load_rows(path)
     constitution_sections, constitution_by_key = load_law("constitution")
     labour_sections, labour_by_key = load_law("labour")
     laws = {"constitution": (constitution_sections, constitution_by_key), "labour": (labour_sections, labour_by_key)}
     sections, section_by_key = laws[act_id]
-    done = len(rows) - sum(1 for row in rows if not is_finished(row))
-    say("Blind labels for " + LAW_NAMES[act_id] + ": " + str(done) + " of " + str(len(rows)) + " finished. Type 'help' for commands.")
-    current = next_unfinished(rows, 0)
+    done = len(rows) - sum(1 for row in rows if not finished(row))
+    if kinds_only:
+        say("Kind-only pass for " + LAW_NAMES[act_id] + ": " + str(done) + " of " + str(len(rows))
+            + " have a kind. Only 'kind' changes; type, gold, answer and note are locked.")
+        say(KIND_MEANINGS)
+    else:
+        say("Blind labels for " + LAW_NAMES[act_id] + ": " + str(done) + " of " + str(len(rows)) + " finished. Type 'help' for commands.")
+    current = next_unfinished(rows, 0, finished)
     if current is None:
         say("All questions are finished.")
         return
@@ -190,8 +222,11 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution"):
             rest = parts[1].strip()
         row = rows[current]
 
-        if command == "help":
+        if kinds_only and command in LOCKED_IN_KIND_PASS:
+            say("Locked in the kind-only pass: only 'kind' changes. Run 'python src/label_blind.py' to change " + command + ".")
+        elif command == "help":
             say(HELP)
+            say(KIND_MEANINGS)
         elif command == "show":
             show_unit(act_id, section_by_key, rest, say)
         elif command == "article":
@@ -214,6 +249,13 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution"):
                 row["type"] = rest
                 save_rows(path, rows)
                 say("type saved: " + rest)
+        elif command == "kind":
+            if rest not in KINDS:
+                say("Kind must be one of: " + ", ".join(KINDS))
+            else:
+                row["kind"] = rest
+                save_rows(path, rows)
+                say("kind saved: " + rest)
         elif command == "gold":
             bad = gold_problems(rest, section_by_key, act_id)
             if len(bad) > 0:
@@ -231,13 +273,15 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution"):
             save_rows(path, rows)
             say("note saved")
         elif command == "next":
-            if not is_finished(row):
-                say("(This question is not finished yet: it needs a type, a gold that fits the type, and an answer.)")
-            following = next_unfinished(rows, current + 1)
+            if kinds_only and not finished(row):
+                say("(This question has no kind yet.)")
+            elif not finished(row):
+                say("(This question is not finished yet: it needs a type, a kind, a gold that fits the type, and an answer.)")
+            following = next_unfinished(rows, current + 1, finished)
             if following is None:
-                following = next_unfinished(rows, 0)
+                following = next_unfinished(rows, 0, finished)
                 if following is None or following == current:
-                    done = len(rows) - sum(1 for one in rows if not is_finished(one))
+                    done = len(rows) - sum(1 for one in rows if not finished(one))
                     say(str(done) + " of " + str(len(rows)) + " finished.")
                     if following is None:
                         say("All questions are finished.")
@@ -251,7 +295,7 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution"):
                 current = current - 1
                 show_row(rows[current], current + 1, len(rows), say, act_id)
         elif command == "quit":
-            done = len(rows) - sum(1 for one in rows if not is_finished(one))
+            done = len(rows) - sum(1 for one in rows if not finished(one))
             say("Saved. " + str(done) + " of " + str(len(rows)) + " finished.")
             return
         else:
@@ -261,7 +305,9 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution"):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "labour":
         run(LABOUR_LABELS_PATH, act_id="labour")
+    elif len(sys.argv) > 1 and sys.argv[1] == "kinds":
+        run(kinds_only=True)
     elif len(sys.argv) > 1:
-        raise SystemExit("Usage: python src/label_blind.py [labour]")
+        raise SystemExit("Usage: python src/label_blind.py [labour | kinds]")
     else:
         run()

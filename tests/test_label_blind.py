@@ -15,7 +15,7 @@ def make_file(tmp_path, rows):
         writer = csv.DictWriter(f, fieldnames=COLUMNS)
         writer.writeheader()
         for row in rows:
-            full = {"type": "", "gold_sections": "", "reference_answer": "", "notes": ""}
+            full = {"type": "", "kind": "", "gold_sections": "", "reference_answer": "", "notes": ""}
             full.update(row)
             writer.writerow(full)
     return path
@@ -75,7 +75,7 @@ def test_dev_set_gold_formats_are_accepted(tmp_path):
 
 def test_resume_skips_finished_questions_and_back_goes_to_them(tmp_path):
     done = dict(SAMPLE[0])
-    done.update({"type": "not_in_act", "gold_sections": "", "reference_answer": "The Constitution does not say."})
+    done.update({"type": "not_in_act", "kind": "opinion", "gold_sections": "", "reference_answer": "The Constitution does not say."})
     path = make_file(tmp_path, [done, SAMPLE[1], SAMPLE[2]])
     out = drive(path, ["back", "quit"])
     assert "1 of 3 finished" in out
@@ -118,7 +118,7 @@ def test_helper_never_uses_gemini_or_the_search_system():
 
 def test_not_in_act_with_an_empty_gold_finishes_the_question(tmp_path):
     path = make_file(tmp_path, SAMPLE)
-    out = drive(path, ["gold 27", "type not_in_act", "gold", "answer The Constitution does not say.", "next", "quit"])
+    out = drive(path, ["gold 27", "type not_in_act", "kind opinion", "gold", "answer The Constitution does not say.", "next", "quit"])
     row = read_file(path)[0]
     assert row["gold_sections"] == ""
     assert "gold saved: (empty)" in out
@@ -156,7 +156,7 @@ def drive_labour(path, commands):
 
 def test_labour_mode_checks_gold_against_the_labour_act(tmp_path):
     path = make_file(tmp_path, SAMPLE)
-    out = drive_labour(path, ["gold 999", "gold Schedule 5", "gold 45; 47", "type multi",
+    out = drive_labour(path, ["gold 999", "gold Schedule 5", "gold 45; 47", "type multi", "kind personal",
                               "answer Paid maternity leave, paid from the Social Security Fund.", "next", "quit"])
     assert "Blind labels for the Labour Act:" in out
     assert "Not saved: not in the Labour Act: 999" in out
@@ -189,3 +189,63 @@ def test_constitution_mode_article_and_csearch_still_work(tmp_path):
     out = drive(path, ["article 27", "csearch information", "show 45", "quit"])
     assert "Article 27: Right to Information" in out
     assert "Article 45:" in out   # "show" is the Constitution here
+
+
+def test_kind_is_checked_saved_and_needed_to_finish(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive(path, ["kind weird", "type single", "gold 27", "answer Yes.", "next", "back", "kind personal", "next", "quit"])
+    assert "Kind must be one of: general, personal, opinion, foreign, practical, other" in out
+    assert "it needs a type, a kind, a gold" in out   # without a kind it was not finished
+    row = read_file(path)[0]
+    assert row["kind"] == "personal"
+    assert label_blind.is_finished(row)
+
+
+def test_a_file_without_the_kind_column_gets_it_on_the_first_save(tmp_path):
+    path = str(tmp_path / "old.csv")
+    old_columns = ["writer", "line", "question", "type", "gold_sections", "reference_answer", "notes"]
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=old_columns)
+        writer.writeheader()
+        writer.writerow({"writer": "A", "line": "6", "question": "Made-up, with a comma?", "type": "single",
+                         "gold_sections": "27", "reference_answer": 'Yes, "quoted".', "notes": ""})
+    drive(path, ["kind general", "quit"])
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        assert f.readline().strip() == "writer,line,question,type,kind,gold_sections,reference_answer,notes"
+    row = read_file(path)[0]
+    assert row["kind"] == "general"
+    assert row["question"] == "Made-up, with a comma?"
+    assert row["reference_answer"] == 'Yes, "quoted".'
+
+
+def drive_kinds(path, commands):
+    printed = []
+    answers = list(commands)
+
+    def ask(prompt):
+        return answers.pop(0)
+
+    label_blind.run(path, ask=ask, say=lambda text="": printed.append(str(text)), kinds_only=True)
+    return "\n".join(printed)
+
+
+def test_kind_only_pass_changes_only_the_kind_and_skips_rows_that_have_one(tmp_path):
+    finished = []
+    for number, one in enumerate(SAMPLE):
+        row = dict(one)
+        row.update({"type": "single", "gold_sections": "27", "reference_answer": "Answer " + str(number) + ", as written.",
+                    "notes": "note " + str(number)})
+        finished.append(row)
+    finished[0]["kind"] = "general"   # already has a kind: skipped
+    path = make_file(tmp_path, finished)
+    before = read_file(path)
+    out = drive_kinds(path, ["type multi", "gold 20", "answer changed", "note changed", "kind foreign", "next",
+                             "kind opinion", "next"])
+    assert out.count("Locked in the kind-only pass") == 4
+    assert "writer A line 6" not in out   # the row with a kind was skipped
+    assert "All questions are finished." in out
+    after = read_file(path)
+    assert [row["kind"] for row in after] == ["general", "foreign", "opinion"]
+    for old, new in zip(before, after):
+        for column in ["writer", "line", "question", "type", "gold_sections", "reference_answer", "notes"]:
+            assert old[column] == new[column]
