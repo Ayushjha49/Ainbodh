@@ -1,0 +1,126 @@
+# Tests for src/label_blind.py with a MADE-UP sample file (never the blind questions).
+# The law text comes from the real clean files in data/clean/.
+
+import csv
+import os
+
+import label_blind
+
+COLUMNS = label_blind.COLUMNS
+
+
+def make_file(tmp_path, rows):
+    path = str(tmp_path / "labels.csv")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=COLUMNS)
+        writer.writeheader()
+        for row in rows:
+            full = {"type": "", "gold_sections": "", "reference_answer": "", "notes": ""}
+            full.update(row)
+            writer.writerow(full)
+    return path
+
+
+def read_file(path):
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def drive(path, commands):
+    # Runs the helper with scripted commands; returns everything it printed
+    printed = []
+    answers = list(commands)
+
+    def ask(prompt):
+        return answers.pop(0)
+
+    label_blind.run(path, ask=ask, say=lambda text="": printed.append(str(text)))
+    return "\n".join(printed)
+
+
+SAMPLE = [
+    {"writer": "A", "line": "6", "question": "Made-up question one, about information?"},
+    {"writer": "A", "line": "9", "question": "Made-up question two?"},
+    {"writer": "B", "line": "13", "question": "Made-up question three?"},
+]
+
+
+def test_labels_one_question_and_saves_commas_and_quotes(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive(path, ["type single", "gold 27", 'answer Yes, every citizen may "demand and receive" information.',
+                       "note made, up", "next", "quit"])
+    rows = read_file(path)
+    assert rows[0]["type"] == "single"
+    assert rows[0]["gold_sections"] == "27"
+    assert rows[0]["reference_answer"] == 'Yes, every citizen may "demand and receive" information.'
+    assert rows[0]["notes"] == "made, up"
+    assert rows[0]["question"] == SAMPLE[0]["question"]   # never changed
+    assert "writer A line 9" in out   # moved on to the next one
+    assert not os.path.exists(path + ".tmp")
+
+
+def test_gold_that_does_not_exist_is_not_saved(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive(path, ["gold 27; 999", "gold Schedule 12", "quit"])
+    assert "Not saved: not in the Constitution: 999" in out
+    assert "Not saved: not in the Constitution: Schedule 12" in out
+    assert read_file(path)[0]["gold_sections"] == ""
+
+
+def test_dev_set_gold_formats_are_accepted(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    drive(path, ["gold 101; 131", "gold 106|107", "gold Schedule 5; Preamble", "quit"])
+    assert read_file(path)[0]["gold_sections"] == "Schedule 5; Preamble"
+
+
+def test_resume_skips_finished_questions_and_back_goes_to_them(tmp_path):
+    done = dict(SAMPLE[0])
+    done.update({"type": "not_in_act", "gold_sections": "", "reference_answer": "The Constitution does not say."})
+    path = make_file(tmp_path, [done, SAMPLE[1], SAMPLE[2]])
+    out = drive(path, ["back", "quit"])
+    assert "1 of 3 finished" in out
+    first_shown = out.index("writer A line 9")
+    assert out.index("writer A line 6") > first_shown   # reached only through "back"
+
+
+def test_unclear_lines_say_to_check_the_labour_act(tmp_path):
+    path = make_file(tmp_path, [SAMPLE[1]])
+    out = drive(path, ["quit"])
+    assert "check the Labour Act too" in out
+
+
+def test_show_search_and_labour_read_the_clean_law(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive(path, ["show 27", "show schedule 5", "show Preamble", "show 999", "search information",
+                       "labour 31", "labour 999", "quit"])
+    assert "Article 27: Right to Information" in out
+    assert "Schedule 5" in out
+    assert "Preamble" in out
+    assert "No Article, Schedule or Preamble '999'" in out
+    assert "Article 27: Right to Information | ..." in out
+    assert "Section 31:" in out
+    assert "No Labour Act Section '999'" in out
+
+
+def test_next_says_when_a_question_is_not_finished(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive(path, ["type multi", "next", "quit"])
+    assert "not finished yet" in out
+
+
+def test_helper_never_uses_gemini_or_the_search_system():
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(here, "src", "label_blind.py"), "r", encoding="utf-8") as f:
+        source = f.read()
+    for forbidden in ["import llm", "import retrieval", "import pipeline", "import agent", "genai"]:
+        assert forbidden not in source
+
+
+def test_not_in_act_with_an_empty_gold_finishes_the_question(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive(path, ["gold 27", "type not_in_act", "gold", "answer The Constitution does not say.", "next", "quit"])
+    row = read_file(path)[0]
+    assert row["gold_sections"] == ""
+    assert "gold saved: (empty)" in out
+    assert label_blind.is_finished(row)
+    assert "not finished yet" not in out
