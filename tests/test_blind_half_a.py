@@ -9,8 +9,8 @@ REFUSAL = "The provided sections of the Labour Act do not answer this question."
 
 
 def row(writer, line, kind, gold, question="Made-up question?"):
-    return {"writer": writer, "line": line, "question": question, "type": kind, "gold_sections": gold,
-            "reference_answer": "made up", "notes": ""}
+    return {"writer": writer, "line": line, "question": question, "type": kind, "kind": "general",
+            "gold_sections": gold, "reference_answer": "made up", "notes": ""}
 
 
 ROWS = [row("A", "1", "single", "45"), row("B", "4", "multi", "29; 31"), row("C", "2", "not_in_act", "")]
@@ -134,3 +134,20 @@ def test_runner_reads_half_a_only():
     assert "labour_half_a_labels.csv" in source
     assert "labour_split" not in source
     assert "writer" + "A.txt" not in source
+
+
+def test_per_kind_table_and_kind_changes(tmp_path):
+    path = str(tmp_path / "answers.json")
+    rows = rows_with_questions()
+    rows[1]["kind"] = "personal"
+    rows[2]["kind"] = "opinion"
+    answers = {}
+    half_a.run_questions(FakeSystem(SCRIPT), rows, answers, path, {}, lambda text: None)
+    assert answers["B:4"]["kind"] == "personal"
+    lines = half_a.per_kind_lines(rows, answers)
+    assert "| general | 1 | 1 | 1.0 | 1.0 | 0 | 0 of 0 |" in lines
+    assert "| personal | 1 | 1 | 0.5 | 0.5 | 0 | 0 of 0 |" in lines
+    assert "| opinion | 1 | 0 | - | - | 0 | 1 of 1 |" in lines
+    assert "Per question kind:" in half_a.summary_lines(rows, answers)
+    rows[0]["kind"] = "practical"
+    assert half_a.labels_changed_since_run(rows, answers) == ["A:1"]

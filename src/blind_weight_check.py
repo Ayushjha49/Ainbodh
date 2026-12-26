@@ -9,14 +9,16 @@
 # is NOT LOWER and its MRR is HIGHER than with weight 1; otherwise the weight goes back to 1.
 #
 # Stays blind: it never prints a question, only writer, line and numbers. It refuses to run until
-# every row has a type (and answerable rows a gold), so it cannot run while labelling.
+# every row has a type and a kind (and answerable rows a gold), so it cannot run while labelling.
+# The weight decision was made on 27 Dec (weight 1, log Step 45); a later run only adds the table
+# per question kind, and decides nothing.
 
-import csv
 import os
 import sys
 
 import config
 import corpus
+import label_blind
 import metrics
 import retrieval
 
@@ -32,6 +34,9 @@ def check_labels(rows, section_by_key, act_id="constitution"):
         where = "writer " + row["writer"] + " line " + row["line"]
         kind = row["type"].strip()
         gold = row["gold_sections"].strip()
+        question_kind = row.get("kind", "").strip()
+        if question_kind not in label_blind.KINDS:
+            problems.append(where + ": kind is '" + question_kind + "', not one of " + ", ".join(label_blind.KINDS))
         if kind not in TYPES:
             problems.append(where + ": type is '" + kind + "', not one of " + ", ".join(TYPES))
             continue
@@ -56,14 +61,28 @@ def check_labels(rows, section_by_key, act_id="constitution"):
     return problems
 
 
+def per_kind_retrieval_lines(answerable, per_row):
+    # A table of Recall@10 and MRR per question kind. per_row[i] = (recall, 1/rank) of answerable[i].
+    lines = ["| Kind | Answerable | Recall@10 | MRR |", "|---|---|---|---|"]
+    for kind in label_blind.KINDS:
+        recalls = []
+        rrs = []
+        for i in range(len(answerable)):
+            if answerable[i]["kind"].strip() == kind:
+                recalls.append(per_row[i][0])
+                rrs.append(per_row[i][1])
+        if len(recalls) > 0:
+            lines.append("| %s | %d | %.3f | %.3f |" % (kind, len(recalls), metrics.average(recalls), metrics.average(rrs)))
+    return lines
+
+
 def weight_two_confirmed(recall_one, mrr_one, recall_two, mrr_two):
     # The rule of 24 Dec 2026: Recall@10 not lower AND MRR higher
     return recall_two >= recall_one and mrr_two > mrr_one
 
 
 def main():
-    with open(LABELS_PATH, "r", encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
+    rows = label_blind.load_rows(LABELS_PATH)
     pieces, vectors, section_by_key = corpus.load_act_data("constitution")
     problems = check_labels(rows, section_by_key)
     if len(problems) > 0:
@@ -105,6 +124,10 @@ def main():
         if one != two:
             print("   %s %s: %.2f, %.2f -> %.2f, %.2f" % (answerable[i]["writer"], answerable[i]["line"],
                                                       one[0], one[1], two[0], two[1]))
+    print("")
+    print("Per question kind, weight 1 (the weight in use):")
+    for line in per_kind_retrieval_lines(answerable, scores[1.0]["per_row"]):
+        print(line)
     confirmed = weight_two_confirmed(scores[1.0]["recall"], scores[1.0]["mrr"],
                                      scores[2.0]["recall"], scores[2.0]["mrr"])
     print("")

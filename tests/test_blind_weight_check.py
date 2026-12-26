@@ -6,7 +6,7 @@ SECTIONS = {"17": {}, "27": {}, "106": {}, "107": {}, "Schedule 5": {}, "Preambl
 
 
 def row(kind, gold, line="1"):
-    return {"writer": "A", "line": line, "question": "q?", "type": kind, "gold_sections": gold,
+    return {"writer": "A", "line": line, "question": "q?", "type": kind, "kind": "general", "gold_sections": gold,
             "reference_answer": "", "notes": ""}
 
 
@@ -32,3 +32,23 @@ def test_rule_of_24_december():
     assert check.weight_two_confirmed(0.90, 0.70, 0.95, 0.71)
     assert not check.weight_two_confirmed(0.90, 0.70, 0.90, 0.70)   # MRR equal
     assert not check.weight_two_confirmed(0.90, 0.70, 0.87, 0.80)   # Recall@10 lower
+
+
+def test_a_missing_kind_is_a_problem():
+    one = row("single", "27")
+    one["kind"] = ""
+    del_kind = row("single", "27", "2")
+    del del_kind["kind"]
+    problems = check.check_labels([one, del_kind], SECTIONS)
+    assert len(problems) == 2
+    assert "writer A line 1: kind is ''" in problems[0]
+
+
+def test_per_kind_table():
+    answerable = [row("single", "27", "1"), row("single", "17", "2"), row("multi", "17; 27", "3")]
+    answerable[1]["kind"] = "personal"
+    answerable[2]["kind"] = "personal"
+    lines = check.per_kind_retrieval_lines(answerable, [(1.0, 1.0), (0.0, 0.0), (0.5, 0.5)])
+    assert lines[2] == "| general | 1 | 1.000 | 1.000 |"
+    assert lines[3] == "| personal | 2 | 0.250 | 0.250 |"
+    assert len(lines) == 4   # kinds with no question are left out

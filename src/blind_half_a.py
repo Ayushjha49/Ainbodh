@@ -15,7 +15,6 @@
 # - It prints only writer, line and numbers, never a question or an answer.
 # Half B is never read here.
 
-import csv
 import datetime
 import json
 import os
@@ -25,6 +24,7 @@ import sys
 import blind_weight_check
 import config
 import corpus
+import label_blind
 import metrics
 
 LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "labour_half_a_labels.csv")
@@ -39,8 +39,7 @@ def row_key(row):
 
 
 def load_labels(path):
-    with open(path, "r", encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+    return label_blind.load_rows(path)
 
 
 def load_answers(path):
@@ -73,7 +72,8 @@ def labels_changed_since_run(rows, answers):
         if key not in answers:
             continue
         gold = corpus.gold_text_for_results(row["gold_sections"], ACT, ACT)
-        if answers[key]["type"] != row["type"].strip() or answers[key]["gold"] != gold:
+        if (answers[key]["type"] != row["type"].strip() or answers[key]["gold"] != gold
+                or answers[key].get("kind", "") != row["kind"].strip()):
             changed.append(key)
     return changed
 
@@ -117,6 +117,7 @@ def run_questions(system, todo, answers, path, run, say, power_state=None):
             "line": row["line"],
             "question": row["question"],
             "type": row["type"].strip(),
+            "kind": row["kind"].strip(),
             "gold": corpus.gold_text_for_results(row["gold_sections"], ACT, ACT),
             "act_filter": ACT,
             "retrieved": output["retrieved"],
@@ -140,6 +141,30 @@ def run_questions(system, todo, answers, path, run, say, power_state=None):
         answered = answered + 1
         say("answered " + str(len(answers)) + " | writer " + row["writer"] + " line " + row["line"])
     return answered
+
+
+def per_kind_lines(rows, answers):
+    # A table per question kind, from the saved answers. Numbers only.
+    lines = ["| Kind | Questions | Answerable | Gold in pile | Cited | Wrongly refused | Not in the Act, refused |",
+             "|---|---|---|---|---|---|---|"]
+    for kind in label_blind.KINDS:
+        scores = []
+        for row in rows:
+            key = row_key(row)
+            if key in answers and answers[key].get("kind", "") == kind:
+                scores.append((key, metrics.score_answer(answers[key])))
+        if len(scores) == 0:
+            continue
+        summary = metrics.summarize_scores(scores)
+        pile = "-"
+        cited = "-"
+        if summary["answerable"] > 0:
+            pile = str(round(summary["in_pile"], 3))
+            cited = str(round(summary["cited"], 3))
+        lines.append("| " + kind + " | " + str(len(scores)) + " | " + str(summary["answerable"]) + " | " + pile
+                     + " | " + cited + " | " + str(len(summary["wrong_refusals"]))
+                     + " | " + str(summary["no_answer_refused"]) + " of " + str(summary["no_answer_total"]) + " |")
+    return lines
 
 
 def summary_lines(rows, answers):
@@ -167,6 +192,10 @@ def summary_lines(rows, answers):
                  + (" | answered anyway: " + ", ".join(summary["no_answer_answered"]) if summary["no_answer_answered"] else ""))
     lines.append("Needs a human look (answer without every gold cited, or answers a no-answer question): "
                  + (", ".join(review) or "none"))
+    lines.append("")
+    lines.append("Per question kind:")
+    for line in per_kind_lines(rows, answers):
+        lines.append(line)
     items = []
     for key, score in scores:
         if not answers[key]["from_cache"]:
@@ -195,6 +224,14 @@ def main(arguments):
         if row["type"].strip() != "not_in_act":
             answerable = answerable + 1
     print("Labels ready:", len(rows), "questions |", answerable, "answerable |", len(rows) - answerable, "not in the Act")
+    kind_counts = []
+    for kind in label_blind.KINDS:
+        count = 0
+        for row in rows:
+            if row["kind"].strip() == kind:
+                count = count + 1
+        kind_counts.append(kind + " " + str(count))
+    print("Kinds:", ", ".join(kind_counts))
 
     answers = load_answers(ANSWERS_PATH)
     changed = labels_changed_since_run(rows, answers)
