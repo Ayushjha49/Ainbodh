@@ -316,7 +316,31 @@ Download sizes (Node.js, npm packages) are stated before installing.
 - 4.6 **Comparison** with the baselines: pile, cited, wrong refusals, no-answer refusals, every changed answer hand-labelled (hidden relabel), LLM calls per question, latency p50 / p95, tokens, cost. Labour under All once at the end as a regression check.
 - 4.7 **Decision** by the rule below.
 - 4.8 Wrap-up: blind Labour Half A once (the MRV run), the blind Constitution weight check (rule fixed in Stage 3; needs the 37 blind questions labelled by reading the law first), README.
-- 4.9 (Only if Ayush asks) LangGraph port of the decided version; download size stated first.
+- 4.9 **Skipped (Ayush, 26 Dec).** (Only if Ayush asks) LangGraph port of the decided version; download size stated first.
+
+### Next experiment: the Labour answer prompt ("careful" rules) — planned 26 Dec 2026, not built
+
+**Why:** the hidden relabel (log Step 42) found answers that cite the right section but misread it: Labour 78 adds words the section does not say ("or their representative"; another version credited the Labour Office with a Department power), and Constitution 59 attaches a condition to the wrong noun (Article 133(2)). Most Labour answers are also "Partly correct" (23 of 73 at Stage 2): a condition, proviso or neighbouring sub-section is left out, the same gap the Constitution's option B fixed (2 → 8 of 15).
+
+**One change:** a new rule set `careful` for the Labour filter. Rule 4 ("Keep the answer short and in plain English.") is replaced by one new rule 4; rules 1, 2, 3 and 5 stay byte for byte. `RULES` stays frozen (sha256 test) and stays the default until the rule below says otherwise. Draft of the new rule 4 (final text fixed before the run):
+
+> 4. Say only what the cited section says. Do not add people, offices, conditions or exceptions that it does not name, and keep each condition with the thing it applies to in the section. When you use a sub-section, also give its conditions, provisos ("Provided that ...") and exceptions, and its time limits, each with its citation. If another sub-section of the same section answers part of the question, include it too. Keep the answer in plain English, and leave out sub-sections that do not bear on the question.
+
+**Baseline:** the Stage 3 Labour run (`answers_gemini-3.1-flash-lite_top10_rrf_stage3`, standard rules), unchanged and kept for comparison. Same model, same retrieval, same 126 questions.
+
+**Run:** `python src/eval_answers.py 10 gemini-3.1-flash-lite rrf rules=careful tag=careful`: 126 calls (all new prompts, nothing cached).
+
+**Labelled sample (fixed now, from the baseline only, before any new answer exists):** 16 questions = row 78 (the known Labour misreading) + 15 drawn with `random.Random(20261227)` from the 98 real answers of the baseline (answerable, not a clean refusal, not 78): **9, 14, 17, 31, 36, 38, 41, 46, 54, 65, 66, 103, 112, 113, 119**. Row 16 is not added: its Stage 3 answer is no longer the misreading it was at Stage 2.
+
+**Hidden relabel:** both answers of the 16 questions (32), mixed in a fixed random order, run not shown (`label_faithfulness.py pairs`), labelled by Ayush.
+
+**Decision rule (to be fixed by Ayush before the run):** `careful` becomes the Labour default only if ALL hold:
+1. In the hidden relabel, the careful answers have **more Correct & supported** than the baseline answers.
+2. **No careful answer is worse** than its baseline answer (LABEL_RANK) **and none is harmful.**
+3. Automatic checks on all 126: cited not lower than 0.970; no-answer questions 25/25 refused; wrongly refused no more than the baseline's (83, 94).
+Reported, without a threshold: answer words, output tokens, cost per 1,000 questions.
+
+**Not in this experiment:** the Constitution. Row 59 came from the Constitution's own rules (option B), so a Labour change cannot fix it. If `careful` wins, porting its first two sentences into the Constitution rules is a separate experiment with the same design.
 
 **Decision rule (fixed 24 Dec 2026, before any agent run; Ayush).** The agent becomes the default only if ALL of these hold on the full dev sets, against the baselines above:
 1. It fixes **at least 3 of the 5 targets** (the gold is found and the answer is no longer a wrong refusal or a harmful answer).
@@ -566,3 +590,4 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-26 | **4.7 decided early: the agent stays an optional mode.** Build run (20 questions, 16 real calls): targets fixed 2 of 5 (Labour 83, Constitution 7); 94 and 13 still refused after 2 rewrites; 120 answered wrongly at once and never retried; 6/6 no-answer questions refused. Rule 1 (3 of 5) and rule 6 (as good as always-on rewrite, which fixed 3) fail. The full 426-call run was skipped: all targets were in the subset and a cached replay gives the same outcomes. Not decided by the rule: always-on rewrite as the default (conditions 3 and 5 still open: hidden relabel of the 16 changed answers; end-to-end Labour p95). Log Step 40. | The refusal trigger cannot see confident wrong answers (120); a second rewrite does not find the Act's own words (94, 13) | Test the targets on a cached subset before paying for a full run |
 | 2026-12-26 | **Rule for always-on rewrite fixed before measuring (Ayush).** Always-on rewrite becomes the default only if BOTH hold: (1) in Ayush's hidden relabel of the 16 changed answers (Labour 22, 48, 78, 83, 94, 111, 120; Constitution 7, 13, 31, 52, 59, 82, 83, 84, 93), no answer is worse than its baseline answer (LABEL_RANK) and none is harmful; (2) Labour end-to-end p95 is under 10 s, measured live on the full Labour set (126 questions, rewrite + search + answer, 252 calls), plugged in, Low Power Mode off, cache off. Otherwise the current pipeline stays the default and always-on rewrite stays an option. Log Step 41. | Conditions 3 and 5 of the agent rule were the open ones | Fix the rule before the numbers exist |
 | 2026-12-26 | **Always-on rewrite stays optional; the current pipeline stays the default** (rule of Step 41, condition 1). Hidden relabel of 16: better Labour 83, 120 and Constitution 7; worse Constitution 82 (left out "warn" from 232(3)); harmful in both runs Labour 78 (the Labour Office, not the Department, credited with 163(1)(f) powers; baseline added "or their representative") and Constitution 59 (Article 133(2)'s "no other remedy" condition tied to fundamental rights). New: the default pipeline's answers to 78 and 59 are harmful, never labelled before. Live timing run (partial, 93 / 126): p50 5.7 s, p95 123.7 s from hung Gemini calls; not used. Log Step 42. | Harmful answers can hide in a baseline that was only sampled | Hand-label every answer a decision rests on |
+| 2026-12-26 | **4.9 (LangGraph) skipped (Ayush).** Next experiment after the Stage 4 wrap-up: the Labour answer prompt ("careful" rules: say only what the section says, keep conditions with what they apply to, give provisos and related sub-sections). Planned in the Stage 4 section (sample of 16 fixed from the baseline; hidden relabel; rule to be fixed before the run). Not built yet. | Misreadings (78, 59) and Partly correct answers are prompt problems, not retrieval | Plan the sample and the rule before any new answer exists |
