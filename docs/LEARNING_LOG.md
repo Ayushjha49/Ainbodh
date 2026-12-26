@@ -1709,3 +1709,5 @@ I also saved about 400 API calls by noticing the full run could not change the o
 Otherwise the current pipeline stays the default and always-on rewrite stays an option. The other conditions are already met (3 of 5 targets, all no-answer questions refused, cited higher; Step 40).
 
 **Why fix it first:** with the numbers in front of us, a p95 of 10.4 s could feel "close enough". Writing the rule first removes that choice.
+
+**Problem (26 Dec):** the first `rewrite_live` run crashed before any Gemini call. Its warm-up searched in dry mode, which `rewrite_live` refuses (it cannot rewrite without Gemini). My tests checked the mode, but not the warm-up step that runs before it. **Fix:** the warm-up moved into `Pipeline.warm_up`: it never calls the LLM, and for `rewrite_live` it warms up both searches with a made-up rewrite. A test now warms up every answer mode with an LLM that fails if called, and the real warm-up was run once with the real models and no Gemini client. **Lesson:** test the whole path a run takes, setup steps included, not just the new function.
