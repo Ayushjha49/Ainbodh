@@ -1742,3 +1742,5 @@ Unchanged in rank: Labour 22, 48, 94, 111; Constitution 13, 31, 52, 83, 84, 93.
 **Interview version:**
 Always-on rewrite fixed 3 of 5 retrieval misses, but a hidden relabel found one answer that got worse and two harmful ones, so by the rule fixed in advance it stayed optional.
 The same relabel showed two harmful answers in the current default that no metric had flagged, both misreadings of the right section, which points the next fix at the answer prompt.
+
+**Note (26 Dec):** the note on Labour 78's rewrite answer begins "This is the same answer as the previous one, so the label is the same". Ayush confirmed that sentence was left over by mistake; the label (Wrong, for the Labour Office / Department error) stands. The README now has a Stage 4 section with these results and the two harmful answers of the current pipeline.
