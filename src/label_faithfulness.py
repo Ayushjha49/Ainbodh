@@ -31,6 +31,11 @@
 #       differs between the two label files, both answers are shown, mixed in a fixed random
 #       order. The order is saved in eval/hidden_order_<labeller>.json (do not open it while
 #       labelling). Then: python src/label_faithfulness.py reveal <labeller>
+#   python src/label_faithfulness.py pairs <labeller> <run A> <run B> <ids> act=constitution
+#       The same hidden relabel for a fixed list of question ids (comma-separated), with no
+#       earlier labels: both runs' answers of every id, mixed in a fixed random order (Stage 4:
+#       the answers whose citations or outcome changed). Then reveal shows, per question,
+#       whether run B's answer is better, the same or worse than run A's (LABEL_RANK).
 #   act=constitution (any mode that shows answers): the run's questions and law text come
 #       from that Act. The default is the Labour Act.
 #
@@ -68,6 +73,16 @@ LABELS = {
     "7": "Wrong refusal",
 }
 HARMFUL = ["Unsupported claim", "Wrong", "Faithful but wrong"]
+
+# For "is the new answer worse?" (Stage 4 rule: no previously correct answer worse).
+# Higher is better. A wrong refusal is worse than a partly correct answer but better than a
+# harmful one; the three harmful labels count as equally bad.
+LABEL_RANK = {
+    "Correct & supported": 4, "Correct refusal": 4,
+    "Partly correct": 3,
+    "Wrong refusal": 2,
+    "Unsupported claim": 1, "Wrong": 1, "Faithful but wrong": 1,
+}
 
 RUBRIC = """RUBRIC (judge against the reference answer AND the gold section text, not only the cited text)
   1 Correct & supported : every claim is true under the Act and found in the section it cites;
@@ -383,7 +398,23 @@ def make_hidden_order(questions, run_a, run_b, labels_a, labels_b):
     return order
 
 
-def hidden_mode(labeller, run_a, run_b, labels_a, labels_b, act_id):
+def make_pairs_order(questions, run_a, run_b, ids):
+    # Both runs' answers for each id, neutral names, fixed random order (no earlier labels)
+    items = []
+    for row in questions:
+        if row["id"] in ids:
+            items.append({"id": row["id"], "run": run_a, "open_label": "", "slot": "A"})
+            items.append({"id": row["id"], "run": run_b, "open_label": "", "slot": "B"})
+    if len(items) != 2 * len(ids):
+        raise SystemExit("Some ids are not in the golden set: " + ", ".join(ids))
+    random.Random(HIDDEN_SEED).shuffle(items)
+    order = {}
+    for i in range(len(items)):
+        order["H" + str(i + 1).zfill(2)] = items[i]
+    return order
+
+
+def hidden_mode(labeller, run_a, run_b, labels_a, labels_b, act_id, ids=None):
     questions = corpus.load_golden_set(act_id)
     row_by_id = {}
     for row in questions:
@@ -394,7 +425,10 @@ def hidden_mode(labeller, run_a, run_b, labels_a, labels_b, act_id):
         with open(path, "r", encoding="utf-8") as f:
             order = json.load(f)
     else:
-        order = make_hidden_order(questions, run_a, run_b, labels_a, labels_b)
+        if ids is None:
+            order = make_hidden_order(questions, run_a, run_b, labels_a, labels_b)
+        else:
+            order = make_pairs_order(questions, run_a, run_b, ids)
         with open(path, "w", encoding="utf-8") as f:
             json.dump(order, f, indent=1)
     results = {}
@@ -448,6 +482,11 @@ def reveal_mode(labeller):
     for name in order:
         if order[name]["run"] not in runs:
             runs.append(order[name]["run"])
+    # Pairs files know which run is A (before) and which is B (after); older files do not
+    for name in order:
+        if order[name].get("slot") == "A":
+            runs = [order[name]["run"]] + [run for run in runs if run != order[name]["run"]]
+            break
     same = 0
     print("question | run | open label -> hidden label")
     for run in runs:
@@ -459,7 +498,38 @@ def reveal_mode(labeller):
             if hidden == item["open_label"]:
                 same = same + 1
             print("  " + item["id"].ljust(4), "|", run, "|", item["open_label"], "->", hidden, "(" + name + ")")
-    print("Hidden label = open label:", same, "of", len(order))
+    has_open_labels = False
+    for name in order:
+        if order[name]["open_label"] != "":
+            has_open_labels = True
+    if has_open_labels:
+        print("Hidden label = open label:", same, "of", len(order))
+    if len(runs) == 2:
+        # Per question: is run B's answer better, the same or worse than run A's?
+        label_of = {}
+        for name in order:
+            label_of[(order[name]["id"], order[name]["run"])] = labels[name]["label"]
+        ids = []
+        for name in order:
+            if order[name]["id"] not in ids:
+                ids.append(order[name]["id"])
+        ids.sort(key=number_order)
+        worse = []
+        better = []
+        print("")
+        print("question | " + runs[0] + " -> " + runs[1])
+        for qid in ids:
+            first = label_of[(qid, runs[0])]
+            second = label_of[(qid, runs[1])]
+            change = "same"
+            if LABEL_RANK[second] < LABEL_RANK[first]:
+                change = "WORSE"
+                worse.append(qid)
+            elif LABEL_RANK[second] > LABEL_RANK[first]:
+                change = "better"
+                better.append(qid)
+            print("  " + qid.ljust(4), "|", first, "->", second, "|", change)
+        print("Better:", better, "| worse:", worse)
     for run in runs:
         correct = 0
         harmful = 0
@@ -588,6 +658,9 @@ def main():
         raise SystemExit("Unknown act: " + act_id)
     if len(sys.argv) >= 7 and sys.argv[1] == "hidden":
         hidden_mode(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6], act_id)
+    elif len(sys.argv) >= 6 and sys.argv[1] == "pairs":
+        ids = sys.argv[5].split(",")
+        hidden_mode(sys.argv[2], sys.argv[3], sys.argv[4], None, None, act_id, ids=ids)
     elif len(sys.argv) >= 3 and sys.argv[1] == "reveal":
         reveal_mode(sys.argv[2])
     elif len(sys.argv) >= 5 and sys.argv[1] == "same":
@@ -625,6 +698,7 @@ def main():
         print("       python src/label_faithfulness.py pick <labeller> <results name> act=constitution")
         print("       python src/label_faithfulness.py same <labeller> <results name> <earlier labeller> act=constitution")
         print("       python src/label_faithfulness.py hidden <labeller> <run A> <run B> <labels A> <labels B> act=constitution")
+        print("       python src/label_faithfulness.py pairs <labeller> <run A> <run B> <ids> act=constitution")
         print("       python src/label_faithfulness.py reveal <labeller>")
 
 
