@@ -9,6 +9,8 @@
 #   "rewrite": Stage 4.4, always-on rewrite: the question AND its rewrite are each searched as in
 #              "rrf", their rankings fused with RRF (retrieval.search_many), whole sections sent.
 #              The rewrite is made beforehand (src/rewrite_queries.py) and passed in.
+#   "agent"  : Stage 4.5 (agent.run_agent): the first pass is exactly "rrf"; after a refusal the
+#              agent rewrites and searches again. answer_question("agent") is that first pass.
 
 import time
 
@@ -24,6 +26,7 @@ ANSWER_MODES = {
     "unique": {"search_mode": "dense", "whole_sections": True},
     "rrf": {"search_mode": "rrf", "whole_sections": True},
     "rewrite": {"search_mode": "rrf", "whole_sections": True},
+    "agent": {"search_mode": "rrf", "whole_sections": True},
 }
 
 
@@ -41,14 +44,21 @@ class Pipeline:
 
     def answer_question(self, question, mode="rrf", top_k=config.TOP_K, dry_run=False, rewrite_query=None):
         # dry_run=True: retrieve and build the prompt, but do not call the LLM
-        # rewrite_query: needed in "rewrite" mode ("" = the rewrite failed: the question is searched alone)
+        # rewrite_query: needed in "rewrite" mode ("" = the rewrite failed: the question is searched alone).
+        #   One rewrite (text) or several (a list: the agent's rewrites, in order).
         settings = ANSWER_MODES[mode]
 
         start = time.time()
         if mode == "rewrite":
             if rewrite_query is None:
                 raise ValueError("Mode rewrite needs the rewritten question")
-            result = self.retriever.search_many([question, rewrite_query], top_k)
+            queries = [question]
+            if isinstance(rewrite_query, list):
+                for one_rewrite in rewrite_query:
+                    queries.append(one_rewrite)
+            else:
+                queries.append(rewrite_query)
+            result = self.retriever.search_many(queries, top_k)
         else:
             result = self.retriever.search(question, settings["search_mode"], top_k)
         retrieve_seconds = time.time() - start

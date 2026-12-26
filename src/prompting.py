@@ -110,6 +110,38 @@ def build_rewrite_prompt(question):
     return "QUESTION: " + question
 
 
+# The second rewrite (Stage 4.5, Ayush 26 Dec): sees ONLY the question and the earlier
+# rewrite(s), never the pile or the refusal's "nearest sections" line. Rule 1 asks for
+# different legal words. Rules 2-4 are the same as REWRITE_RULES.
+REWRITE_AGAIN_RULES = """You rewrite a person's question about LAW_NAME into the words that law would use, so the right part of the law can be found by search. You do NOT answer the question.
+
+A search with the earlier rewrite below did not find the answer. Write a new rewrite.
+
+Reply with JSON only, in exactly this form:
+{"query": "..."}
+
+Rules:
+1. Use different legal words than before. If the person describes a situation in everyday words, name it with another legal term a law could use for that kind of act, situation, right or duty.
+2. Keep every fact the person gave. Do not add facts, and do not say what the answer is.
+3. Do not give section or article numbers.
+4. Write one or two sentences in English.
+"""
+
+
+def rewrite_again_rules_for(act_filter):
+    return REWRITE_AGAIN_RULES.replace("LAW_NAME", GRADER_LAW_NAME[act_filter])
+
+
+def build_rewrite_again_prompt(question, earlier_rewrites):
+    prompt = "QUESTION: " + question + "\n\nEARLIER REWRITE"
+    if len(earlier_rewrites) > 1:
+        prompt = prompt + "S"
+    prompt = prompt + ":"
+    for rewrite in earlier_rewrites:
+        prompt = prompt + "\n- " + rewrite
+    return prompt
+
+
 # What each filter calls the list of texts at the top of the prompt
 LIST_HEADING = {
     "labour": "SECTIONS:",

@@ -2,7 +2,9 @@
 #
 # Usage:
 #   python src/eval_answers.py <top_k> [model] [mode] [dry] [options]
-#   mode: pieces (default) | whole | unique | rrf | rewrite      (see pipeline.py)
+#   mode: pieces (default) | whole | unique | rrf | rewrite | agent      (see pipeline.py)
+#         agent (Stage 4.5): agent.run_agent, which rewrites and searches again after a refusal.
+#         Its dry run checks the FIRST pass (pile and prompt) against the saved trace.
 #         rewrite (Stage 4.4) reads the saved rewrites in eval/rewrites_<act>.json
 #         (src/rewrite_queries.py); the Act filter must be the Act itself.
 #   dry : no Gemini calls. Rebuild every prompt, check that the retrieved
@@ -16,6 +18,7 @@
 #     act=constitution   which golden set (default labour)
 #     filter=all         which Acts are searched: labour | constitution | all (default: the same as act)
 #                        Files: ..._rrf_constitution.json, ..._rrf_labour_all.json (Labour alone: no suffix)
+#     subset=build       only the Stage 4.5 build questions (agent.BUILD_IDS); file name gets "_build"
 #     rules=standard     the rule set (default: the filter's default, prompting.DEFAULT_RULE_SET:
 #                        Constitution = complete since 24 Dec 2026, Labour and All = standard).
 #                        A rule set other than the default needs a tag=, so the file is separate.
@@ -34,6 +37,7 @@ import sys
 import time
 
 import config
+import agent
 import corpus
 import metrics
 import pipeline
@@ -61,7 +65,7 @@ if len(words) > 1:
 # Stop on anything not understood, BEFORE models or the Gemini key are loaded.
 # A word that is not understood must never turn a dry run into a real run (log Step 37:
 # a shell slip passed "rrf dry tag=stage3" as ONE argument, and 66 real calls ran in "pieces" mode).
-KNOWN_OPTIONS = ["cache", "temperature", "tag", "act", "filter", "rules"]
+KNOWN_OPTIONS = ["cache", "temperature", "tag", "act", "filter", "rules", "subset"]
 for key in options:
     if key not in KNOWN_OPTIONS:
         raise SystemExit("Unknown option '" + key + "='. Options: " + ", ".join(KNOWN_OPTIONS))
@@ -102,6 +106,11 @@ if act_id != "labour" or act_filter != act_id:
     results_name = results_name + "_" + act_id
 if act_filter != act_id:
     results_name = results_name + "_" + act_filter
+subset = options.get("subset", "")
+if subset not in ["", "build"]:
+    raise SystemExit("subset= can only be 'build'")
+if subset == "build":
+    results_name = results_name + "_build"
 if tag != "":
     results_name = results_name + "_" + tag
 results_path = os.path.join(config.EVAL_DIR, results_name + ".json")
@@ -190,6 +199,12 @@ system = pipeline.load_pipeline(mode, llm_model_name, dry_run=dry_run, use_cache
                                 timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
                                 timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
 questions = corpus.load_golden_set(act_id)
+if subset == "build":
+    kept = []
+    for row in questions:
+        if row["id"] in agent.BUILD_IDS[act_id]:
+            kept.append(row)
+    questions = kept
 
 # ---------- Dry run: check against the saved file, no Gemini ----------
 if dry_run:
@@ -212,11 +227,17 @@ if dry_run:
         output = system.answer_question(row["question"], mode, top_k, dry_run=True,
                                         rewrite_query=rewrite_for(qid, row["question"]))
         saved = results[qid]
+        saved_retrieved = saved["retrieved"]
+        saved_prompt_words = saved.get("prompt_words")
+        if mode == "agent":
+            # Only the first pass can be rebuilt without Gemini (later passes depend on its answers)
+            saved_retrieved = saved["first_retrieved"]
+            saved_prompt_words = saved["trace"][0]["prompt_words"]
         problems = []
-        if output["retrieved"] != saved["retrieved"]:
-            problems.append("sections " + str(saved["retrieved"]) + " -> " + str(output["retrieved"]))
-        if "prompt_words" in saved and output["prompt_words"] != saved["prompt_words"]:
-            problems.append("prompt words " + str(saved["prompt_words"]) + " -> " + str(output["prompt_words"]))
+        if output["retrieved"] != saved_retrieved:
+            problems.append("sections " + str(saved_retrieved) + " -> " + str(output["retrieved"]))
+        if saved_prompt_words is not None and output["prompt_words"] != saved_prompt_words:
+            problems.append("prompt words " + str(saved_prompt_words) + " -> " + str(output["prompt_words"]))
         if saved["question"] != row["question"]:
             problems.append("question text changed in the golden set")
         if len(problems) == 0:
@@ -244,8 +265,11 @@ for row in questions:
         continue
 
     try:
-        output = system.answer_question(row["question"], mode, top_k,
-                                        rewrite_query=rewrite_for(qid, row["question"]))
+        if mode == "agent":
+            output = agent.run_agent(system, row["question"], top_k)
+        else:
+            output = system.answer_question(row["question"], mode, top_k,
+                                            rewrite_query=rewrite_for(qid, row["question"]))
     except Exception as error:
         print("")
         print("Stopped at question", qid, "because the LLM call failed:")
@@ -273,6 +297,10 @@ for row in questions:
         "use_cache": use_cache,
         "run": this_run,
     }
+    if mode == "agent":
+        # Totals above cover every call of the loop; the trace has each step
+        for name in ["first_retrieved", "rewrites", "llm_calls", "retries", "stopped_because", "trace"]:
+            results[qid][name] = output[name]
     if mode == "rewrite":
         # The rewrite call was made beforehand; its cost belongs to this answer
         saved_rewrite = rewrites[qid]
@@ -287,7 +315,10 @@ for row in questions:
     with open(results_path, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
 
-    print("done question", qid)
+    if mode == "agent":
+        print("done question", qid, "| calls:", output["llm_calls"], "| stopped:", output["stopped_because"])
+    else:
+        print("done question", qid)
     if not output["from_cache"]:
         time.sleep(config.PAUSE_BETWEEN_QUESTIONS_SECONDS)
 

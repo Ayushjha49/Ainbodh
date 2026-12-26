@@ -96,6 +96,7 @@ RRF_CONSTANT = 60        # the k in 1 / (k + rank)
 RERANK_WEIGHT = {"labour": 1.0, "constitution": 2.0, "all": 1.0}
 SEARCH_DEPTH = 30        # pieces looked at when picking one piece per section (dense mode)
 TOP_K = 10               # sections given to the LLM
+AGENT_MAX_RETRIES = 2    # Stage 4 agent: at most 2 rewrites after a refusal (3 searches)
 
 # ---------- LLM ----------
 LLM_MODEL_NAME = "gemini-3.1-flash-lite"
