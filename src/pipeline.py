@@ -46,6 +46,18 @@ class Pipeline:
         self.llm = llm   # can be None for a dry run
         self.act_filter = act_filter   # "labour", "constitution" or "all"
 
+    def warm_up(self, mode, top_k=config.TOP_K):
+        # The first search is slow while the models load, so a run searches once before timing.
+        # Never calls the LLM, in any mode: rewrite_live (no dry run) warms up as "rewrite",
+        # with a made-up rewrite so both searches run.
+        warm_mode = mode
+        if mode == "rewrite_live":
+            warm_mode = "rewrite"
+        rewrite_query = None
+        if warm_mode == "rewrite":
+            rewrite_query = "warm-up rewrite"
+        self.answer_question("warm-up question", warm_mode, top_k, dry_run=True, rewrite_query=rewrite_query)
+
     def answer_question(self, question, mode="rrf", top_k=config.TOP_K, dry_run=False, rewrite_query=None):
         # dry_run=True: retrieve and build the prompt, but do not call the LLM
         # rewrite_query: needed in "rewrite" mode ("" = the rewrite failed: the question is searched alone).

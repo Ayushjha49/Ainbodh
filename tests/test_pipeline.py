@@ -144,3 +144,57 @@ def test_rewrite_live_has_no_dry_run():
         assert False, "should have refused"
     except ValueError as error:
         assert "no dry run" in str(error)
+
+
+class NoCallsLLM:
+    def ask(self, prompt, system_instruction):
+        raise AssertionError("the warm-up must never call the LLM")
+
+
+class FakeRetrieverWithPieces(FakeManyRetriever):
+    # Hits carry a piece, so the old "pieces" mode can build its prompt too
+    def piece_hits(self):
+        hits = []
+        for number in ["31", "40"]:
+            piece = {"section_no": number, "section_title": SECTION_BY_NUMBER[number]["section_title"],
+                     "piece_no": 1, "pieces_in_section": 1, "text": SECTION_BY_NUMBER[number]["text"]}
+            hits.append({"key": number, "section_no": number, "piece": piece, "score": 0.1})
+        return hits
+
+    def search(self, question, mode, top_k):
+        result = FakeManyRetriever.search(self, question, mode, top_k)
+        result["hits"] = self.piece_hits()[:top_k]
+        return result
+
+    def search_many(self, queries, top_k):
+        result = FakeManyRetriever.search_many(self, queries, top_k)
+        result["hits"] = self.piece_hits()[:top_k]
+        return result
+
+
+def test_warm_up_works_in_every_mode_without_an_llm_call():
+    # eval_answers.py warms up before timing; rewrite_live once crashed here (no dry run)
+    from pipeline import ANSWER_MODES
+    for mode in ANSWER_MODES:
+        retriever = FakeRetrieverWithPieces()
+        pipe = Pipeline(retriever, SECTION_BY_NUMBER, llm=NoCallsLLM())
+        pipe.warm_up(mode, top_k=2)
+        searched = len(retriever.modes_asked) + len(retriever.queries_asked)
+        assert searched == 1, mode
+
+
+def test_warm_up_for_rewrite_live_runs_both_searches():
+    retriever = FakeManyRetriever()
+    pipe = Pipeline(retriever, SECTION_BY_NUMBER, llm=NoCallsLLM())
+    pipe.warm_up("rewrite_live", top_k=2)
+    assert retriever.queries_asked == [["warm-up question", "warm-up rewrite"]]
+
+
+def test_eval_answers_warms_up_through_the_pipeline():
+    # The warm-up line itself must not call answer_question with a mode that has no dry run
+    import os
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "eval_answers.py")
+    with open(path, "r", encoding="utf-8") as f:
+        source = f.read()
+    assert "system.warm_up(mode, top_k)" in source
+    assert '"warm-up question"' not in source

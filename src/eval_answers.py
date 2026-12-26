@@ -261,7 +261,7 @@ if not dry_run:
     print("Code:", this_run["git_commit"], "| uncommitted changes:", this_run["uncommitted_changes"],
           "| cache:", use_cache, "| temperature:", temperature, "| file:", results_name + ".json")
     # Warm-up: the first search is slow while the models load into memory. Not timed.
-    system.answer_question("warm-up question", mode, top_k, dry_run=True, rewrite_query="")
+    system.warm_up(mode, top_k)
 
 for row in questions:
     qid = row["id"]
