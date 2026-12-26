@@ -1744,3 +1744,18 @@ Always-on rewrite fixed 3 of 5 retrieval misses, but a hidden relabel found one 
 The same relabel showed two harmful answers in the current default that no metric had flagged, both misreadings of the right section, which points the next fix at the answer prompt.
 
 **Note (26 Dec):** the note on Labour 78's rewrite answer begins "This is the same answer as the previous one, so the label is the same". Ayush confirmed that sentence was left over by mistake; the label (Wrong, for the Labour Office / Department error) stands. The README now has a Stage 4 section with these results and the two harmful answers of the current pipeline.
+
+## Step 43: The Labour prompt experiment planned and its rule fixed (26 Dec 2026)
+
+**What:** the next experiment after the Stage 4 wrap-up is a new Labour answer rule ("careful"): say only what the cited section says, keep each condition with what it applies to, and give provisos and related sub-sections. It is aimed at the misreadings found in Step 42 (78: words the law does not say; 59: a condition attached to the wrong noun) and at the many "Partly correct" answers. LangGraph (4.9) is skipped.
+
+**Fixed before any run (Ayush):**
+- One combined variant, stated up front (accuracy + completeness, without "short"). Option B changed two things without saying so (Step 32); this time it is said in advance, and the variant is split later only if it fails.
+- Sample fixed from the baseline alone: row 78 + 15 random real answers (seed 20261227): 9, 14, 17, 31, 36, 38, 41, 46, 54, 65, 66, 103, 112, 113, 119.
+- Hidden relabel of both versions of the 16 (32 answers).
+- Rule: careful becomes the Labour default only if it has more Correct & supported, no answer worse and none harmful, cited at least 0.970, 25/25 refusals, and no new wrong refusals.
+- Row 59 is a Constitution answer; the winning sentences are ported to the Constitution later as a separate experiment.
+
+**Interview version:**
+I planned the next prompt change the same way as the last one: sample and decision rule fixed before any new answer exists, then a hidden relabel.
+This time the variant's two goals are named up front, so a win or a loss is not misread as the effect of one part.
