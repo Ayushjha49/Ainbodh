@@ -1659,3 +1659,43 @@ Calls per question in the full run: 1.84 (Labour), 1.80 (Constitution), against 
 **Interview version:**
 I built the agent as a plain loop with a trace per step, and predicted its cost for free by replaying it against the response cache: 1.8 calls per question on average, against 2 for always rewriting.
 The cache replay also proved the agent's first passes are byte-identical to the baseline prompts.
+
+## Step 40: The agent fails the decision rule; it stays an optional mode (Stage 4.5–4.7, 26 Dec 2026)
+
+**Build run (Ayush; 16 real calls, as predicted):** 20 questions, cache on.
+
+| Target | Result |
+|---|---|
+| Labour 83 | **fixed** after 1 rewrite ("forced labor"), cites Section 4 |
+| Labour 94 | still refused after 2 rewrites (the second said "principal enterprise", "intermediary entity", not the Act's "main employer" / "labour supplier"; Section 66 never in the pile) |
+| Labour 120 | answered at once without its gold, so the refusal trigger never retried it |
+| Constitution 7 | **fixed** after 1 rewrite, cites Article 35 |
+| Constitution 13 | still refused after 2 rewrites |
+
+No-answer questions: 6 of 6 still refused after 2 retries (Constitution 105, the helmet question, included). Other answered questions: unchanged (1 call each). Partly missing multis 35, 45, 50, 59: unchanged (never retried, as expected: the trigger only sees refusals).
+
+**Why the full run was not made (saves about 426 calls):** all 5 targets were in the build subset. With the cache on, the full run replays exactly the same prompts and answers for them. With the cache off, only noise could change an outcome (1 in 100 between identical runs), and a target "fixed" by a lucky reroll is not a fix. Labour 120 would even need its first answer to turn into a refusal by chance. So rule 1 cannot be met.
+
+**Decision by the 4.7 rule (fixed 24 Dec):** the agent fixes **2 of 5 targets**: rule 1 (at least 3) fails, and so does rule 6 (at least as good as always-on rewrite, which fixed 3). **The agent does not become the default; it stays an optional "deep" mode.** Its upside was cost (about 1.8 calls per question against 2) and it kept every no-answer question refused, but the refusal trigger cannot see a confident wrong answer (120), and the second rewrite did not find the words the law uses (94, 13).
+
+**What the rule does NOT decide: always-on rewrite against the current pipeline.** The rule only says when the agent replaces the pipeline. Measured against the same six conditions, always-on rewrite (4.4):
+
+| Condition | Always-on rewrite | Status |
+|---|---|---|
+| 1. At least 3 of 5 targets | 3 of 5 (83, 120, 7) | met |
+| 2. No-answer refusals | 25/25, 20/20 | met |
+| 3. No previously correct answer worse | the 16 changed answers are not hand-labelled yet | **open** |
+| 4. Cited not lower | 0.970 → 0.990, 0.955 → 0.966 | met |
+| 5. Labour p95 under 10 s end to end | retrieval alone p95 4.9 s (fair timing); plus a rewrite call and the answer call; end-to-end p95 not measured | **open** |
+| 6. Fewer calls than always-on rewrite | does not apply | – |
+
+Its price: 2 LLM calls per question instead of 1 (the rewrite adds only about 190 input and 34 output tokens, so money is not the issue) and about twice the retrieval time. Whether it becomes the default is Ayush's decision, with the two open conditions measured first.
+
+**What we learned:**
+- A trigger decides what an agent can fix. The refusal trigger was the cheap, safe choice, but it is blind to a confident wrong answer (120), and that is the kind of error that matters most.
+- Rewriting twice does not teach the model the Act's vocabulary: the second rewrite moved to other general legal words ("principal enterprise") instead of the Act's own ("main employer").
+- Measuring the targets on a small subset first, with the cache, answered the question for 16 calls instead of 426.
+
+**Interview version:**
+I built a retry agent and measured it against a decision rule fixed in advance: it fixed 2 of 5 target misses, below the bar of 3, so it stays optional and the simpler always-on rewrite, which fixed 3, is the stronger candidate.
+I also saved about 400 API calls by noticing the full run could not change the outcome once all targets had failed on the cached subset.
