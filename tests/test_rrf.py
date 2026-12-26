@@ -46,11 +46,12 @@ def test_rrf_weight_counts_the_second_list_more():
     assert rrf_fuse([list_1, list_2])[0][0] == "A"
 
 
-def test_rerank_weight_only_changes_the_constitution_filter():
+def test_rerank_weight_is_one_for_every_filter():
+    # Constitution 2 failed its blind check (log Step 45)
     import config
     assert config.RERANK_WEIGHT["labour"] == 1.0
     assert config.RERANK_WEIGHT["all"] == 1.0
-    assert config.RERANK_WEIGHT["constitution"] == 2.0
+    assert config.RERANK_WEIGHT["constitution"] == 1.0
     assert sorted(config.RERANK_WEIGHT) == sorted(config.ACT_FILTERS)
 
 

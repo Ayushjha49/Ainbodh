@@ -91,9 +91,10 @@ RERANKER_NAME = "BAAI/bge-reranker-base"   # the ONLY place the reranker is name
 RERANK_CANDIDATES = 50   # pieces from the fast search that the reranker re-sorts
 RRF_CONSTANT = 60        # the k in 1 / (k + rank)
 # How much the reranker's list counts in RRF, per Act filter: w / (k + rank) instead of 1 / (k + rank).
-# Constitution = 2: chosen on the dev set (Stage 3, log Step 30) and checked on the new rows;
-# to be confirmed on the blind questions at the end. Weights above 1 hurt the Labour Act and "All".
-RERANK_WEIGHT = {"labour": 1.0, "constitution": 2.0, "all": 1.0}
+# All 1 (equal). Constitution = 2 was chosen on the dev set (Stage 3, log Step 30) but NOT confirmed
+# on the 37 blind Constitution questions (rule fixed 24 Dec: Recall@10 0.736 -> 0.730, MRR 0.586 -> 0.540),
+# so it is back to 1 (log Step 45). Weights above 1 also hurt the Labour Act and "All".
+RERANK_WEIGHT = {"labour": 1.0, "constitution": 1.0, "all": 1.0}
 SEARCH_DEPTH = 30        # pieces looked at when picking one piece per section (dense mode)
 TOP_K = 10               # sections given to the LLM
 AGENT_MAX_RETRIES = 2    # Stage 4 agent: at most 2 rewrites after a refusal (3 searches)

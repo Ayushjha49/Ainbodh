@@ -1794,3 +1794,50 @@ The saved rewrites lifted the gold to ranks 10 and 9, just inside the top 10; th
 **Interview version:**
 Always-on rewrite seemed to fix 3 of 5 misses, but a second run with fresh rewrites lost two of them: the gold section had only reached rank 9 or 10, so a small change in wording pushed it out.
 The same run showed that 4% of Gemini calls hang until the time limit, and those alone set the p95, so the deployment needs a retry strategy, not a faster model.
+
+## Step 45: The blind Constitution check: weight 2 overfitted, and real wording is harder (27 Dec 2026)
+
+**What:** the 37 blind Constitution questions were labelled by Ayush by reading the law (terminal helper `src/label_blind.py`, never the search system; labels in `eval/blind/constitution_labels.csv`, commit 610dd72): 15 single, 14 multi, 8 not_in_act, so 29 answerable. Then the free check fixed on 24 Dec ran once (`src/blind_weight_check.py`, retrieval only, no Gemini): Constitution filter, RRF with reranker weight 1 and weight 2.
+
+| Blind Constitution (29 answerable) | Recall@10 | MRR |
+|---|---|---|
+| Weight 1 (equal) | **0.736** | **0.586** |
+| Weight 2 (dev-set choice) | 0.730 | 0.540 |
+
+**Rule (fixed before any blind result):** weight 2 stays only if Recall@10 is not lower AND MRR is higher. Recall@10 is lower and MRR is lower, so **weight 2 is not confirmed**. `config.RERANK_WEIGHT` is back to 1 for every filter (test updated).
+
+**Finding 1: weight 2 was overfitted to the dev set.** It was picked after trying several weights on the same 60 questions it was scored on (0.906/0.710 -> 0.927/0.741, one question fixed: row 54). The 48 newer dev rows could not check it (Recall@10 1.000 with either weight). On questions it had never seen, it lost 0.046 MRR. One fixed question out of 48 was luck that fitted the dev set, not a better setting.
+
+**Free re-run with weight 1 (Constitution dev set, rrf):**
+
+| Questions | Weight 2 (before) | Weight 1 (now) |
+|---|---|---|
+| First 60 (48 answerable) | 0.927 / 0.741 | 0.906 / 0.710 |
+| All 108 (88 answerable) | 0.960 / 0.780 | 0.949 / 0.748 |
+
+Both are the numbers measured for weight 1 in Stage 3 (Step 30), so the change goes back cleanly. Row 54 (Article 45) is missed again. Labour and "All" are unchanged (they were already at weight 1). The Stage A Gemini run, made with weight 1, rebuilds the same piles for 58 of 60 questions; the other 2 (rows 17, 40) include Schedules, which were regrouped after that run.
+
+**Saved Gemini runs now out of date (dry check, no calls):**
+
+| File | Prompts that differ | Piles with other sections (rest only reordered) | Needed? |
+|---|---|---|---|
+| `rrf_constitution_complete` (current default) | 107 of 108 | 75 (109 sections swapped) | Yes, it gives the README's end-to-end numbers: 108 calls |
+| `rrf_constitution_stage3` (old prompt) | 107 of 108 | 75 | No: history, compared prompts on the same piles |
+| `rewrite_constitution` (optional mode) | 108 of 108 | 72 | No: the mode is not the default |
+| `agent_constitution_build` (optional mode) | 11 of 11 | 9 | No |
+
+The hand labels stay valid for the answers they label; the prompt experiment's conclusion (Step 32) still holds, because before and after used the same piles.
+
+**Finding 2: real users' wording is much harder.** Blind Recall@10 0.736 vs the dev set with the same weight: 0.906 on the original 60, 0.949 on all 108. About 1 gold Article in 4 is not in the top 10 for blind questions, against about 1 in 10 on the dev set. Two things make the gap smaller than it looks, but not small:
+- The mix differs: 14 of 29 blind answerable questions are multi (48%), against 9 of 48 (19%) in the first 60 dev rows, and multi questions score lower (dev: 0.833 vs 0.923 single).
+- 29 questions is a small sample: one question moves Recall@10 by about 0.03.
+The dev questions were written while reading the law, so they lean on its words; the blind writers never saw it. This is the same lesson as the Labour old-60 vs new-40 split (0.979 vs 0.889), now with outside writers.
+
+**Lessons:**
+- A setting picked by trying several values on one set must be checked on questions it never saw; a gain of one question is within noise.
+- Fixing the rule before seeing the blind numbers is what made this an honest "no": with the numbers in hand, 0.736 vs 0.730 is easy to call "the same".
+- Dev numbers are an upper bound. Questions written by people who have read the law are easier than real ones.
+
+**Interview version:**
+I tuned a reranker weight on my dev set and it fixed one question, but on 37 blind questions written by other people it lowered MRR, so by a rule fixed in advance I reverted it: it was overfitting.
+The blind set also showed that retrieval finds 74% of gold Articles on real wording, against 91–95% on my own questions, so dev numbers are an upper bound.
