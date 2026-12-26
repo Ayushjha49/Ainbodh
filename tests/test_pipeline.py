@@ -105,3 +105,42 @@ def test_other_modes_ignore_the_rewrite_argument():
     output = pipe.answer_question("Day off?", "rrf", top_k=2, dry_run=True)
     assert retriever.queries_asked == []
     assert output["rewrite_query"] is None
+
+
+class RewriteThenAnswerLLM:
+    def __init__(self):
+        self.calls = []
+
+    def ask(self, prompt, system_instruction):
+        self.calls.append((prompt, system_instruction))
+        if "You rewrite a person's question" in system_instruction:
+            return {"text": '{"query": "weekly leave"}', "input_tokens": 20, "output_tokens": 5, "thinking_tokens": 0,
+                    "llm_seconds": 0.7, "wait_seconds": 0.0, "from_cache": False}
+        return {"text": "One day a week [Section 40].", "input_tokens": 50, "output_tokens": 8, "thinking_tokens": 0,
+                "llm_seconds": 1.2, "wait_seconds": 0.0, "from_cache": False}
+
+
+def test_rewrite_live_rewrites_first_then_answers_and_counts_both_calls():
+    import prompting
+    retriever = FakeManyRetriever()
+    fake_llm = RewriteThenAnswerLLM()
+    pipe = Pipeline(retriever, SECTION_BY_NUMBER, llm=fake_llm)
+    output = pipe.answer_question("Day off?", "rewrite_live", top_k=2)
+    assert fake_llm.calls[0] == (prompting.build_rewrite_prompt("Day off?"), prompting.rewrite_rules_for("labour"))
+    assert fake_llm.calls[1][1] == RULES
+    assert retriever.queries_asked == [["Day off?", "weekly leave"]]
+    assert output["rewrite"]["query"] == "weekly leave"
+    # End to end: both calls in the totals, and the rewrite's own numbers kept
+    assert round(output["llm_seconds"], 3) == 1.9
+    assert output["input_tokens"] == 70
+    assert output["rewrite"]["llm_seconds"] == 0.7
+    assert output["answer"] == "One day a week [Section 40]."
+
+
+def test_rewrite_live_has_no_dry_run():
+    pipe = Pipeline(FakeManyRetriever(), SECTION_BY_NUMBER, llm=None)
+    try:
+        pipe.answer_question("Day off?", "rewrite_live", top_k=2, dry_run=True)
+        assert False, "should have refused"
+    except ValueError as error:
+        assert "no dry run" in str(error)

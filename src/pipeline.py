@@ -9,11 +9,14 @@
 #   "rewrite": Stage 4.4, always-on rewrite: the question AND its rewrite are each searched as in
 #              "rrf", their rankings fused with RRF (retrieval.search_many), whole sections sent.
 #              The rewrite is made beforehand (src/rewrite_queries.py) and passed in.
+#   "rewrite_live": like "rewrite", but the rewrite call is made here, live (to time the whole
+#              question end to end: rewrite call + two searches + answer call). No dry run.
 #   "agent"  : Stage 4.5 (agent.run_agent): the first pass is exactly "rrf"; after a refusal the
 #              agent rewrites and searches again. answer_question("agent") is that first pass.
 
 import time
 
+import agent
 import config
 import corpus
 import llm
@@ -26,6 +29,7 @@ ANSWER_MODES = {
     "unique": {"search_mode": "dense", "whole_sections": True},
     "rrf": {"search_mode": "rrf", "whole_sections": True},
     "rewrite": {"search_mode": "rrf", "whole_sections": True},
+    "rewrite_live": {"search_mode": "rrf", "whole_sections": True},
     "agent": {"search_mode": "rrf", "whole_sections": True},
 }
 
@@ -48,8 +52,16 @@ class Pipeline:
         #   One rewrite (text) or several (a list: the agent's rewrites, in order).
         settings = ANSWER_MODES[mode]
 
+        rewrite_reply = None
+        if mode == "rewrite_live":
+            if dry_run:
+                raise ValueError("Mode rewrite_live calls Gemini for the rewrite, so it has no dry run")
+            rewrite_reply = self.llm.ask(prompting.build_rewrite_prompt(question),
+                                         prompting.rewrite_rules_for(self.act_filter))
+            rewrite_query = agent.parse_rewrite(rewrite_reply["text"])["query"]
+
         start = time.time()
-        if mode == "rewrite":
+        if mode in ["rewrite", "rewrite_live"]:
             if rewrite_query is None:
                 raise ValueError("Mode rewrite needs the rewritten question")
             queries = [question]
@@ -101,6 +113,22 @@ class Pipeline:
         output["llm_seconds"] = reply["llm_seconds"]
         output["wait_seconds"] = reply.get("wait_seconds", 0.0)   # fake LLMs in the tests have none
         output["from_cache"] = reply["from_cache"]
+        if rewrite_reply is not None:
+            # End to end: the totals include the rewrite call; its own numbers are kept apart too
+            output["rewrite"] = {
+                "query": rewrite_query,
+                "reply": rewrite_reply["text"],
+                "llm_seconds": rewrite_reply["llm_seconds"],
+                "wait_seconds": rewrite_reply.get("wait_seconds", 0.0),
+                "input_tokens": rewrite_reply["input_tokens"],
+                "output_tokens": rewrite_reply["output_tokens"],
+                "from_cache": rewrite_reply["from_cache"],
+            }
+            output["llm_seconds"] = output["llm_seconds"] + rewrite_reply["llm_seconds"]
+            output["wait_seconds"] = output["wait_seconds"] + rewrite_reply.get("wait_seconds", 0.0)
+            for name in ["input_tokens", "output_tokens"]:
+                output[name] = (output[name] or 0) + (rewrite_reply[name] or 0)
+            output["from_cache"] = reply["from_cache"] and rewrite_reply["from_cache"]
         return output
 
 

@@ -31,3 +31,9 @@ def test_extra_words_stop_with_an_error():
     result = run(["10", "gemini-3.1-flash-lite", "rrf", "dry", "extra"])
     assert result.returncode != 0
     assert "Too many words" in result.stderr
+
+
+def test_rewrite_live_refuses_a_dry_run():
+    result = run(["10", "gemini-3.1-flash-lite", "rewrite_live", "dry"])
+    assert result.returncode != 0
+    assert "no dry run" in result.stderr

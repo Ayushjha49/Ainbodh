@@ -2,7 +2,8 @@
 #
 # Usage:
 #   python src/eval_answers.py <top_k> [model] [mode] [dry] [options]
-#   mode: pieces (default) | whole | unique | rrf | rewrite | agent      (see pipeline.py)
+#   mode: pieces (default) | whole | unique | rrf | rewrite | rewrite_live | agent      (see pipeline.py)
+#         rewrite_live: the rewrite call is made live, so latency is end to end (no dry run).
 #         agent (Stage 4.5): agent.run_agent, which rewrites and searches again after a refusal.
 #         Its dry run checks the FIRST pass (pile and prompt) against the saved trace.
 #         rewrite (Stage 4.4) reads the saved rewrites in eval/rewrites_<act>.json
@@ -43,6 +44,7 @@ import metrics
 import pipeline
 import prompting
 import rewrite_queries
+import time_retrieval
 
 # Split the command line into plain words and key=value options
 words = []
@@ -75,6 +77,8 @@ if len(words) > 3 and words[3] != "dry":
     raise SystemExit("The fourth word can only be 'dry', not '" + words[3] + "'")
 if len(words) > 4:
     raise SystemExit("Too many words: " + " ".join(words[4:]))
+if len(words) > 3 and words[2] == "rewrite_live":
+    raise SystemExit("rewrite_live calls Gemini for every rewrite, so it has no dry run")
 
 mode = "pieces"
 if len(words) > 2:
@@ -297,6 +301,10 @@ for row in questions:
         "use_cache": use_cache,
         "run": this_run,
     }
+    # The machine's power state for every answer (log Step 38: timings without it are not results)
+    results[qid]["power"] = time_retrieval.power_state()
+    if mode == "rewrite_live":
+        results[qid]["rewrite"] = output["rewrite"]
     if mode == "agent":
         # Totals above cover every call of the loop; the trace has each step
         for name in ["first_retrieved", "rewrites", "llm_calls", "retries", "stopped_because", "trace"]:
