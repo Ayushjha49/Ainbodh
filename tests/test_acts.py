@@ -239,3 +239,40 @@ def test_pipeline_default_rules_per_filter():
     assert Pipeline(NoRetriever(), {}, act_filter="labour").rule_set == "standard"
     assert Pipeline(NoRetriever(), {}, act_filter="all").rule_set == "standard"
     assert Pipeline(NoRetriever(), {}, act_filter="constitution", rule_set="standard").rule_set == "standard"
+
+
+def test_partial_rules_are_frozen_and_differ_from_their_base_only_in_rule_3():
+    # Practice-set fix 1 (plan "Practice-set fixes", rule fixed 27 Dec 2026). If a text changes,
+    # the experiment's answers no longer match the code.
+    import hashlib
+    assert hashlib.sha256(prompting.RULES_CONSTITUTION_COMPLETE.encode()).hexdigest() == "b3df304b4964526435d076d41ffdac8f229510486159ddde94f9dcd1fad386a8"
+    assert hashlib.sha256(prompting.RULES_PARTIAL.encode()).hexdigest() == "f752b6f87ebdc736bfedd3fe7e0060ae1bf598b45db710e1d1e5ad5c93b618d9"
+    assert hashlib.sha256(prompting.RULES_CONSTITUTION_PARTIAL.encode()).hexdigest() == "0224002600826a134562531dac62013651f47c8e0e9c73ee1a2144a398fead59"
+    for base, partial in [(prompting.RULES, prompting.RULES_PARTIAL),
+                          (prompting.RULES_CONSTITUTION_COMPLETE, prompting.RULES_CONSTITUTION_PARTIAL)]:
+        base_lines = base.split("\n")
+        partial_lines = partial.split("\n")
+        assert len(base_lines) == len(partial_lines)
+        different = []
+        for old, new in zip(base_lines, partial_lines):
+            if old != new:
+                different.append(new)
+        assert len(different) == 1
+        assert different[0].startswith("3. If the ")
+        assert "contain part of the answer, answer that part" in different[0]
+
+
+def test_partial_rules_keep_the_exact_refusal_sentences():
+    assert '"The provided sections of the Labour Act do not answer this question."' in prompting.RULES_PARTIAL
+    assert '"The provided sections of the Constitution do not answer this question."' in prompting.RULES_CONSTITUTION_PARTIAL
+
+
+def test_partial_rules_per_filter_and_defaults_unchanged():
+    assert prompting.rules_for("labour", "partial") == prompting.RULES_PARTIAL
+    assert prompting.rules_for("constitution", "partial") == prompting.RULES_CONSTITUTION_PARTIAL
+    try:
+        prompting.rules_for("all", "partial")
+        assert False, "partial is not for All"
+    except ValueError:
+        pass
+    assert prompting.DEFAULT_RULE_SET == {"labour": "standard", "constitution": "complete", "all": "standard"}

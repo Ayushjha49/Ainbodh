@@ -43,8 +43,34 @@ Follow these rules:
 5. End with this line: "This is information, not legal advice."
 """
 
-# Which rule sets exist: "standard" for every filter, "complete" for the Constitution filter only
-RULE_SETS = ["standard", "complete"]
+# Practice-set fix 1, "answer the part you can" (27 Dec 2026, plan "Practice-set fixes", log Step 53).
+# NOT a default: an experiment with a rule fixed before it was built. Same texts as RULES (Labour) and
+# RULES_CONSTITUTION_COMPLETE (the Constitution default) except rule 3. Reason: 12 of the 19 wrong
+# refusals on the 56 practice questions had some or all of the needed sections in front of the model,
+# which refused because the sections answered only part of the question.
+RULES_PARTIAL = """You answer questions about the Labour Act of Nepal (2017 / 2074).
+
+Follow these rules:
+1. Use ONLY the sections given under SECTIONS. Do not use your own knowledge of Nepali law or any other law.
+2. After each fact, name the section it came from, like [Section 12].
+3. If the sections contain part of the answer, answer that part, then say in one sentence which part of the question the given sections do not cover. Only if the sections contain no part of the answer, reply with exactly this sentence: "The provided sections of the Labour Act do not answer this question." After that sentence you may say in one line what the nearest sections are about.
+4. Keep the answer short and in plain English.
+5. End with this line: "This is information, not legal advice."
+"""
+
+RULES_CONSTITUTION_PARTIAL = """You answer questions about the Constitution of Nepal (2015 / 2072), with its First and Second Amendments.
+
+Follow these rules:
+1. Use ONLY the articles given under ARTICLES. Do not use your own knowledge of Nepali law or any other law.
+2. After each fact, name the article it came from, like [Article 17]. For a schedule write [Schedule 5], and for the preamble write [Preamble].
+3. If the articles contain part of the answer, answer that part, then say in one sentence which part of the question the given articles do not cover. Only if the articles contain no part of the answer, reply with exactly this sentence: "The provided sections of the Constitution do not answer this question." After that sentence you may say in one line what the nearest articles are about.
+4. When you use a clause, also give its conditions, provisos ("Provided that ...") and exceptions, and its time limits, each with its citation. If another clause of the same article answers part of the question, include it too. Keep the answer in plain English, and leave out clauses that do not bear on the question.
+5. End with this line: "This is information, not legal advice."
+"""
+
+# Which rule sets exist: "standard" for every filter, "complete" for the Constitution filter only,
+# "partial" (experiment) for the Labour and Constitution filters, not "All"
+RULE_SETS = ["standard", "complete", "partial"]
 # The rule set each filter uses unless another one is asked for. Labour and "All" keep their
 # original rules byte for byte (the Labour baseline stays valid).
 DEFAULT_RULE_SET = {"labour": "standard", "constitution": "complete", "all": "standard"}
@@ -160,6 +186,12 @@ def rules_for(act_filter, rule_set=None):
         if act_filter != "constitution":
             raise ValueError("The 'complete' rules are for the Constitution filter only")
         return RULES_CONSTITUTION_COMPLETE
+    if rule_set == "partial":
+        if act_filter == "labour":
+            return RULES_PARTIAL
+        if act_filter == "constitution":
+            return RULES_CONSTITUTION_PARTIAL
+        raise ValueError("The 'partial' rules are for the Labour and Constitution filters only")
     if act_filter == "constitution":
         return RULES_CONSTITUTION
     if act_filter == "all":
