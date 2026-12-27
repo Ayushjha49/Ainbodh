@@ -1,0 +1,212 @@
+{
+ "H01": {
+  "id": "constitution A:8",
+  "act": "constitution",
+  "key": "A:8",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H02": {
+  "id": "labour D:11",
+  "act": "labour",
+  "key": "D:11",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H03": {
+  "id": "labour B:12",
+  "act": "labour",
+  "key": "B:12",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H04": {
+  "id": "constitution C:10",
+  "act": "constitution",
+  "key": "C:10",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H05": {
+  "id": "constitution A:7",
+  "act": "constitution",
+  "key": "A:7",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H06": {
+  "id": "constitution D:27",
+  "act": "constitution",
+  "key": "D:27",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H07": {
+  "id": "constitution B:15",
+  "act": "constitution",
+  "key": "B:15",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H08": {
+  "id": "constitution C:7",
+  "act": "constitution",
+  "key": "C:7",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H09": {
+  "id": "labour D:11",
+  "act": "labour",
+  "key": "D:11",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H10": {
+  "id": "labour B:12",
+  "act": "labour",
+  "key": "B:12",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H11": {
+  "id": "constitution A:11",
+  "act": "constitution",
+  "key": "A:11",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H12": {
+  "id": "constitution C:11",
+  "act": "constitution",
+  "key": "C:11",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H13": {
+  "id": "constitution A:11",
+  "act": "constitution",
+  "key": "A:11",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H14": {
+  "id": "constitution B:15",
+  "act": "constitution",
+  "key": "B:15",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H15": {
+  "id": "labour D:19",
+  "act": "labour",
+  "key": "D:19",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H16": {
+  "id": "labour D:21",
+  "act": "labour",
+  "key": "D:21",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H17": {
+  "id": "constitution C:9",
+  "act": "constitution",
+  "key": "C:9",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H18": {
+  "id": "constitution C:15",
+  "act": "constitution",
+  "key": "C:15",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H19": {
+  "id": "constitution C:9",
+  "act": "constitution",
+  "key": "C:9",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H20": {
+  "id": "constitution A:8",
+  "act": "constitution",
+  "key": "A:8",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H21": {
+  "id": "labour D:21",
+  "act": "labour",
+  "key": "D:21",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H22": {
+  "id": "labour D:19",
+  "act": "labour",
+  "key": "D:19",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H23": {
+  "id": "constitution D:27",
+  "act": "constitution",
+  "key": "D:27",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H24": {
+  "id": "constitution A:7",
+  "act": "constitution",
+  "key": "A:7",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H25": {
+  "id": "constitution C:7",
+  "act": "constitution",
+  "key": "C:7",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H26": {
+  "id": "labour C:1",
+  "act": "labour",
+  "key": "C:1",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H27": {
+  "id": "labour C:1",
+  "act": "labour",
+  "key": "C:1",
+  "run": "partial2",
+  "slot": "B"
+ },
+ "H28": {
+  "id": "constitution C:10",
+  "act": "constitution",
+  "key": "C:10",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H29": {
+  "id": "constitution C:15",
+  "act": "constitution",
+  "key": "C:15",
+  "run": "baseline",
+  "slot": "A"
+ },
+ "H30": {
+  "id": "constitution C:11",
+  "act": "constitution",
+  "key": "C:11",
+  "run": "partial2",
+  "slot": "B"
+ }
+}

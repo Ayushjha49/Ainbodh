@@ -2113,3 +2113,36 @@ The cause was one clause that forced a "this part is not covered" sentence: the 
 **Built:** `RULES_PARTIAL2`, `RULES_CONSTITUTION_PARTIAL2` (frozen by sha256; each differs from the default text in rule 3 only), rule set `partial2` (Labour and Constitution filters; defaults unchanged); `blindreveal` applies the v2 A3 to `partial2` and keeps the strict A3 for `partial`; `compare` reports the fixed sentence per law. **Dry check:** 56 of 56 practice prompts identical to the first runs apart from the rules. Stage A = 56 calls.
 
 **A known risk:** rule 3 and rule 5 both say "end with"; the model has to put the fixed sentence before the "not legal advice" line. The count of the sentence will show whether it is used.
+
+## Step 57: Fix 1 v2 ("partial2") failed too; the "answer the part you can" line stops here (27 Dec 2026)
+
+**What:** the one Stage A run of `partial2` on the 56 practice questions (56 calls, Ayush), then the hidden relabel of every changed answer (15 questions, 30 answers, run not shown).
+
+**Results (practice set, first runs = baseline):**
+
+| | Baseline | partial2 | Rule |
+|---|---|---|---|
+| Wrong refusals (48 answerable) | 19 | 13 | A1 ≤ 15: PASS |
+| Not in the law, refused | 8 / 8 | 8 / 8 | A2: PASS |
+| Gold cited, Labour / Constitution | 0.351 / 0.543 | 0.377 / 0.555 | reported |
+| Hidden relabel of 15 changed | | better 4, same 8, **worse 3** | A3: **FAIL** |
+| Newly harmful | | **2** (Constitution C:7, Labour C:1) | A3: FAIL |
+| Fixed sentence used | 0 of 29 answered | 16 of 35 answered (Labour 5 of 14, Constitution 11 of 21) | reported |
+| Output tokens per answer, Labour / Constitution | 67 / 133 | 95 / 167 | reported |
+
+- Better (4): Constitution A:7, C:11, D:27 and Labour D:21, all wrong refusals in the baseline that had all or part of the gold sent. They became partly correct answers.
+- Worse (3):
+  - Constitution C:7: Correct & supported -> Wrong. The answer stretched a loosely related article into the answer. It went wrong the same way in v1.
+  - Constitution C:10: Correct & supported -> Partly correct. A complete answer dropped part of itself. It went wrong the same way in v1.
+  - Labour C:1: Wrong refusal -> Wrong. No gold section was sent; the answer was built from six loosely related sections.
+- B:15 stayed Wrong (harmful in the baseline too; not counted as newly harmful).
+- **By the rule, `partial2` stays an optional rule set and Stage B is not run.**
+
+**What we learned:**
+- C:7 and C:10 failed in the same way in two different prompt versions. That makes run-to-run noise an unlikely explanation (noise is about 1 outcome in 100). The cause is the instruction itself: telling the model it may answer part of a question also invites it to use sections that only touch the topic, and to trim answers that were already complete.
+- The fixed sentence fixed v1's free-text "what is missing" problem (16 of 35 answers instead of 27 of 37 with invented gaps), but not the stretching.
+- The pattern across both versions: the four that got better all had gold sent; the new harmful Labour answer (C:1) had none. Encouraging partial answers helps when the right text is in the pile and hurts when it is not.
+
+**Decision (Ayush):** the "answer the part you can" line stops here. Two versions failed for the same reason, and a third tweak would risk fitting the rule to these 56 questions. The finding is recorded: **encouraging partial answers cuts wrong refusals (19 -> 11 in v1, 13 in v2) but makes some correct answers worse or harmful, so the cautious default stays.** For a law tool, a wrong refusal costs the user a search; a wrong answer can cost them a right.
+
+**Interview version:** "I tried prompting the model to answer the part of a question the retrieved law covers. It cut wrong refusals by a third, but a hidden relabel showed some correct answers became wrong. Two versions failed the same way, so I kept the cautious prompt rather than tune the rule to my test questions."
