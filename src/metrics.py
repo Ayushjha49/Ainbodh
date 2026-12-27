@@ -105,6 +105,12 @@ def is_mixed(answer):
     return "do not answer this question" not in first_line.lower()
 
 
+def has_partial_note(answer):
+    # The fixed sentence of the "partial2" rules: the answer says part of the question is left out.
+    # It is not a refusal ("do not answer the rest of this question" is not the refusal phrase).
+    return "do not answer the rest of this question" in answer.lower()
+
+
 def is_clean_refusal(answer):
     # The refusal sentence comes first. Only this counts as "refused" in the scores.
     # A mixed answer (content first, refusal later) counts as an answer.

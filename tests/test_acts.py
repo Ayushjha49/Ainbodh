@@ -276,3 +276,34 @@ def test_partial_rules_per_filter_and_defaults_unchanged():
     except ValueError:
         pass
     assert prompting.DEFAULT_RULE_SET == {"labour": "standard", "constitution": "complete", "all": "standard"}
+
+
+def test_partial2_rules_are_frozen_and_differ_from_their_base_only_in_rule_3():
+    # Practice-set fix 1 v2 (rule fixed 27 Dec 2026, log Step 56)
+    import hashlib
+    assert hashlib.sha256(prompting.RULES_PARTIAL2.encode()).hexdigest() == "da2ed8b4d55fa75687b117d3bf8f7b8f86e6bb734d133467d49364fbbcb3275b"
+    assert hashlib.sha256(prompting.RULES_CONSTITUTION_PARTIAL2.encode()).hexdigest() == "912423b27adf7923f6db221fdb27eacfa49df9cb3be8fe8435b4c67cbb625c3e"
+    for base, v2, refusal in [(prompting.RULES, prompting.RULES_PARTIAL2, "The provided sections of the Labour Act do not answer this question."),
+                              (prompting.RULES_CONSTITUTION_COMPLETE, prompting.RULES_CONSTITUTION_PARTIAL2,
+                               "The provided sections of the Constitution do not answer this question.")]:
+        different = []
+        for old, new in zip(base.split("\n"), v2.split("\n")):
+            if old != new:
+                different.append(new)
+        assert len(base.split("\n")) == len(v2.split("\n"))
+        assert len(different) == 1
+        assert different[0].startswith("3. Answer every part of the question")
+        assert '"' + prompting.PARTIAL_NOTE + '"' in different[0]
+        assert '"' + refusal + '"' in different[0]
+    assert prompting.rules_for("labour", "partial2") == prompting.RULES_PARTIAL2
+    assert prompting.rules_for("constitution", "partial2") == prompting.RULES_CONSTITUTION_PARTIAL2
+    assert prompting.DEFAULT_RULE_SET == {"labour": "standard", "constitution": "complete", "all": "standard"}
+
+
+def test_the_partial2_sentence_is_not_a_refusal():
+    import metrics
+    answer = "Leave is paid [Section 45].\n\n" + prompting.PARTIAL_NOTE + "\n\nThis is information, not legal advice."
+    assert metrics.has_partial_note(answer)
+    assert not metrics.is_refusal(answer)
+    assert not metrics.is_clean_refusal(answer)
+    assert not metrics.has_partial_note("The provided sections of the Labour Act do not answer this question.")
