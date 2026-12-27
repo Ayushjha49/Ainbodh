@@ -1947,3 +1947,23 @@ So 4 are pure search misses and 4 are refusals with some gold present. Two of th
 **Interview version:**
 On 19 blind questions written by other people, the right sections reached the model only half the time, against 97% on my dev set, and the model refused 8 of 19.
 A free rank check split the refusals evenly into search misses and refusals with part of the answer present, so the next work is multi-part retrieval and answering in part, tested on new dev questions, never on the blind ones.
+
+## Step 50: The run blind questions become a practice set, and tools for the Half A re-check (27 Dec 2026)
+
+**Decision (Ayush):** the 56 blind questions that have been run (37 Constitution, 19 Labour Half A) become a **real-language practice set**.
+- Their first results stay in the README as the honest before-numbers: Constitution retrieval 0.736 / 0.586; Half A gold in pile 0.500, cited 0.351, 8 of 19 wrongly refused. They are never replaced; later numbers on these questions are labelled as practice numbers.
+- Fixes must be **general patterns** (a kind of question, a kind of retrieval failure, a prompt rule for a whole class of answers), never a rule, synonym, label or example aimed at one question. Each fix is still an experiment on the dev sets with a rule fixed in advance.
+- **Labour Half B stays sealed** as the final test: never read, never run, until Stage 9.
+
+**Why:** a blind set is spent once it has been seen. Using the spent questions to learn what real questions look like is honest, as long as the first numbers are kept and the final claim comes from questions nobody has looked at (Half B).
+
+**Built for the re-check (no system change):**
+- `python src/label_blind.py recheck`: re-checks the 19 Half A labels into a separate file (`eval/blind/labour_half_a_labels_rechecked.csv`). Only type, gold and note can change; kind and reference answer are locked; every row ends with `keep` (same as frozen) or `why REASON` (changed). The frozen labels file is never written.
+- `python src/blind_half_a.py rescore`: free; scores the same saved answers with the frozen and the re-checked labels side by side and lists what changed (type and gold, not the reasons). Refuses until the re-check is complete and consistent.
+- `python src/label_faithfulness.py blind <labeller>`: hand labels for the Half A answers, same screen and rubric, judged against the re-checked labels; clean refusals labelled by code from the re-checked type.
+
+**Order:** the re-check comes before the answer labels, because the labels judge answers against the gold and the reference answer. The re-check is done from the question and the law only, not from the system's answers or the rank table.
+
+**Interview version:**
+Once my blind questions had been run, I kept their first numbers as the honest baseline and turned them into a practice set for real wording, with one rule: fixes must be general patterns, not patches for single questions.
+A sealed half that nobody has read stays as the final test, so the last claim is still made on unseen questions.
