@@ -2035,3 +2035,28 @@ Not reached by any of the three: the deep misses (Labour B:14, C:1, C:2 and part
 **Interview version:**
 Sorting 48 real questions by how much of their answer reached the model showed most failures were multi-part questions only partly retrieved, and that 9 of them had the missing section just outside the 10 sent.
 That gave three general fixes to test on the dev set, ranked by reach: send a few more sections, let the model answer the part it can, and make it give each section's full conditions.
+
+## Step 53: The Constitution practice run, the new measuring protocol, and the first fix's rule (27 Dec 2026)
+
+**What:** the one Gemini run on the 37 blind Constitution questions (`python src/blind_half_a.py run constitution`, Ayush; code 0f44f14, weight 1, `complete` rules, cache off, plugged in; 37 calls).
+
+| Constitution | Dev set (108, weight 1) | Practice set (37 blind, first run) |
+|---|---|---|
+| Gold in pile | 0.949 | 0.736 |
+| Gold cited | 0.943 | 0.543 |
+| MRR | 0.748 | 0.586 |
+| Wrongly refused | 3 of 88 | 11 of 29 |
+| Not in the Constitution, refused | 20 / 20 | 8 / 8 |
+| Latency p50 / p95 | 2.7 s / 49.4 s | 2.9 s / 29 s |
+
+**The 11 wrong refusals by gold sent:** all 3 (A:7, A:18, D:23: the gold was at rank 8, 5 and 1), part 5 (A:20, C:11, C:13, D:25, D:27), none 3 (D:35, D:39, D:41). With Labour's 8, **12 of the 19 wrong refusals on the practice set had some or all of the gold in front of the model.** The model refuses when the sections do not answer the whole question, as rule 3 tells it to.
+
+**Protocol changed (Ayush):** no new dev questions. Every fix is measured on the 56-question practice set with a rule fixed before building; the dev sets are only a regression check (nothing that worked gets worse; 25 / 25 and 20 / 20 refusals hold); Half B stays the one clean final test. Practice numbers are now tuning numbers, and are labelled so.
+
+**Fixes re-ranked:** (1) "answer the part you can" (reaches the 12 refusals with gold sent), (2) send 15 sections (7 known failures gain gold, 3 shared with fix 1), (3) Labour `careful` (4 partly correct answers with all gold sent). Decision rule for (1) fixed in the plan before building: Stage A on the practice set (wrong refusals 19 -> 15 or fewer; 8 / 8 refusals; hidden relabel of every changed answer: none worse, none harmful), then Stage B on the dev sets (25 / 25, 20 / 20; at most 1 regression per law, read by hand; refusals turned into answers read by hand, none harmful).
+
+**Lesson:** the refusal rule was written for "the law does not cover this", but on real multi-part questions it also fires when the law covers part of it. A safe rule on easy questions became the main cause of failure on real ones.
+
+**Interview version:**
+On 37 real Constitution questions, 11 answerable ones were refused, and in 8 of them the right Article was already in front of the model: my "refuse if the sections don't answer it" rule was firing on partial answers.
+So the first fix is a prompt rule to answer the part the law covers and say what it does not, judged on the practice set with a rule fixed in advance and the dev set as a regression check.

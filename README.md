@@ -178,6 +178,7 @@ Counting the reranker twice looked better on this dev set (one more question fou
 | **Both lists counted equally (used)** | **0.736** | **0.586** |
 | Reranker counted twice | 0.730 | 0.540 |
 
+- **End to end on the same 37 blind questions** (first run, the honest before-numbers): the answers cite 0.543 of the gold Articles (dev set: 0.943), 11 of 29 answerable questions are wrongly refused (dev: 3 of 88), and 8 of 8 questions the Constitution does not answer are refused. In 8 of the 11 refusals, some or all of the needed Articles had been sent: the model refuses when the Articles answer only part of the question.
 - **The weight of 2 was overfitted to the dev set.** It was picked after trying several weights on the questions it was scored on. On unseen questions it was worse, so every filter now counts both lists equally.
 - **Real wording is much harder than the dev questions.** On the blind questions the right Article is in the 10 sections sent for **0.736** of gold Articles, against 0.906 on the first 60 dev questions and 0.949 on all 108. The dev questions were written while reading the law; the blind writers never saw it. Part of the gap is the mix (48% of the blind answerable questions need several Articles, against 19% in the first 60 dev questions), and 29 questions is a small sample (one question ≈ 0.03). **For real users, expect about 1 in 4 needed Articles to be missed**, which the model then has to refuse or answer without.
 

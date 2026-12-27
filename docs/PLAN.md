@@ -342,6 +342,39 @@ Reported, without a threshold: answer words, output tokens, cost per 1,000 quest
 
 **Not in this experiment:** the Constitution. Row 59 came from the Constitution's own rules (option B), so a Labour change cannot fix it. If `careful` wins, its winning sentences are ported to the Constitution rules as a separate experiment later, with the same design (Ayush, 26 Dec).
 
+### Practice-set fixes — ranked 27 Dec 2026 (after the Constitution practice run); NOT built
+
+**Where the 19 wrong refusals on the practice set come from** (Labour 8 + Constitution 11; gold sent with the current 10 sections):
+
+| Gold sent | Labour Half A | Constitution | Total |
+|---|---|---|---|
+| All | – | A:7, A:18, D:23 | 3 |
+| Part | B:2, C:6, D:11, D:21 | A:20, C:11, C:13, D:25, D:27 | 9 |
+| None | B:11, B:14, C:1, C:2 | D:35, D:39, D:41 | 7 |
+
+**Re-ranked fixes and order:**
+1. **"Answer the part you can"** (rule set `partial`): reaches the **12 wrong refusals with some or all gold sent**. Rule 3 of both laws' answer prompts changes from "if the sections do not contain the answer, refuse" to: *"If the sections contain part of the answer, answer that part, then say in one sentence which part of the question the given sections do not cover. Only if the sections contain no part of the answer, reply with exactly this sentence: [the law's refusal sentence]. After that sentence you may say in one line what the nearest sections are about."* The refusal sentences, the other rules and the "All" filter stay unchanged. One variant for both laws, stated up front.
+2. **Send 15 sections instead of 10**: 9 questions gain gold; 7 of them are known failures (Labour B:2, B:11, B:9 harmful, D:19 partly; Constitution C:13, D:25, D:35), 3 of which fix 1 may already turn into answers (B:2, C:13, D:25). Measured after fix 1, because more sections only help if the model then answers with a still-partial pile.
+3. **Labour completeness prompt (`careful`)**: the 4 Labour answers that were partly correct with all gold sent (A:1, A:13, A:14, B:3). Its rule was fixed on the dev set (26 Dec); before it runs, its rule is restated for the practice set under the new protocol.
+
+Not reached by any: the 7 refusals with no gold sent apart from those fix 2 lifts (Labour B:14, C:1, C:2; Constitution D:39, D:41) and the deep parts of the multi questions.
+
+**Decision rule for fix 1 (`partial`), fixed 27 Dec 2026 before it is built** (one run each, cache off, plugged in; baselines: practice = `answers_half_a` and `answers_constitution_blind`; dev = `rrf_stage3` (Labour) and `rrf_constitution_weight1`):
+
+*Stage A, practice set (56 calls).* `partial` passes Stage A only if ALL hold:
+- A1. Wrong refusals on the 48 answerable practice questions fall from 19 to **15 or fewer**.
+- A2. The 8 practice questions the Constitution does not answer are still all refused (8 / 8).
+- A3. Every practice answer whose outcome or cited sections changed is hand-labelled in a hidden relabel (both versions mixed, run not shown; clean refusals by code). **No changed answer is worse** than its baseline (LABEL_RANK) and **no changed answer is harmful**.
+If Stage A fails, stop: `partial` stays an optional rule set and the dev run is not made.
+
+*Stage B, dev regression (234 calls: Labour 126, Constitution 108).* `partial` becomes the default for the Labour and Constitution filters only if ALL hold:
+- B1. Refusals of questions the law does not answer: **25 / 25** (Labour) and **20 / 20** (Constitution).
+- B2. Nothing that worked gets worse: no dev question that was answered with every gold cited in its baseline becomes refused or loses a gold citation. Allowed: at most 1 per law (the measured noise floor, about 1 outcome in 100), and that one is read by hand and must not be harmful.
+- B3. Every dev answer that changed from a refusal to an answer is read by hand; none is harmful.
+Reported either way, not part of the rule: words and output tokens per answer, cost per 1,000 questions, and the practice set's cited and gold-in-pile numbers.
+
+If it passes: default changed with a frozen-text test (like option B), README gives practice before / after labelled as practice numbers next to the honest before-numbers. Then fix 2 gets its own rule, fixed before it is built.
+
 ### Question kinds — proposed 27 Dec 2026; part (1) approved and built the same day, part (2) NOT approved, NOT built
 
 **Why:** labelling the blind Constitution questions showed many real questions are opinions, personal situations, or about other countries' laws (log Step 46). Today the system can only answer or refuse, and the dev sets hardly contain such questions.
@@ -544,6 +577,7 @@ llm_calls, retries, stopped_because: "enough" | "answered" | "max retries" | "er
 - **Size:** 3–5 friends, 10–20 questions each per Act; aim for about 100–150 in total across the 4 Acts (weighted toward the Constitution).
 - **Storage:** `eval/blind/`. They are labelled by reading the law, and the system is never run on them until 9.2. The one exception is Labour Half A, run once at MRV (Step 4.7).
 - **Decision (Ayush, 27 Dec 2026): the 56 run blind questions become a real-language practice set.** The 37 Constitution questions and the 19 Labour Half A questions, after their first runs, are no longer a test: they may be read, run and diagnosed to find what real questions look like. Their first results (Constitution retrieval 0.736 / 0.586; Half A 0.500 pile, 0.351 cited, 8 of 19 wrongly refused) stay in the README as the honest **before** numbers and are never replaced. Any later number on them is a practice number and is labelled so. **Fixes must be general patterns** (a kind of question, a kind of retrieval failure, a prompt rule for a whole class of answers), never a rule, synonym, label or example aimed at one question; each fix is still an experiment measured on the dev sets with a rule fixed in advance. **Labour Half B (19 questions) stays sealed** as the final test: never read, never run, until Stage 9.
+- **How fixes are measured from now on (Ayush, 27 Dec 2026):** no new dev questions are written. Every fix is **measured on the 56-question practice set** (37 Constitution + 19 Labour Half A), with its decision rule fixed before it is built. The existing dev sets (Labour 126, Constitution 108) are used **only as a regression check**: nothing that worked may get worse, and refusals of questions the law does not answer must stay 25 / 25 (Labour) and 20 / 20 (Constitution). Because fixes are now chosen on the practice set, practice numbers are tuning numbers too; the only clean final number is **Half B**, run once at the end.
 - **If writers do not deliver:** ask in a class group. Accept a smaller set and state its size honestly in the README.
 
 ## Downloads (slow internet), with sizes stated before each install
@@ -634,3 +668,4 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-27 | **Blind Labour Half A run once (Ayush, 19 calls).** Gold in pile 0.500, cited 0.351, MRR 0.537 (dev: 0.970 / 0.970 / 0.791); wrongly refused 8 of 19 (dev 2 of 101): 4 search misses, 4 refusals with part of the gold sent. 13 of 19 multi. No system change. Slip (A 1, A 3 seen before the run) logged. Next: Ayush re-checks the 19 golds by reading the law (frozen labels stay the headline), then hand-labels the answers. Ideas for later, tested on the dev set only: multi-part dev questions in users' words, 'answer the part you can' prompt. Half B sealed. Log Step 49. |
 | 2026-12-27 | **The 56 run blind questions become a real-language practice set (Ayush).** First results stay as the before-numbers; fixes must be general patterns, never rules for one question; Half B stays sealed as the final test (protocol section updated). Built for the Half A re-check: `label_blind.py recheck` (separate re-checked file; only type, gold, note; every row kept or changed with a reason; frozen file never written), `blind_half_a.py rescore` (free; frozen vs re-checked side by side; frozen stays the headline), `label_faithfulness.py blind <labeller>` (hand labels of the 11 real answers against the re-checked labels; refusals by code). Next: Ayush re-checks the 19, labels the answers; then the 37 Constitution misses are diagnosed the same way and 2-3 general fixes proposed. Log Step 50. |
 | 2026-12-27 | **Half A hand labels (Ayush): 2 of 11 answered correct & supported (dev 66%), 8 partly, 1 harmful (B:9), 8 wrong refusals; re-check changed 0 of 19.** README: honest before-numbers. **Practice-set diagnosis (free):** gold sent all / part / none = Labour 5 / 9 / 5, Constitution 16 / 10 / 3. Proposed general fixes, ranked by reach: (1) send 15 sections (9 questions gain gold), (2) answer the part you can (4 Labour refusals + up to 10 Constitution, pending its run), (3) Labour `careful` prompt (4 Labour partly correct with all gold sent). First: new multi-part dev questions in users' words. Constitution practice run ready: `python src/blind_half_a.py run constitution` (37 calls). Log Steps 51-52. |
+| 2026-12-27 | **Constitution practice run (Ayush, 37 / 37):** pile 0.736, cited 0.543, MRR 0.586; wrongly refused 11 (all gold sent 3, part 5, none 3); not in the Act refused 8 / 8; p50 2.9 s, p95 29 s. **Protocol changed (Ayush): no new dev questions; every fix is measured on the 56-question practice set; dev sets are a regression check only (nothing that worked gets worse, 25 / 25 and 20 / 20 hold); Half B is the final test.** Fixes re-ranked: (1) answer the part you can (12 of 19 wrong refusals had gold sent), (2) 15 sections, (3) Labour `careful`. Decision rule for (1) fixed before building (section "Practice-set fixes"). Log Step 53. |
