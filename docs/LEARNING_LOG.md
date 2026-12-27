@@ -2060,3 +2060,13 @@ That gave three general fixes to test on the dev set, ranked by reach: send a fe
 **Interview version:**
 On 37 real Constitution questions, 11 answerable ones were refused, and in 8 of them the right Article was already in front of the model: my "refuse if the sections don't answer it" rule was firing on partial answers.
 So the first fix is a prompt rule to answer the part the law covers and say what it does not, judged on the practice set with a rule fixed in advance and the dev set as a regression check.
+
+## Step 54: Fix 1 built: "answer the part you can" (27 Dec 2026)
+
+**What (no Gemini calls yet):**
+- `prompting.RULES_PARTIAL` (Labour) and `RULES_CONSTITUTION_PARTIAL` (Constitution): the current default texts with only rule 3 replaced, as written in the plan. Rule set `partial`, for the Labour and Constitution filters only; defaults unchanged. A test freezes their sha256 (and now the Constitution default's too) and checks that each differs from its base in rule 3 alone and keeps the exact refusal sentence.
+- `blind_half_a.py dry | run | compare rules=partial`: the free dry check, the experiment run (answers in `answers_half_a_partial.json` and `answers_constitution_blind_partial.json`, one run each), and the free comparison that applies A1 and A2 and lists the changed answers for A3.
+- `label_faithfulness.py blindpairs <labeller> partial` and `blindreveal`: the hidden relabel for A3 (changed answers from both laws, both versions mixed, refusals by code), and the reveal that applies A3.
+- `eval_answers.py ... rules=partial tag=partial` works for Stage B (refused for the "All" filter).
+
+**Dry check:** the prompts of all 56 practice questions (19 + 37) send exactly the same sections and words as the first runs; only the rules differ. Stage A = 56 Gemini calls.
