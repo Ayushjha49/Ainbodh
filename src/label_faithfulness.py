@@ -41,7 +41,7 @@
 #       judged against the RE-CHECKED labels (eval/blind/labour_half_a_labels_rechecked.csv), which
 #       must be finished first. Same screen and rubric; clean refusals are labelled by code from the
 #       re-checked type. Saves to eval/blind/faithfulness_labels_<labeller>_half_a.csv; resumes.
-#   python src/label_faithfulness.py blindpairs <labeller> <rule set>
+#   python src/label_faithfulness.py blindpairs <labeller> <rule set or top15>
 #       Rule A3 of a practice-set experiment (plan "Practice-set fixes"): every practice answer whose
 #       outcome or cited sections changed between the baseline run and the run with <rule set>, both
 #       versions mixed in a fixed random order, run not shown. Clean refusals are labelled by code.
@@ -578,7 +578,8 @@ HARM_SEVERITY = {"Unsupported claim": 1, "Faithful but wrong": 2, "Wrong": 2}
 # Which A3 each experiment is judged by. "strict": no changed answer worse, none harmful (partial, v1).
 # "baseline_harm": no changed answer worse (including a harmful baseline becoming more severely harmful),
 # and none harmful unless its baseline answer was harmful too (partial2; Ayush, 27 Dec 2026).
-A3_RULES = {"partial": "strict", "partial2": "baseline_harm"}
+# Fix 2 (top15, more sections) uses the partial2 A3 (plan "Practice-set fixes", fixed 27 Dec 2026).
+A3_RULES = {"partial": "strict", "partial2": "baseline_harm", "top15": "baseline_harm"}
 
 
 def blind_reveal_lines(order, labels, rule_set):

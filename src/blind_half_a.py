@@ -29,6 +29,10 @@
 #                                    answers in answers_half_a_partial.json / answers_constitution_blind_partial.json
 #   python src/blind_half_a.py compare rules=partial               free: baseline vs experiment on all 56,
 #                                    rules A1 and A2 of the decision rule, and the changed answers for A3
+# Fix 2 (send 15 sections instead of 10, default rules): use top=15 instead of rules=NAME, e.g.
+#   python src/blind_half_a.py dry top=15 [constitution] | run top=15 [constitution] | compare top=15
+#   answers in answers_half_a_top15.json / answers_constitution_blind_top15.json; its own A1 and A4.
+# An experiment changes one thing: rules= and top= are never used together.
 
 import datetime
 import json
@@ -104,14 +108,14 @@ def git_output(arguments):
     return subprocess.run(["git"] + arguments, capture_output=True, text=True, cwd=config.PROJECT_DIR).stdout.strip()
 
 
-def run_info(system, act=ACT):
+def run_info(system, act=ACT, top_k=config.TOP_K):
     changes = git_output(["status", "--porcelain", "src", "data", SETS[act]["labels"]])
     return {
         "git_commit": git_output(["rev-parse", "--short", "HEAD"]),
         "uncommitted_changes": changes != "",
         "model": config.LLM_MODEL_NAME,
         "mode": MODE,
-        "top_k": config.TOP_K,
+        "top_k": top_k,
         "rules": system.rule_set,
         "rerank_weight": system.retriever.rerank_weight,
         "act_filter": act,
@@ -120,14 +124,14 @@ def run_info(system, act=ACT):
     }
 
 
-def run_questions(system, todo, answers, path, run, say, power_state=None, act=ACT):
+def run_questions(system, todo, answers, path, run, say, power_state=None, act=ACT, top_k=config.TOP_K):
     # Answers each row in todo, saving after each one. Stops at the first failure.
     # Returns how many were answered in this call.
     answered = 0
     for row in todo:
         key = row_key(row)
         try:
-            output = system.answer_question(row["question"], MODE, config.TOP_K)
+            output = system.answer_question(row["question"], MODE, top_k)
         except Exception as error:
             say("")
             say("Stopped at writer " + row["writer"] + " line " + row["line"] + " because the LLM call failed:")
@@ -316,11 +320,40 @@ def rescore(section_by_key):
         print(line)
 
 
-def answers_path_for(act, rule_set):
-    # The baseline run's file, or "<baseline>_<rule set>.json" for an experiment
-    if rule_set is None:
+def answers_path_for(act, experiment):
+    # The baseline run's file, or "<baseline>_<experiment>.json" (experiment = a rule set or "top15")
+    if experiment is None:
         return SETS[act]["answers"]
-    return SETS[act]["answers"][:-len(".json")] + "_" + rule_set + ".json"
+    return SETS[act]["answers"][:-len(".json")] + "_" + experiment + ".json"
+
+
+def is_top_experiment(experiment):
+    # "top15" = fix 2, more sections with the default rules
+    return experiment is not None and experiment.startswith("top")
+
+
+def gold_cited_change(rows, before, after):
+    # Among the answerable rows: (keys citing more gold groups than in the baseline, keys citing fewer)
+    more = []
+    fewer = []
+    for row in rows:
+        if row["type"].strip() == "not_in_act":
+            continue
+        key = row_key(row)
+        cited_before = metrics.score_answer(before[key])["cited"]
+        cited_after = metrics.score_answer(after[key])["cited"]
+        if cited_after > cited_before:
+            more.append(key)
+        if cited_after < cited_before:
+            fewer.append(key)
+    return more, fewer
+
+
+def average_input_tokens(rows, answers):
+    total = 0
+    for row in rows:
+        total = total + answers[row_key(row)]["input_tokens"]
+    return total / len(rows)
 
 
 def outcome(item):
@@ -330,8 +363,9 @@ def outcome(item):
     return ", ".join(sorted(metrics.cited_units(item["answer"], item["act_filter"])))
 
 
-def compare_lines(sets):
+def compare_lines(sets, experiment="partial"):
     # sets = [(name, rows, baseline answers, experiment answers)]. Numbers, writer and line only.
+    # A1 and A4 depend on the experiment: the partial rule sets (fix 1) or topN (fix 2, plan "Practice-set fixes").
     lines = []
     total_wrong = [0, 0]
     total_no_answer = [0, 0, 0]
@@ -362,6 +396,8 @@ def compare_lines(sets):
             key = row_key(row)
             if outcome(before[key]) != outcome(after[key]):
                 changed.append(key + " (" + (outcome(before[key]) or "no citation") + " -> " + (outcome(after[key]) or "no citation") + ")")
+    if is_top_experiment(experiment):
+        return lines + top_rule_lines(sets, total_wrong, total_no_answer, changed)
     # How often the experiment's answers carry the fixed "rest of this question" sentence (partial2); reported only
     lines.append("Answers with the fixed sentence \"The provided sections do not answer the rest of this question.\""
                  + " (reported, not part of the rule):")
@@ -388,43 +424,114 @@ def compare_lines(sets):
     return lines
 
 
-def dry_check(act, rule_set, rows):
-    # Rebuilds every prompt with the experiment's rules, no Gemini; the sections sent must equal the baseline's
+def top_rule_lines(sets, total_wrong, total_no_answer, changed):
+    # A1, A2, A4 and the changed answers for fix 2 (rule fixed 27 Dec 2026 before it was built)
+    lines = []
+    more = []
+    fewer = []
+    a4 = True
+    for name, rows, before, after in sets:
+        more_one, fewer_one = gold_cited_change(rows, before, after)
+        more = more + more_one
+        fewer = fewer + fewer_one
+        tokens_before = average_input_tokens(rows, before)
+        tokens_after = average_input_tokens(rows, after)
+        ratio = tokens_after / tokens_before
+        if ratio > 1.6:
+            a4 = False
+        lines.append("Input tokens per question, " + name + ": " + str(round(tokens_before)) + " -> " + str(round(tokens_after))
+                     + " (" + str(round(ratio, 2)) + " x)")
+    net = len(more) - len(fewer)
+    a1 = net >= 3 and total_wrong[1] <= total_wrong[0]
+    a2 = total_no_answer[1] == total_no_answer[2]
+    lines.append("Questions citing more gold: " + str(len(more)) + " " + str(more) + " | citing fewer: " + str(len(fewer)) + " " + str(fewer))
+    lines.append("A1 net gain " + str(net) + " (needs 3 or more) and wrong refusals " + str(total_wrong[0]) + " -> "
+                 + str(total_wrong[1]) + " (needs no rise): " + ("PASS" if a1 else "FAIL"))
+    lines.append("A2 questions the law does not answer, refused: " + str(total_no_answer[1]) + " of " + str(total_no_answer[2])
+                 + " (needs all): " + ("PASS" if a2 else "FAIL"))
+    lines.append("A4 input tokens at most 1.6 x the baseline in each law: " + ("PASS" if a4 else "FAIL"))
+    lines.append("A3 needs the hidden relabel of every changed answer (" + str(len(changed)) + "): none worse, "
+                 + "none harmful unless its baseline was.")
+    for one in changed:
+        lines.append("   " + one)
+    return lines
+
+
+def dry_check(act, rule_set, rows, top_k=config.TOP_K):
+    # Rebuilds every prompt without Gemini. For a rule set: the sections sent must equal the baseline's.
+    # For more sections (top_k > 10): the first 10 must equal the baseline's; prints the gold gained and the words.
     import pipeline
     import prompting
     baseline = load_answers(SETS[act]["answers"])
     system = pipeline.load_pipeline(MODE, config.LLM_MODEL_NAME, dry_run=True, act_filter=act, rule_set=rule_set)
-    rules = prompting.rules_for(act, rule_set)
+    rules = prompting.rules_for(act, system.rule_set)
     same = 0
+    gained = []
+    words_before = 0
+    words_after = 0
     for row in rows:
         key = row_key(row)
-        output = system.answer_question(row["question"], MODE, config.TOP_K, dry_run=True)
-        if output["retrieved"] == baseline[key]["retrieved"] and output["prompt_words"] == baseline[key]["prompt_words"]:
+        output = system.answer_question(row["question"], MODE, top_k, dry_run=True)
+        words_before = words_before + baseline[key]["prompt_words"]
+        words_after = words_after + output["prompt_words"]
+        if top_k == config.TOP_K:
+            if output["retrieved"] == baseline[key]["retrieved"] and output["prompt_words"] == baseline[key]["prompt_words"]:
+                same = same + 1
+            else:
+                print("DIFF", key, "| the sections or prompt differ from the baseline run")
+            continue
+        if output["retrieved"][:config.TOP_K] == baseline[key]["retrieved"]:
             same = same + 1
         else:
-            print("DIFF", key, "| the sections or prompt differ from the baseline run")
-    print("DRY RUN | " + SETS[act]["name"] + " | rules: " + rule_set + " (" + str(len(rules.split())) + " words of rules)"
-          + " | prompts identical to the baseline run (sections and words): " + str(same) + " of " + str(len(rows)))
-    print("A real run would make", len(still_to_run(rows, load_answers(answers_path_for(act, rule_set)))), "Gemini calls.")
+            print("DIFF", key, "| the first", config.TOP_K, "sections differ from the baseline run")
+        if row["type"].strip() != "not_in_act":
+            groups = metrics.gold_groups(baseline[key]["gold"])
+            pile_before = metrics.group_recall_at_k(groups, baseline[key]["retrieved"], len(baseline[key]["retrieved"]))
+            pile_after = metrics.group_recall_at_k(groups, output["retrieved"], len(output["retrieved"]))
+            if pile_after > pile_before:
+                gained.append(key)
+    experiment = rule_set
+    if top_k != config.TOP_K:
+        experiment = "top" + str(top_k)
+    if top_k == config.TOP_K:
+        print("DRY RUN | " + SETS[act]["name"] + " | rules: " + rule_set + " (" + str(len(rules.split())) + " words of rules)"
+              + " | prompts identical to the baseline run (sections and words): " + str(same) + " of " + str(len(rows)))
+    else:
+        print("DRY RUN | " + SETS[act]["name"] + " | " + str(top_k) + " sections, rules: " + system.rule_set
+              + " | first " + str(config.TOP_K) + " sections identical to the baseline run: " + str(same) + " of " + str(len(rows)))
+        print("Questions that gain gold sections:", len(gained), gained)
+        print("Prompt words per question:", round(words_before / len(rows)), "->", round(words_after / len(rows)))
+    print("A real run would make", len(still_to_run(rows, load_answers(answers_path_for(act, experiment)))), "Gemini calls.")
 
 
 def main(arguments):
-    usage = ("Usage: python src/blind_half_a.py check | run | rescore | dry | compare [constitution] [rules=NAME]"
-             "   (dry and compare need rules=; compare covers both laws)")
+    usage = ("Usage: python src/blind_half_a.py check | run | rescore | dry | compare [constitution] [rules=NAME | top=15]"
+             "   (dry and compare need rules= or top=; compare covers both laws; never both rules= and top=)")
     words = []
     rule_set = None
+    top_k = config.TOP_K
     for argument in arguments:
         if argument.startswith("rules="):
             rule_set = argument.split("=", 1)[1]
+        elif argument.startswith("top="):
+            value = argument.split("=", 1)[1]
+            if not value.isdigit() or int(value) <= config.TOP_K:
+                raise SystemExit(usage)
+            top_k = int(value)
         else:
             words.append(argument)
+    experiment = rule_set
+    if top_k != config.TOP_K:
+        if rule_set is not None:
+            raise SystemExit(usage)
+        experiment = "top" + str(top_k)
     if len(words) not in [1, 2] or words[0] not in ["check", "run", "rescore", "dry", "compare"]:
         raise SystemExit(usage)
     if len(words) == 2 and (words[1] != "constitution" or words[0] in ["rescore", "compare"]):
         raise SystemExit(usage)
-    if words[0] in ["dry", "compare"] and rule_set is None:
+    if words[0] in ["dry", "compare"] and experiment is None:
         raise SystemExit(usage)
-    if words[0] == "rescore" and rule_set is not None:
+    if words[0] == "rescore" and experiment is not None:
         raise SystemExit(usage)
     if rule_set is not None:
         import prompting
@@ -439,16 +546,16 @@ def main(arguments):
         for one_act in ["labour", "constitution"]:
             rows_one = load_labels(SETS[one_act]["labels"])
             before = load_answers(SETS[one_act]["answers"])
-            after = load_answers(answers_path_for(one_act, rule_set))
+            after = load_answers(answers_path_for(one_act, experiment))
             if len(after) != len(rows_one) or len(before) != len(rows_one):
                 raise SystemExit(SETS[one_act]["name"] + ": the runs are not complete (" + str(len(before)) + " and "
                                  + str(len(after)) + " of " + str(len(rows_one)) + ").")
             sets.append((SETS[one_act]["name"], rows_one, before, after))
-        for line in compare_lines(sets):
+        for line in compare_lines(sets, experiment):
             print(line)
         return
     labels_path = SETS[act]["labels"]
-    answers_path = answers_path_for(act, rule_set)
+    answers_path = answers_path_for(act, experiment)
     rows = load_labels(labels_path)
     pieces, vectors, section_by_key = corpus.load_act_data(act)
     if arguments[0] == "rescore":
@@ -457,8 +564,10 @@ def main(arguments):
     run_name = SETS[act]["name"]
     if rule_set is not None:
         run_name = run_name + ", rules=" + rule_set
+    if top_k != config.TOP_K:
+        run_name = run_name + ", " + str(top_k) + " sections"
     if arguments[0] == "dry":
-        dry_check(act, rule_set, rows)
+        dry_check(act, rule_set, rows, top_k)
         return
     problems = blind_weight_check.check_labels(rows, section_by_key, act)
     if len(problems) > 0:
@@ -509,8 +618,9 @@ def main(arguments):
     system = pipeline.load_pipeline(MODE, config.LLM_MODEL_NAME, use_cache=False, act_filter=act, rule_set=rule_set,
                                     timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
                                     timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
-    system.warm_up(MODE, config.TOP_K)
-    run_questions(system, todo, answers, answers_path, run_info(system, act), print, time_retrieval.power_state, act)
+    system.warm_up(MODE, top_k)
+    run_questions(system, todo, answers, answers_path, run_info(system, act, top_k), print, time_retrieval.power_state, act,
+                  top_k)
     print("")
     for line in summary_lines(rows, answers, run_name):
         print(line)

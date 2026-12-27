@@ -109,3 +109,7 @@ def test_partial_v1_keeps_its_strict_a3():
     order, labels = pairs_of([("constitution B:15", "Wrong", "Wrong")], "partial")
     text = "\n".join(lf.blind_reveal_lines(order, labels, "partial"))
     assert "A3 (no changed answer worse, none harmful): FAIL" in text
+
+
+def test_top15_uses_the_partial2_a3():
+    assert lf.A3_RULES["top15"] == "baseline_harm"

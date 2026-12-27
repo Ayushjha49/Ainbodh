@@ -258,3 +258,60 @@ def test_compare_reports_the_fixed_partial2_sentence():
     after["A:1"]["answer"] = "Rule [Section 45]. The provided sections do not answer the rest of this question."
     text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)]))
     assert "   Made-up set: baseline 0 of 2 answered | experiment 1 of 2 answered" in text
+
+
+def test_top_experiment_has_its_own_file_and_arguments():
+    assert half_a.answers_path_for("labour", "top15").endswith("answers_half_a_top15.json")
+    assert half_a.answers_path_for("constitution", "top15").endswith("answers_constitution_blind_top15.json")
+    assert half_a.is_top_experiment("top15") and not half_a.is_top_experiment("partial2")
+    # one change at a time: never rules= and top= together; top must be more than 10
+    for arguments in [["run", "rules=partial2", "top=15"], ["dry", "top=10"], ["dry", "top=abc"], ["rescore", "top=15"]]:
+        try:
+            half_a.main(arguments)
+            assert False, "should have stopped: " + str(arguments)
+        except SystemExit as stop:
+            assert "Usage" in str(stop)
+
+
+def top_runs():
+    # Made-up baseline and 15-section runs for the three made-up rows (A:1 single 45, B:4 multi 29;31, C:2 not_in_act)
+    rows = rows_with_questions()
+    before = {}
+    for row in rows:
+        before[half_a.row_key(row)] = {"answer": REFUSAL, "retrieved": ["45"], "type": row["type"],
+                                       "gold": row["gold_sections"], "act_filter": "labour", "input_tokens": 1000}
+    before["B:4"]["answer"] = "Overtime [Section 29]."
+    after = {}
+    for key in before:
+        after[key] = dict(before[key])
+        after[key]["input_tokens"] = 1400
+    return rows, before, after
+
+
+def test_top_rule_a1_counts_net_gain_and_a4_tokens():
+    rows, before, after = top_runs()
+    after["A:1"]["answer"] = "Paid leave [Section 45]."
+    after["B:4"]["answer"] = "Overtime [Section 29] and its limit [Section 31]."
+    sets = [("Made-up set", rows, before, after)]
+    text = "\n".join(half_a.compare_lines(sets, "top15"))
+    assert "Questions citing more gold: 2 ['A:1', 'B:4'] | citing fewer: 0 []" in text
+    assert "A1 net gain 2 (needs 3 or more) and wrong refusals 1 -> 0 (needs no rise): FAIL" in text
+    assert "Input tokens per question, Made-up set: 1000 -> 1400 (1.4 x)" in text
+    assert "A4 input tokens at most 1.6 x the baseline in each law: PASS" in text
+    assert "A2 questions the law does not answer, refused: 1 of 1 (needs all): PASS" in text
+    assert "fixed sentence" not in text
+    # the same gain three times over (three copies of the set) passes A1
+    text = "\n".join(half_a.compare_lines(sets * 3, "top15"))
+    assert "A1 net gain 6 (needs 3 or more) and wrong refusals 3 -> 0 (needs no rise): PASS" in text
+
+
+def test_top_rule_a1_fails_when_refusals_rise_and_a4_fails_on_tokens():
+    rows, before, after = top_runs()
+    after["A:1"]["answer"] = "Paid leave [Section 45]."
+    after["B:4"]["answer"] = REFUSAL
+    for key in after:
+        after[key]["input_tokens"] = 1700
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "top15"))
+    assert "citing fewer: 1 ['B:4']" in text
+    assert "A1 net gain 0 (needs 3 or more) and wrong refusals 1 -> 1 (needs no rise): FAIL" in text
+    assert "A4 input tokens at most 1.6 x the baseline in each law: FAIL" in text
