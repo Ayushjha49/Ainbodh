@@ -2103,3 +2103,13 @@ So the first fix is a prompt rule to answer the part the law covers and say what
 **Interview version:**
 My "answer the part you can" prompt cut wrong refusals from 19 to 11 and raised citations, but a hidden hand relabel showed four previously good answers got worse, so by my pre-set rule it was not adopted.
 The cause was one clause that forced a "this part is not covered" sentence: the model added it to most answers and invented gaps to fill it, sometimes dropping a rule it had used before.
+
+## Step 56: Fix 1 v2 ("partial2"): rule fixed, then built (27 Dec 2026)
+
+**Rule (Ayush, fixed before building; in the plan):** the same Stage A and Stage B as v1, except A3: no changed answer worse than its baseline, where an answer whose baseline was harmful also counts as worse if it moves to a more severe harmful label (Unsupported claim is less severe than Wrong and Faithful but wrong, which are equal); and no changed answer harmful unless its baseline was harmful too. v1 stays a fail under its own rule.
+
+**The change (one):** rule 3 no longer asks the model to describe what is missing in its own words. It answers every part the texts answer and, if something is left out, ends with one fixed sentence: "The provided sections do not answer the rest of this question." The code counts it (`metrics.has_partial_note`); it is not a refusal (a test checks that the refusal detection ignores it).
+
+**Built:** `RULES_PARTIAL2`, `RULES_CONSTITUTION_PARTIAL2` (frozen by sha256; each differs from the default text in rule 3 only), rule set `partial2` (Labour and Constitution filters; defaults unchanged); `blindreveal` applies the v2 A3 to `partial2` and keeps the strict A3 for `partial`; `compare` reports the fixed sentence per law. **Dry check:** 56 of 56 practice prompts identical to the first runs apart from the rules. Stage A = 56 calls.
+
+**A known risk:** rule 3 and rule 5 both say "end with"; the model has to put the fixed sentence before the "not legal advice" line. The count of the sentence will show whether it is used.
