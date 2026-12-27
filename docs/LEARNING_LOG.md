@@ -2158,3 +2158,27 @@ The cause was one clause that forced a "this part is not covered" sentence: the 
 **Risk to watch:** more sections also means more loosely related text, which is exactly what made `partial2` stretch (Step 57). A3 will show whether the cautious rules hold with a bigger pile.
 
 **Built (after the rule was committed):** `blind_half_a.py` takes `top=15` (never together with `rules=`), saves to `answers_half_a_top15.json` / `answers_constitution_blind_top15.json`, records `top_k` in each run, and `compare top=15` prints fix 2's own A1 (net gain, refusals), A2 and A4 (input tokens) plus the changed answers. `blindpairs` / `blindreveal` with `top15` use the `partial2` A3. **Dry check:** first 10 sections identical on 19 of 19 and 37 of 37; gold gained on 5 Labour and 4 Constitution questions, as fixed in the rule; 19 + 37 = 56 calls; no file written. 247 tests pass.
+
+## Step 59: Fix 2 ("top15") failed A1 and stops at Stage A (27 Dec 2026)
+
+**What:** the one Stage A run with 15 sections instead of 10 on the 56 practice questions (56 calls, Ayush), default rules, same model.
+
+**Results (first runs = baseline):**
+
+| | Baseline (10 sections) | 15 sections | Rule |
+|---|---|---|---|
+| Gold in pile, Labour / Constitution | 0.500 / 0.736 | 0.626 / 0.805 | reported |
+| Gold cited, Labour / Constitution | 0.351 / 0.543 | 0.368 / **0.491** | reported |
+| Questions citing more gold / fewer | | 2 (B:2, D:19) / 3 (D:9, A:16, C:15) | A1 net -1, needs 3: **FAIL** |
+| Wrong refusals | 19 | 17 | A1 no rise: pass |
+| Not in the law, refused | 8 / 8 | 8 / 8 | A2: PASS |
+| Input tokens per question, Labour / Constitution | 3,536 / 4,392 | 5,037 / 6,141 (1.42 x / 1.40 x) | A4: PASS |
+
+**By the rule, fix 2 stops at Stage A**; the hidden relabel is not done (Ayush) and Stage B is not run.
+
+**What we learned:**
+- More sections did put more gold in front of the model (pile up on both laws), but the model did not use it. Of the 5 wrong refusals that gained gold (Labour B:2, B:11; Constitution C:13, D:25, D:35), only B:2 became an answer. On the Constitution, one answer that cited gold became a refusal (A:16) and others cited less, so cited fell from 0.543 to 0.491.
+- Ayush's reading: the extra context distracted flash-lite. The numbers fit that (gold reached the model and was not cited), though with one run and a net change of one question, distraction and run-to-run noise cannot be fully separated. What is clear is that 15 sections bought no gain for 40% more input.
+- Across fix 1 v1, v2 and fix 2, the weak point looks like the model's reading of the texts, not only retrieval: 12 of 19 wrong refusals already had some or all gold sent, and adding more gold did not change that.
+
+**Interview version:** "Sending 15 sections instead of 10 raised the chance the right law was in the prompt from 74% to 81% on the Constitution, but the model cited it less often. More context is not free: a small model can get lost in it, so I kept 10."
