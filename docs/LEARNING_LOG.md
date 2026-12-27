@@ -2146,3 +2146,13 @@ The cause was one clause that forced a "this part is not covered" sentence: the 
 **Decision (Ayush):** the "answer the part you can" line stops here. Two versions failed for the same reason, and a third tweak would risk fitting the rule to these 56 questions. The finding is recorded: **encouraging partial answers cuts wrong refusals (19 -> 11 in v1, 13 in v2) but makes some correct answers worse or harmful, so the cautious default stays.** For a law tool, a wrong refusal costs the user a search; a wrong answer can cost them a right.
 
 **Interview version:** "I tried prompting the model to answer the part of a question the retrieved law covers. It cut wrong refusals by a third, but a hidden relabel showed some correct answers became wrong. Two versions failed the same way, so I kept the cautious prompt rather than tune the rule to my test questions."
+
+## Step 58: Fix 2 ("top15"): send 15 sections instead of 10, rule fixed before building (27 Dec 2026)
+
+**Why this fix:** 7 of the 19 wrong refusals on the practice set had no gold section sent and 9 had only part of it (Step 53). A bigger pile is the simplest way to get more of the right text in front of the model, with no change to the rules.
+
+**Free facts first (retrieval only, no Gemini, no answers read):** the top 15 begins with exactly the same 10 sections as today on all 56 practice questions, so the experiment only adds 5 sections. 9 answerable questions gain gold (5 of them wrong refusals today). The prompt grows by about 44%.
+
+**The rule (in the plan, fixed before any code):** Stage A on the 56 practice questions: A1 net gain of at least 3 questions citing more gold, and no more wrong refusals than 19; A2 8 / 8 refused; A3 the hidden relabel as for `partial2`; A4 input tokens at most 1.6 x. Stage B (234 dev calls) as for fix 1. A1 differs from fix 1 because this fix aims at missing gold, not at refusals, and its reach is 9 questions.
+
+**Risk to watch:** more sections also means more loosely related text, which is exactly what made `partial2` stretch (Step 57). A3 will show whether the cautious rules hold with a bigger pile.
