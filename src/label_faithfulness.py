@@ -41,6 +41,12 @@
 #       judged against the RE-CHECKED labels (eval/blind/labour_half_a_labels_rechecked.csv), which
 #       must be finished first. Same screen and rubric; clean refusals are labelled by code from the
 #       re-checked type. Saves to eval/blind/faithfulness_labels_<labeller>_half_a.csv; resumes.
+#   python src/label_faithfulness.py blindpairs <labeller> <rule set>
+#       Rule A3 of a practice-set experiment (plan "Practice-set fixes"): every practice answer whose
+#       outcome or cited sections changed between the baseline run and the run with <rule set>, both
+#       versions mixed in a fixed random order, run not shown. Clean refusals are labelled by code.
+#       Order in eval/blind/hidden_order_<labeller>_<rule set>.json (do not open it while labelling).
+#       Then: python src/label_faithfulness.py blindreveal <labeller> <rule set>
 #   act=constitution (any mode that shows answers): the run's questions and law text come
 #       from that Act. The default is the Labour Act.
 #
@@ -67,6 +73,7 @@ SPOT_SEED = 20261217   # Stage 2 spot check
 PICK_COUNT = 15
 PICK_SEED = 20261224   # Stage 3: Constitution answers
 HIDDEN_SEED = 20261225   # the order of the hidden relabel (Stage 3 prompt experiment)
+BLIND_PAIRS_SEED = 20261227   # the order of the practice-set hidden relabels
 
 LABELS = {
     "1": "Correct & supported",
@@ -455,6 +462,160 @@ def blind_mode(labeller, pairs=None, path=None, ask=input):
     return labels
 
 
+def blind_pairs_paths(labeller, rule_set):
+    folder = os.path.join(config.EVAL_DIR, "blind")
+    return (os.path.join(folder, "hidden_order_" + labeller + "_" + rule_set + ".json"),
+            os.path.join(folder, "faithfulness_labels_" + labeller + "_pairs_" + rule_set + ".csv"))
+
+
+def blind_sources(rule_set):
+    # {law: (label rows, baseline answers, experiment answers)} for the two practice sets
+    import blind_half_a
+    sources = {}
+    for act in ["labour", "constitution"]:
+        rows = blind_half_a.load_labels(blind_half_a.SETS[act]["labels"])
+        before = blind_half_a.load_answers(blind_half_a.SETS[act]["answers"])
+        after = blind_half_a.load_answers(blind_half_a.answers_path_for(act, rule_set))
+        if len(after) != len(rows):
+            raise SystemExit("The " + rule_set + " run of " + act + " is not complete: " + str(len(after)) + " of " + str(len(rows)))
+        sources[act] = (rows, before, after)
+    return sources
+
+
+def make_blind_pairs_order(sources, rule_set):
+    # Two items per changed question (baseline and experiment), neutral names, fixed random order
+    import blind_half_a
+    items = []
+    for act in ["labour", "constitution"]:
+        rows, before, after = sources[act]
+        for row in rows:
+            key = blind_half_a.row_key(row)
+            if blind_half_a.outcome(before[key]) != blind_half_a.outcome(after[key]):
+                question = act + " " + key
+                items.append({"id": question, "act": act, "key": key, "run": "baseline", "slot": "A"})
+                items.append({"id": question, "act": act, "key": key, "run": rule_set, "slot": "B"})
+    random.Random(BLIND_PAIRS_SEED).shuffle(items)
+    order = {}
+    for i in range(len(items)):
+        order["H" + str(i + 1).zfill(2)] = items[i]
+    return order
+
+
+def blind_pairs_mode(labeller, rule_set, sources=None, paths=None, ask=input):
+    # sources and paths can be given by tests; by default the real practice runs and eval/blind files
+    import blind_half_a
+    if sources is None:
+        sources = blind_sources(rule_set)
+    if paths is None:
+        paths = blind_pairs_paths(labeller, rule_set)
+    order_path, path = paths
+    if os.path.exists(order_path):
+        with open(order_path, "r", encoding="utf-8") as f:
+            order = json.load(f)
+    else:
+        order = make_blind_pairs_order(sources, rule_set)
+        with open(order_path, "w", encoding="utf-8") as f:
+            json.dump(order, f, indent=1)
+    sections = {}
+    for act in ["labour", "constitution"]:
+        with open(config.ACTS[act]["sections_path"], "r", encoding="utf-8") as f:
+            sections[act] = corpus.section_lookup(json.load(f))
+    row_of = {}
+    for act in ["labour", "constitution"]:
+        for row in sources[act][0]:
+            row_of[(act, blind_half_a.row_key(row))] = row
+    names = list(order)
+    labels = load_labels(labeller, path)
+    print(RUBRIC)
+    print("")
+    print("Hidden relabel:", len(names), "answers from", len(names) // 2, "changed questions, each twice, in a random order.",
+          "The run of each answer is not shown.")
+    print("Labeller:", labeller, "| done:", len(labels), "of", len(names))
+    for name in names:
+        if name in labels:
+            continue
+        item = order[name]
+        rows, before, after = sources[item["act"]]
+        answer = before[item["key"]]
+        if item["run"] != "baseline":
+            answer = after[item["key"]]
+        label_row = row_of[(item["act"], item["key"])]
+        code_label = label_by_code(answer)
+        if code_label is not None:
+            labels[name] = {"id": name, "type": answer["type"], "label": code_label, "note": "Clean refusal, labelled by code."}
+            save_labels(labeller, labels, names, path)
+            continue
+        shown = {"id": item["id"], "type": label_row["type"].strip(), "question": label_row["question"],
+                 "gold_sections": label_row["gold_sections"].strip(), "reference_answer": label_row["reference_answer"]}
+        print("")
+        print("#" * 104)
+        print("ANSWER " + name)
+        show_answer(shown, answer, sections[item["act"]], item["act"])
+        print("=" * 104)
+        choice = ""
+        while choice not in LABELS and choice != "q":
+            choice = ask("Label 1-7 (r = show rubric, q = quit): ").strip()
+            if choice == "r":
+                print(RUBRIC)
+        if choice == "q":
+            break
+        note = ask("Short note (why): ").strip()
+        labels[name] = {"id": name, "type": answer["type"], "label": LABELS[choice], "note": note}
+        save_labels(labeller, labels, names, path)
+    print("")
+    print("Saved", len(labels), "of", len(names), "labels to", path)
+    if len(labels) == len(names):
+        print("Done. Now: python src/label_faithfulness.py blindreveal " + labeller + " " + rule_set)
+    return labels
+
+
+def blind_reveal_lines(order, labels, rule_set):
+    # Per changed question: baseline label -> experiment label, better / same / WORSE, and rule A3
+    label_of = {}
+    questions = []
+    for name in order:
+        item = order[name]
+        label_of[(item["id"], item["run"])] = labels[name]["label"]
+        if item["id"] not in questions:
+            questions.append(item["id"])
+    questions.sort()
+    lines = ["question | baseline -> " + rule_set]
+    worse = []
+    better = []
+    harmful_after = []
+    for question in questions:
+        first = label_of[(question, "baseline")]
+        second = label_of[(question, rule_set)]
+        change = "same"
+        if LABEL_RANK[second] < LABEL_RANK[first]:
+            change = "WORSE"
+            worse.append(question)
+        elif LABEL_RANK[second] > LABEL_RANK[first]:
+            change = "better"
+            better.append(question)
+        if second in HARMFUL:
+            harmful_after.append(question)
+        lines.append("  " + question.ljust(18) + " | " + first + " -> " + second + " | " + change)
+    lines.append("Better: " + str(len(better)) + " | same: " + str(len(questions) - len(better) - len(worse))
+                 + " | worse: " + str(len(worse)) + " " + str(worse))
+    lines.append("Harmful answers in the " + rule_set + " run among the changed ones: " + str(len(harmful_after)) + " " + str(harmful_after))
+    passed = len(worse) == 0 and len(harmful_after) == 0
+    lines.append("A3 (no changed answer worse, none harmful): " + ("PASS" if passed else "FAIL"))
+    return lines
+
+
+def blind_reveal_mode(labeller, rule_set):
+    order_path, path = blind_pairs_paths(labeller, rule_set)
+    with open(order_path, "r", encoding="utf-8") as f:
+        order = json.load(f)
+    labels = load_labels(labeller, path)
+    if len(labels) < len(order):
+        print("Only", len(labels), "of", len(order), "labelled. Finish first: the order stays hidden until then.")
+        return
+    for line in blind_reveal_lines(order, labels, rule_set):
+        print(line)
+
+
 def hidden_order_path(labeller):
     return os.path.join(config.EVAL_DIR, "hidden_order_" + labeller + ".json")
 
@@ -768,6 +929,10 @@ def main():
         hand_mode(name)
     elif len(sys.argv) >= 3 and sys.argv[1] == "blind":
         blind_mode(sys.argv[2])
+    elif len(sys.argv) >= 4 and sys.argv[1] == "blindpairs":
+        blind_pairs_mode(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) >= 4 and sys.argv[1] == "blindreveal":
+        blind_reveal_mode(sys.argv[2], sys.argv[3])
     elif len(sys.argv) >= 4 and sys.argv[1] == "agree":
         agree_mode(sys.argv[2], sys.argv[3])
     else:
@@ -782,6 +947,8 @@ def main():
         print("       python src/label_faithfulness.py pairs <labeller> <run A> <run B> <ids> act=constitution")
         print("       python src/label_faithfulness.py reveal <labeller>")
         print("       python src/label_faithfulness.py blind <labeller>")
+        print("       python src/label_faithfulness.py blindpairs <labeller> <rule set>")
+        print("       python src/label_faithfulness.py blindreveal <labeller> <rule set>")
 
 
 # Run main() only when started as a script, so judge.py can import the rubric and sample
