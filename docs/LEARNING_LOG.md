@@ -1998,3 +1998,40 @@ A sealed half that nobody has read stays as the final test, so the last claim is
 **Interview version:**
 On 19 blind questions, only 2 of 11 answers were fully correct, against 66% on my dev set.
 Matching every label to where its gold section ranked split the failures into three causes: incomplete answers with the right sections present, multi-part questions only partly retrieved, and plain search misses.
+
+## Step 52: Diagnosing the 56 practice questions, and the general fixes they point to (27 Dec 2026)
+
+**What:** `src/blind_gold_ranks.py` now also reads the 37 Constitution questions (`constitution`), and every output ends with the count of questions by how much of their gold reached the 10 sections sent: all, part or none. `src/blind_half_a.py check | run constitution` runs the same one-time Gemini run on the Constitution practice set (37 calls, Constitution filter, its default rules, cache off; answers in `eval/blind/answers_constitution_blind.json`). Free checks only so far; numbers only printed.
+
+**How much gold was sent (current system, 10 sections):**
+
+| Answerable questions | All gold sent | Part sent | None sent |
+|---|---|---|---|
+| Labour Half A (19) | 5 | 9 | 5 |
+| Constitution (29) | 16 | 10 | 3 |
+
+- The Constitution misses are almost all multi questions: 12 of its 14 multi questions are part or none; only 1 of 15 singles (D:39) misses.
+- Two kinds of missing gold: **near misses** (fused rank 11-20: the section was almost sent) and **deep misses** (fast-search rank 50 to 280, never a reranker candidate: the user's words are far from the law's words, or the gold is a related rather than a needed section).
+
+**Sending more sections, free count:**
+
+| Sections sent | Labour all / part / none | Constitution all / part / none | Questions that gain gold |
+|---|---|---|---|
+| 10 (now) | 5 / 9 / 5 | 16 / 10 / 3 | – |
+| 15 | 9 / 7 / 3 | 19 / 8 / 2 | 9: B:2, B:9, B:11, B:12, D:19; A:12, C:13, D:25, D:35 |
+| 20 | 10 / 6 / 3 | 20 / 8 / 1 | 11: the 9 above + D:9, D:39 |
+
+**Labour failures by cause (hand labels, Step 51):** 4 partly correct with all gold sent (prompt: incomplete answer), 4 partly correct and 4 refused with part of the gold sent (multi-part, partly retrieved), 4 refused and 1 harmful with no gold sent (search misses).
+
+**Proposed general fixes** (patterns, not per-question rules; each tested first on the dev sets with a rule fixed in advance; counts are what each could reach on the practice set, not promises):
+1. **Send more sections when they are close (top 15).** Reaches 9 questions (Labour 4 failures: B:2, B:11 refusals, B:9 harmful, D:19 partly; Constitution 4 partial or empty piles). Free to measure on retrieval; costs about 50% more prompt words (about $0.88 -> $1.3 per 1,000 questions) and may add noise for unanswerable questions.
+2. **Answer the part you can.** When the sections answer part of a multi-part question, answer that part with citations and say plainly which part the given sections do not cover, instead of refusing. Reaches the 4 Labour refusals with part of the gold sent (at best they become partly correct, which ranks above a wrong refusal) and up to 10 Constitution questions with part of the gold sent (their outcome is unknown until the Constitution Gemini run). Risk: answering questions the law does not answer; the 25/25 and 20/20 refusals must hold.
+3. **The planned completeness prompt for Labour (`careful`).** Reaches the 4 Labour answers that were partly correct with every gold section sent (the Constitution already has its completeness rule).
+
+Not reached by any of the three: the deep misses (Labour B:14, C:1, C:2 and parts of C:6, D:11, D:21; Constitution D:41 and the far parts of C:10, C:12). They need the law's words in the query (rewriting was tried in Stage 4 and did not repeat reliably), so they stay open.
+
+**Before testing any of these:** the dev sets have few multi-part questions in users' words (8 of 101 Labour answerable), so a fix aimed at them cannot be measured there. First write new multi-part dev questions by reading the law and imagining real users (never from `eval/blind/`).
+
+**Interview version:**
+Sorting 48 real questions by how much of their answer reached the model showed most failures were multi-part questions only partly retrieved, and that 9 of them had the missing section just outside the 10 sent.
+That gave three general fixes to test on the dev set, ranked by reach: send a few more sections, let the model answer the part it can, and make it give each section's full conditions.
