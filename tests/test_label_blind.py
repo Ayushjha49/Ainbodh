@@ -249,3 +249,68 @@ def test_kind_only_pass_changes_only_the_kind_and_skips_rows_that_have_one(tmp_p
     for old, new in zip(before, after):
         for column in ["writer", "line", "question", "type", "gold_sections", "reference_answer", "notes"]:
             assert old[column] == new[column]
+
+
+def drive_recheck(recheck_path, frozen_path, commands):
+    printed = []
+    answers = list(commands)
+
+    def ask(prompt):
+        return answers.pop(0)
+
+    label_blind.run(recheck_path, ask=ask, say=lambda text="": printed.append(str(text)), act_id="labour",
+                    frozen_path=frozen_path)
+    return "\n".join(printed)
+
+
+def frozen_labour_file(tmp_path):
+    rows = []
+    for number, one in enumerate(SAMPLE):
+        row = dict(one)
+        row.update({"type": "multi", "kind": "personal", "gold_sections": "45; 47",
+                    "reference_answer": "Answer " + str(number), "notes": ""})
+        rows.append(row)
+    return make_file(tmp_path, rows)
+
+
+def test_recheck_keeps_or_changes_with_a_reason_and_never_writes_the_frozen_file(tmp_path):
+    frozen = frozen_labour_file(tmp_path)
+    with open(frozen, "r", encoding="utf-8") as f:
+        frozen_before = f.read()
+    recheck = str(tmp_path / "rechecked.csv")
+    out = drive_recheck(recheck, frozen, [
+        "keep", "next",                                     # row 1: kept
+        "kind general", "answer new", "gold 45", "keep",    # row 2: locked fields, then a change
+        "why 47 is about pay, the question is only about leave", "next",
+        "type not_in_act", "gold", "why the Act does not cover it", "next"])
+    assert "frozen: type multi | gold 45; 47" in out
+    assert out.count("Locked in the re-check") == 2
+    assert "Type or gold differs from the frozen label" in out
+    assert "All questions are finished." in out
+    rows = read_file(recheck)
+    assert [row["recheck"] for row in rows] == ["kept", "changed: 47 is about pay, the question is only about leave",
+                                                "changed: the Act does not cover it"]
+    assert rows[1]["gold_sections"] == "45"
+    assert rows[1]["kind"] == "personal"
+    assert rows[2]["type"] == "not_in_act"
+    with open(frozen, "r", encoding="utf-8") as f:
+        assert f.read() == frozen_before
+    assert label_blind.recheck_problems(label_blind.load_rows(recheck), label_blind.load_rows(frozen)) == []
+
+
+def test_recheck_problems_find_unfinished_and_inconsistent_rows(tmp_path):
+    frozen = label_blind.load_rows(frozen_labour_file(tmp_path))
+    rows = []
+    for one in frozen:
+        copy = dict(one)
+        copy["recheck"] = ""
+        rows.append(copy)
+    rows[0]["recheck"] = "kept"
+    rows[0]["gold_sections"] = "45"           # kept, but changed
+    rows[1]["recheck"] = "changed: no reason to change"   # changed, but same
+    rows[2]["kind"] = "general"               # locked column changed, and not re-checked
+    problems = label_blind.recheck_problems(rows, frozen)
+    assert "writer A line 6: marked kept, but type or gold differs from the frozen label" in problems
+    assert "writer A line 9: marked changed, but type and gold equal the frozen label" in problems
+    assert "writer B line 13: kind differs from the frozen label (it is locked)" in problems
+    assert "writer B line 13: not re-checked yet" in problems

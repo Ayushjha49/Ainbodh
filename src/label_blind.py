@@ -5,6 +5,12 @@
 #   python src/label_blind.py labour    the 19 Labour Half A questions (eval/blind/labour_half_a_labels.csv)
 #   python src/label_blind.py kinds     quick pass over the Constitution file: ONLY the kind can change
 #                                       (type, gold, answer and note are locked); skips rows with a kind
+#   python src/label_blind.py recheck   re-check the 19 Labour Half A labels AFTER the one run, into a
+#                                       separate file (eval/blind/labour_half_a_labels_rechecked.csv,
+#                                       made from the frozen labels the first time). Only type, gold and
+#                                       note change; kind and answer are locked. Each row ends with
+#                                       "keep" (same as frozen) or "why REASON" (changed). The frozen
+#                                       file is never written. Decide from the question and the law only.
 #
 # Opens the labels file and shows one question at a time (writer and line),
 # starting at the first unfinished one. Every change is saved at once, so you can quit and resume.
@@ -49,6 +55,9 @@ KIND_MEANINGS = """Kinds (read the question only):
   practical  forms, fees, offices, how to do it in practice
   other      none of these"""
 LOCKED_IN_KIND_PASS = ["type", "gold", "answer", "note"]
+RECHECK_PATH = os.path.join(config.EVAL_DIR, "blind", "labour_half_a_labels_rechecked.csv")
+RECHECK_COLUMNS = COLUMNS + ["recheck"]   # "kept" or "changed: <reason>"
+LOCKED_IN_RECHECK = ["kind", "answer"]
 UNCLEAR = [("A", "9"), ("A", "10"), ("A", "18"), ("B", "13"), ("C", "8"), ("C", "12"), ("D", "33")]
 
 HELP = """Commands (show, search and gold use the law being labelled):
@@ -79,11 +88,11 @@ def load_rows(path):
     return rows
 
 
-def save_rows(path, rows):
+def save_rows(path, rows, columns=COLUMNS):
     # Write to a temporary file first, then replace: a crash can never leave half a file
     temporary = path + ".tmp"
     with open(temporary, "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
         for row in rows:
             writer.writerow(row)
@@ -101,6 +110,41 @@ def is_finished(row):
     if question_type == "not_in_act":
         return row["gold_sections"].strip() == ""
     return row["gold_sections"].strip() != ""
+
+
+def same_as_frozen(row, frozen_row):
+    return (row["type"].strip() == frozen_row["type"].strip()
+            and row["gold_sections"].strip() == frozen_row["gold_sections"].strip())
+
+
+def recheck_problems(rows, frozen_rows):
+    # Problems in a re-checked file (empty = complete and consistent). Writer and line only.
+    problems = []
+    if len(rows) != len(frozen_rows):
+        return ["the re-checked file has " + str(len(rows)) + " rows, the frozen file " + str(len(frozen_rows))]
+    for row, frozen_row in zip(rows, frozen_rows):
+        where = "writer " + row["writer"] + " line " + row["line"]
+        for column in ["writer", "line", "question", "kind", "reference_answer"]:
+            if row[column] != frozen_row[column]:
+                problems.append(where + ": " + column + " differs from the frozen label (it is locked)")
+        status = row.get("recheck", "").strip()
+        if status == "":
+            problems.append(where + ": not re-checked yet")
+        elif status == "kept" and not same_as_frozen(row, frozen_row):
+            problems.append(where + ": marked kept, but type or gold differs from the frozen label")
+        elif status.startswith("changed:") and same_as_frozen(row, frozen_row):
+            problems.append(where + ": marked changed, but type and gold equal the frozen label")
+        elif status != "kept" and not status.startswith("changed:"):
+            problems.append(where + ": recheck is '" + status + "', not 'kept' or 'changed: ...'")
+    return problems
+
+
+def make_recheck_file(frozen_path, recheck_path):
+    # The first time only: a copy of the frozen labels with an empty "recheck" column
+    rows = load_rows(frozen_path)
+    for row in rows:
+        row["recheck"] = ""
+    save_rows(recheck_path, rows, RECHECK_COLUMNS)
 
 
 def next_unfinished(rows, start, finished=is_finished):
@@ -188,18 +232,38 @@ def show_search(act_id, sections, word, say):
         say("  " + name + " | ..." + snippet + "...")
 
 
-def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_only=False):
+def show_frozen(row, frozen_row, say):
+    say("frozen: type " + frozen_row["type"] + " | gold " + frozen_row["gold_sections"]
+        + " | re-check: " + (row.get("recheck", "") or "(not yet)"))
+
+
+def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_only=False, frozen_path=None):
     # kinds_only: the quick pass that adds a kind to finished labels; nothing else can change
+    # frozen_path: re-check mode; path is the re-checked copy, frozen_path the frozen labels (read only)
+    recheck = frozen_path is not None
     finished = is_finished
+    columns = COLUMNS
     if kinds_only:
         finished = has_kind
+    if recheck:
+        if not os.path.exists(path):
+            make_recheck_file(frozen_path, path)
+        frozen_rows = load_rows(frozen_path)
+        columns = RECHECK_COLUMNS
+
+        def finished(row):
+            return row.get("recheck", "").strip() != ""
     rows = load_rows(path)
     constitution_sections, constitution_by_key = load_law("constitution")
     labour_sections, labour_by_key = load_law("labour")
     laws = {"constitution": (constitution_sections, constitution_by_key), "labour": (labour_sections, labour_by_key)}
     sections, section_by_key = laws[act_id]
     done = len(rows) - sum(1 for row in rows if not finished(row))
-    if kinds_only:
+    if recheck:
+        say("Re-check of " + LAW_NAMES[act_id] + " labels: " + str(done) + " of " + str(len(rows))
+            + " re-checked. Only type, gold and note change. End each with 'keep' or 'why REASON'.")
+        say("Decide from the question and the law only, not from the system's answers or ranks.")
+    elif kinds_only:
         say("Kind-only pass for " + LAW_NAMES[act_id] + ": " + str(done) + " of " + str(len(rows))
             + " have a kind. Only 'kind' changes; type, gold, answer and note are locked.")
         say(KIND_MEANINGS)
@@ -210,6 +274,8 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
         say("All questions are finished.")
         return
     show_row(rows[current], current + 1, len(rows), say, act_id)
+    if recheck:
+        show_frozen(rows[current], frozen_rows[current], say)
 
     while True:
         line = ask("> ").strip()
@@ -222,7 +288,25 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
             rest = parts[1].strip()
         row = rows[current]
 
-        if kinds_only and command in LOCKED_IN_KIND_PASS:
+        if recheck and command in LOCKED_IN_RECHECK:
+            say("Locked in the re-check: only type, gold and note change.")
+        elif recheck and command == "keep":
+            if same_as_frozen(row, frozen_rows[current]):
+                row["recheck"] = "kept"
+                save_rows(path, rows, columns)
+                say("kept")
+            else:
+                say("Type or gold differs from the frozen label: give the reason with 'why REASON'.")
+        elif recheck and command == "why":
+            if rest == "":
+                say("Give the reason, e.g. why 163 only names the office; the answer does not need it")
+            elif same_as_frozen(row, frozen_rows[current]):
+                say("Type and gold equal the frozen label: use 'keep'.")
+            else:
+                row["recheck"] = "changed: " + rest
+                save_rows(path, rows, columns)
+                say("change and reason saved")
+        elif kinds_only and command in LOCKED_IN_KIND_PASS:
             say("Locked in the kind-only pass: only 'kind' changes. Run 'python src/label_blind.py' to change " + command + ".")
         elif command == "help":
             say(HELP)
@@ -247,14 +331,16 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
                 say("Type must be one of: " + ", ".join(TYPES))
             else:
                 row["type"] = rest
-                save_rows(path, rows)
+                if recheck:
+                    row["recheck"] = ""   # a change must be confirmed again with keep or why
+                save_rows(path, rows, columns)
                 say("type saved: " + rest)
         elif command == "kind":
             if rest not in KINDS:
                 say("Kind must be one of: " + ", ".join(KINDS))
             else:
                 row["kind"] = rest
-                save_rows(path, rows)
+                save_rows(path, rows, columns)
                 say("kind saved: " + rest)
         elif command == "gold":
             bad = gold_problems(rest, section_by_key, act_id)
@@ -262,18 +348,22 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
                 say("Not saved: not in " + LAW_NAMES[act_id] + ": " + ", ".join(bad))
             else:
                 row["gold_sections"] = rest
-                save_rows(path, rows)
+                if recheck:
+                    row["recheck"] = ""
+                save_rows(path, rows, columns)
                 say("gold saved: " + (rest if rest != "" else "(empty)"))
         elif command == "answer":
             row["reference_answer"] = rest
-            save_rows(path, rows)
+            save_rows(path, rows, columns)
             say("answer saved")
         elif command == "note":
             row["notes"] = rest
-            save_rows(path, rows)
+            save_rows(path, rows, columns)
             say("note saved")
         elif command == "next":
-            if kinds_only and not finished(row):
+            if recheck and not finished(row):
+                say("(Not re-checked yet: end it with 'keep' or 'why REASON'.)")
+            elif kinds_only and not finished(row):
                 say("(This question has no kind yet.)")
             elif not finished(row):
                 say("(This question is not finished yet: it needs a type, a kind, a gold that fits the type, and an answer.)")
@@ -288,12 +378,16 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
                         return
             current = following
             show_row(rows[current], current + 1, len(rows), say, act_id)
+            if recheck:
+                show_frozen(rows[current], frozen_rows[current], say)
         elif command == "back":
             if current == 0:
                 say("This is the first question.")
             else:
                 current = current - 1
                 show_row(rows[current], current + 1, len(rows), say, act_id)
+                if recheck:
+                    show_frozen(rows[current], frozen_rows[current], say)
         elif command == "quit":
             done = len(rows) - sum(1 for one in rows if not finished(one))
             say("Saved. " + str(done) + " of " + str(len(rows)) + " finished.")
@@ -307,7 +401,9 @@ if __name__ == "__main__":
         run(LABOUR_LABELS_PATH, act_id="labour")
     elif len(sys.argv) > 1 and sys.argv[1] == "kinds":
         run(kinds_only=True)
+    elif len(sys.argv) > 1 and sys.argv[1] == "recheck":
+        run(RECHECK_PATH, act_id="labour", frozen_path=LABOUR_LABELS_PATH)
     elif len(sys.argv) > 1:
-        raise SystemExit("Usage: python src/label_blind.py [labour | kinds]")
+        raise SystemExit("Usage: python src/label_blind.py [labour | kinds | recheck]")
     else:
         run()
