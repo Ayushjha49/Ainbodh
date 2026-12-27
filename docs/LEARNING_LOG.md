@@ -2070,3 +2070,36 @@ So the first fix is a prompt rule to answer the part the law covers and say what
 - `eval_answers.py ... rules=partial tag=partial` works for Stage B (refused for the "All" filter).
 
 **Dry check:** the prompts of all 56 practice questions (19 + 37) send exactly the same sections and words as the first runs; only the rules differ. Stage A = 56 Gemini calls.
+
+## Step 55: Fix 1 ("answer the part you can") failed its rule (27 Dec 2026)
+
+**Stage A (56 calls, Ayush; hidden relabel of the 21 changed answers by Ayush):**
+
+| Rule | Result | Verdict |
+|---|---|---|
+| A1 wrong refusals on the 48 answerable practice questions, 15 or fewer | 19 -> **11** (Labour 8 -> 5, Constitution 11 -> 6) | PASS |
+| A2 questions the law does not answer, refused | 8 / 8 | PASS |
+| A3 no changed answer worse, none harmful | better 5, same 12, **worse 4** (Constitution A:8, C:10, C:11, C:7); **harmful 4** (Constitution B:15, C:11, C:7; Labour D:9) | **FAIL** |
+
+**By the rule fixed before the run, `partial` stays an optional rule set and Stage B (234 dev calls) is not run.** Gold cited rose (Labour 0.351 -> 0.377, Constitution 0.543 -> 0.575), but the rule is about not making answers worse, and four got worse.
+
+**What went wrong (read answer by answer; the practice questions may be read now):**
+- **The forced "not covered" sentence.** Rule 3 says "answer that part, then say in one sentence which part ... the given sections do not cover". The model added such a sentence to 10 of 14 Labour answers and 17 of 23 Constitution answers (baseline: 1 and 0), also when nothing was missing. To write it, it invents a gap, and the gap claim can be false: C:10 says the given articles "do not cover the role of the Council of Ministers", but Article 75, which says exactly that, was sent, and the baseline answer had used it.
+- **Dropping parts of a complete answer.** With part of the space spent on the gap sentence, A:8 lost "preparing electoral rolls" (Article 246(1)) and C:10 lost Article 75; both had been Correct & supported. 6 of the 18 Constitution answers given in both runs got shorter.
+- **Stretching loosely related sections.** Asked to answer "the part" it can, the model reaches for nearby texts: C:7 says the Preamble covers race "implied by the broader commitment" (the Preamble's list does not name race); C:11, formerly a refusal, misreads Article 76(7) as a general way to dissolve an underperforming government.
+- **Harmful in both runs, not caused by `partial`:** B:15 (Wrong -> Wrong: citizenship by descent without its domicile condition) and D:9 (Unsupported -> Wrong: Section 82, which is about occupational disease, stretched to injuries). They count under A3 as written (changed answers, harmful), but the baseline answers were already harmful.
+
+**Is any of it noise?**
+- The forced gap sentence is systematic (27 of 37 answers vs 1 of 29), not noise, and it explains C:10 directly.
+- A:8 (one bullet dropped) could happen in a plain re-run too: identical prompts give different texts (95 of 100 in Stage 2).
+- Labelling has noise too: the same baseline text was labelled differently in the open and the hidden labelling for 2 of the 3 real Labour answers that appear in both (B:12 Correct -> Partly; D:9 Partly -> Unsupported). Borderline calls (Correct vs Partly, Partly vs Unsupported) move.
+- The four worse cases are visible in the text (a missing rule, a false gap claim, an invented reading), so they are not only label noise.
+
+**Lessons:**
+- A rule that forces the model to produce something (a gap sentence) will be followed even when there is nothing to say; the model fills it by guessing.
+- Fewer refusals is not the same as better answers: 8 refusals became answers, but 4 good answers got worse.
+- Judging every changed answer by hand, with the run hidden, is what caught this; the automatic numbers (refusals down, cited up) all looked like a win.
+
+**Interview version:**
+My "answer the part you can" prompt cut wrong refusals from 19 to 11 and raised citations, but a hidden hand relabel showed four previously good answers got worse, so by my pre-set rule it was not adopted.
+The cause was one clause that forced a "this part is not covered" sentence: the model added it to most answers and invented gaps to fill it, sometimes dropping a rule it had used before.
