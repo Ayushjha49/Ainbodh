@@ -158,7 +158,14 @@ Counting the reranker twice looked better on this dev set (one more question fou
 - **The weight of 2 was overfitted to the dev set.** It was picked after trying several weights on the questions it was scored on. On unseen questions it was worse, so every filter now counts both lists equally.
 - **Real wording is much harder than the dev questions.** On the blind questions the right Article is in the 10 sections sent for **0.736** of gold Articles, against 0.906 on the first 60 dev questions and 0.949 on all 108. The dev questions were written while reading the law; the blind writers never saw it. Part of the gap is the mix (48% of the blind answerable questions need several Articles, against 19% in the first 60 dev questions), and 29 questions is a small sample (one question ≈ 0.03). **For real users, expect about 1 in 4 needed Articles to be missed**, which the model then has to refuse or answer without.
 
-End to end with Gemini (Constitution filter, all 108): the answers cite 0.955 of the gold Articles, **20 of 20** unanswerable questions were correctly refused, and 2 of 88 answerable questions were wrongly refused (both retrieval misses). *These were measured with the reranker counted twice (retrieval 0.960 / 0.780); with equal weights one more question (row 54) loses its gold Article, and the end-to-end run has not been repeated yet.*
+End to end with Gemini (Constitution filter, all 108, the system as it is now):
+
+| Reranker weight | Gold in the 10 sections | Gold cited | Wrongly refused | Unanswerable, refused |
+|---|---|---|---|---|
+| **Equal (used)** | **0.949** | **0.943** | 3 of 88 (rows 7, 13, 54) | **20 of 20** |
+| Reranker counted twice (dropped) | 0.960 | 0.955 | 2 of 88 (rows 7, 13) | 20 of 20 |
+
+Only one outcome differs: row 54 (Article 45) is no longer found, so it is refused. All three wrong refusals are retrieval misses. Latency (plugged in, cache off): p50 2.7 s, p95 49.4 s; 6 of 108 Gemini calls took over 30 s and set the p95 (the same hanging calls as in the Labour timing run). The hand-labelled sample below was made on the earlier run; 8 of its 15 questions now get a slightly different set of Articles, so it is kept as a sample of that run.
 
 ### Answer quality: a small hand-labelled sample
 
@@ -195,7 +202,7 @@ No question lost a gold section. For questions the law does not answer, the rewr
 | | Current pipeline | Always-on rewrite | Agent (rewrite only after a refusal, at most twice) |
 |---|---|---|---|
 | Target questions fixed (of 5) | – | **3** (Labour 83, 120; Constitution 7), but not stable: see below | 2 (Labour 83; Constitution 7) |
-| Gold cited, Labour / Constitution | 0.970 / 0.955 | 0.990 / 0.966 | – (20-question build run only) |
+| Gold cited, Labour / Constitution (Constitution with the reranker counted twice, as then) | 0.970 / 0.955 | 0.990 / 0.966 | – (20-question build run only) |
 | Questions the law does not answer, refused | 25/25, 20/20 | 25/25, 20/20 | 6 of 6 in the build run |
 | Gemini calls per question | 1 | 2 | about 1.8 (predicted from the cache) |
 | Labour retrieval time, p50 (plugged in, same session) | 1.7 s | 3.5 s (two searches) | 1.7 s, more after a refusal |

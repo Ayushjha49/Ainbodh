@@ -1877,3 +1877,24 @@ So beyond retrieval, the system needs to recognise what kind of question it got:
 **Interview version:**
 I added a question-kind label (general, personal, opinion, foreign, practical) to the blind set, decided from the question alone, so results can show where the system fails: on wording, or on questions the law was never meant to answer.
 For labels already used in a decision, the tool only allowed adding the kind, so the earlier labels could not drift.
+
+## Step 48: The Constitution run repeated with weight 1 (27 Dec 2026)
+
+**What:** the default Constitution run (`complete` rules) repeated with reranker weight 1 after Step 45, so the end-to-end numbers describe the system as it is now (`answers_..._rrf_constitution_weight1`, 108 answers, run by Ayush; it stopped at 103 on the daily limit and was resumed; the merge in between changed no file it uses, checked with a dry run: 103 of 103 prompts identical). Plugged in, Low Power Mode off, cache off; 1 answer (row 28) came from the cache because its prompt was word for word the same as in the weight-2 run.
+
+| Constitution, 108 questions | Weight 2 (before) | Weight 1 (now) |
+|---|---|---|
+| Gold in pile | 0.960 | 0.949 |
+| Gold cited | 0.955 | 0.943 |
+| Wrongly refused | 7, 13 | 7, 13, 54 |
+| Unanswerable, refused | 20 / 20 | 20 / 20 |
+| Latency p50 / p95 | 3.4 s / 81.0 s | 2.7 s / 49.4 s |
+| Cost per 1,000 questions | $1.16 | $1.16 |
+
+**Result:** exactly what retrieval predicted. One outcome flipped (row 54: Article 45 is no longer in the 10 sections, so the answer is a refusal); 97 of 108 answer texts changed in wording only. The partial multis to check by hand are the same 4 (35, 45, 50, 59). The p95 again comes from hanging calls: 6 of 108 calls took over 30 s (up to 420 s with waits).
+
+**Hand labels:** the 15-answer sample belongs to the weight-2 run; 8 of its 15 questions now get a different set of Articles, so it is not re-used for this run.
+
+**Interview version:**
+After reverting the overfitted weight I re-ran the Constitution end to end: one question went from answered to refused, exactly the one the weight had fixed, and nothing else changed in outcome.
+That is what a free retrieval check predicted, which is why I trust retrieval checks to decide which Gemini runs are worth paying for.
