@@ -30,12 +30,18 @@ Built from scratch in plain Python (no RAG framework), with a FastAPI backend an
 | Right section cited in the answer | 0.970 | **0.351** |
 | MRR | 0.791 | **0.537** |
 | Answerable questions wrongly refused | 2 of 101 | **8 of 19** |
+| **Answers fully correct and supported (hand-labelled)** | 48 of 73 answered = **66%** (100-question run) | **2 of 11 answered = 18%** |
+| Partly correct (true, but a key part missing) | 23 of 73 | **8 of 11** |
+| Answers that could mislead a user (hand-labelled) | 2 of 100 | **1 of 19** |
 | Latency p50 / p95 | 3.0 s / 6.2 s | 2.9 s / 6.2 s |
 
-- **The dev numbers do not describe real use.** On real questions only half of the needed sections reach the model, and the model refuses 8 of 19.
+**These blind numbers are the honest before-numbers.** They come from the first and only run on these questions, labelled before and after it by reading the law (a re-check of all 19 labels after the run changed none). They are kept as they are; the questions are now used as a practice set for real wording, and any later number on them will be marked as a practice number. Final numbers will come from the other 19 Labour questions (Half B), which stay sealed.
+
+- **The dev numbers do not describe real use.** On real questions only half of the needed sections reach the model, the model refuses 8 of 19, and only 2 of the 11 answers are complete.
+- **Why the answers are only partly correct:** in 4 of the 8, every needed section was sent and cited, but the answer left out a key part (a prompt problem, like the one fixed for the Constitution); in the other 4, one needed section never reached the model (a search problem). The one misleading answer was built on a section that does not decide the case, because none of the 5 needed sections was sent.
 - **Where the 8 refusals come from** (gold ranks checked without the LLM): in 4, no gold section reached the 10 sections sent (search misses, one of them just outside at rank 15); in the other 4, at least one gold section was sent but not all of them, and the model refused rather than answer in part.
 - **The mix is harder:** 13 of the 19 are multi-section questions (8% of the dev set's answerable questions), many needing 3 to 6 sections; by question kind, gold in pile was 0.481 for general questions, 0.405 for personal ones and 0.778 for practical ones.
-- **Caveats:** 19 questions is a small sample (one question moves a rate by about 0.05). The answers are not hand-labelled yet, and the gold labels are being re-checked: any change will be reported next to these numbers, never instead of them. The text of 2 of the 19 questions was seen while building the run's tools; nothing was tuned on them.
+- **Caveats:** 19 questions is a small sample (one question moves a rate by about 0.05), labelled by one person. The text of 2 of the 19 questions was seen while building the run's tools; nothing was tuned on them.
 
 The Constitution's numbers (dev set, in progress) are in [Constitution](#constitution-dev-set-in-progress).
 

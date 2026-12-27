@@ -1967,3 +1967,34 @@ A free rank check split the refusals evenly into search misses and refusals with
 **Interview version:**
 Once my blind questions had been run, I kept their first numbers as the honest baseline and turned them into a practice set for real wording, with one rule: fixes must be general patterns, not patches for single questions.
 A sealed half that nobody has read stays as the final test, so the last claim is still made on unseen questions.
+
+## Step 51: Hand labels of the blind Half A answers (27 Dec 2026)
+
+**Re-check first:** Ayush re-checked all 19 Half A labels (type and gold, from the question and the law only, `label_blind.py recheck`): **0 of 19 changed**, so frozen and re-checked scores are the same (`blind_half_a.py rescore`).
+
+**Hand labels (Ayush, `label_faithfulness.py blind ayush`; 8 refusals labelled by code):**
+
+| Labour Act | Dev set (Stage 2 run, 100 q) | Blind Half A (19 q) |
+|---|---|---|
+| Correct & supported, among answered | 48 of 73 = **66%** | **2 of 11 = 18%** |
+| Partly correct | 23 | 8 |
+| Harmful | 2 of 100 | 1 of 19 (B:9, Wrong) |
+| Wrong refusals | 2 | 8 |
+
+**Each answer against where its gold ranked (Step 49's rank check):**
+
+| Label | All gold sent | Part of the gold sent | No gold sent |
+|---|---|---|---|
+| Correct & supported | B:8 | B:12 | – |
+| Partly correct | **A:1, A:13, A:14, B:3** | A:3, D:9, D:13, D:19 | – |
+| Wrong (harmful) | – | – | B:9 |
+| Wrong refusal | – | B:2, C:6, D:11, D:21 | B:11, B:14, C:1, C:2 |
+
+**What it shows:**
+- 4 partly correct answers had every gold section sent and cited: the model left out a key part of a section it had. This is the Constitution's "incomplete answer" pattern (Step 32), now on Labour; the planned `careful` experiment targets it.
+- 8 failures (4 partly correct, 4 refusals) had part of the gold sent: multi-part questions whose sections the search only partly finds, and with a partial pile the model refuses or answers in part.
+- 5 failures had no gold sent (4 refusals and the one harmful answer, which answered from a section that does not decide the case).
+
+**Interview version:**
+On 19 blind questions, only 2 of 11 answers were fully correct, against 66% on my dev set.
+Matching every label to where its gold section ranked split the failures into three causes: incomplete answers with the right sections present, multi-part questions only partly retrieved, and plain search misses.
