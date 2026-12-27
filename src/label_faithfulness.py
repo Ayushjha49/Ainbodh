@@ -36,6 +36,11 @@
 #       earlier labels: both runs' answers of every id, mixed in a fixed random order (Stage 4:
 #       the answers whose citations or outcome changed). Then reveal shows, per question,
 #       whether run B's answer is better, the same or worse than run A's (LABEL_RANK).
+#   python src/label_faithfulness.py blind <labeller>
+#       Hand-labels the answers of the one blind Labour Half A run (eval/blind/answers_half_a.json),
+#       judged against the RE-CHECKED labels (eval/blind/labour_half_a_labels_rechecked.csv), which
+#       must be finished first. Same screen and rubric; clean refusals are labelled by code from the
+#       re-checked type. Saves to eval/blind/faithfulness_labels_<labeller>_half_a.csv; resumes.
 #   act=constitution (any mode that shows answers): the run's questions and law text come
 #       from that Act. The default is the Labour Act.
 #
@@ -250,9 +255,10 @@ def labels_path(labeller):
     return os.path.join(config.EVAL_DIR, "faithfulness_labels_" + labeller + ".csv")
 
 
-def load_labels(labeller):
+def load_labels(labeller, path=None):
     labels = {}
-    path = labels_path(labeller)
+    if path is None:
+        path = labels_path(labeller)
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
@@ -260,8 +266,10 @@ def load_labels(labeller):
     return labels
 
 
-def save_labels(labeller, labels, order):
-    with open(labels_path(labeller), "w", encoding="utf-8", newline="") as f:
+def save_labels(labeller, labels, order, path=None):
+    if path is None:
+        path = labels_path(labeller)
+    with open(path, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=["id", "type", "label", "note"])
         writer.writeheader()
         for qid in order:
@@ -374,6 +382,77 @@ def label_mode(labeller, results_name, spot=False, rest=False, pick=False, act_i
     print("Saved", len(labels), "of", len(order), "labels to", os.path.basename(labels_path(labeller)))
     if len(labels) == len(order):
         print_label_summary(labels)
+
+
+def blind_labels_path(labeller):
+    return os.path.join(config.EVAL_DIR, "blind", "faithfulness_labels_" + labeller + "_half_a.csv")
+
+
+def blind_items():
+    # [(row, item)] for the 19 Half A answers, judged against the re-checked labels.
+    # row has the fields show_answer needs; item is the saved answer with the re-checked type and gold.
+    import blind_half_a
+    import label_blind
+    if not os.path.exists(label_blind.RECHECK_PATH):
+        raise SystemExit("Re-check the labels first: python src/label_blind.py recheck")
+    rows_frozen = blind_half_a.load_labels(blind_half_a.LABELS_PATH)
+    rows = blind_half_a.load_labels(label_blind.RECHECK_PATH)
+    problems = label_blind.recheck_problems(rows, rows_frozen)
+    if len(problems) > 0:
+        raise SystemExit("The re-check is not finished (" + str(len(problems)) + " problem(s)): "
+                         + "python src/blind_half_a.py rescore lists them.")
+    answers = blind_half_a.with_labels(rows, blind_half_a.load_answers(blind_half_a.ANSWERS_PATH))
+    pairs = []
+    for row in rows:
+        key = blind_half_a.row_key(row)
+        shown = {"id": key, "type": row["type"].strip(), "question": row["question"],
+                 "gold_sections": row["gold_sections"].strip(), "reference_answer": row["reference_answer"]}
+        pairs.append((shown, answers[key]))
+    return pairs
+
+
+def blind_mode(labeller, pairs=None, path=None, ask=input):
+    # pairs and path can be given by tests; by default the real Half A answers and labels file
+    if pairs is None:
+        pairs = blind_items()
+    if path is None:
+        path = blind_labels_path(labeller)
+    with open(config.ACTS["labour"]["sections_path"], "r", encoding="utf-8") as f:
+        section_by_number = corpus.section_lookup(json.load(f))
+    order = []
+    for row, item in pairs:
+        order.append(row["id"])
+    labels = load_labels(labeller, path)
+    print(RUBRIC)
+    print("")
+    print("Labeller:", labeller, "| file:", path, "| done:", len(labels), "of", len(order))
+    for row, item in pairs:
+        qid = row["id"]
+        if qid in labels:
+            continue
+        code_label = label_by_code(item)
+        if code_label is not None:
+            labels[qid] = {"id": qid, "type": row["type"], "label": code_label, "note": "Clean refusal, labelled by code."}
+            save_labels(labeller, labels, order, path)
+            print(qid, "is a clean refusal: labelled", code_label, "by code.")
+            continue
+        show_answer(row, item, section_by_number, "labour")
+        print("=" * 104)
+        choice = ""
+        while choice not in LABELS and choice != "q":
+            choice = ask("Label 1-7 (r = show rubric, q = quit): ").strip()
+            if choice == "r":
+                print(RUBRIC)
+        if choice == "q":
+            break
+        note = ask("Short note (why): ").strip()
+        labels[qid] = {"id": qid, "type": row["type"], "label": LABELS[choice], "note": note}
+        save_labels(labeller, labels, order, path)
+    print("")
+    print("Saved", len(labels), "of", len(order), "labels to", path)
+    if len(labels) == len(order):
+        print_label_summary(labels)
+    return labels
 
 
 def hidden_order_path(labeller):
@@ -687,6 +766,8 @@ def main():
         if len(sys.argv) > 2:
             name = sys.argv[2]
         hand_mode(name)
+    elif len(sys.argv) >= 3 and sys.argv[1] == "blind":
+        blind_mode(sys.argv[2])
     elif len(sys.argv) >= 4 and sys.argv[1] == "agree":
         agree_mode(sys.argv[2], sys.argv[3])
     else:
@@ -700,6 +781,7 @@ def main():
         print("       python src/label_faithfulness.py hidden <labeller> <run A> <run B> <labels A> <labels B> act=constitution")
         print("       python src/label_faithfulness.py pairs <labeller> <run A> <run B> <ids> act=constitution")
         print("       python src/label_faithfulness.py reveal <labeller>")
+        print("       python src/label_faithfulness.py blind <labeller>")
 
 
 # Run main() only when started as a script, so judge.py can import the rubric and sample
