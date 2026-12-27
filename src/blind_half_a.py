@@ -32,7 +32,10 @@
 # Fix 2 (send 15 sections instead of 10, default rules): use top=15 instead of rules=NAME, e.g.
 #   python src/blind_half_a.py dry top=15 [constitution] | run top=15 [constitution] | compare top=15
 #   answers in answers_half_a_top15.json / answers_constitution_blind_top15.json; its own A1 and A4.
-# An experiment changes one thing: rules= and top= are never used together.
+# Model experiment (a stronger Gemini model, everything else the same): use model=NAME, e.g.
+#   python src/blind_half_a.py dry model=gemini-3.8-flash [constitution] | run model=... | compare model=...
+#   answers in answers_half_a_gemini-3.8-flash.json / answers_constitution_blind_gemini-3.8-flash.json.
+# An experiment changes one thing: rules=, top= and model= are never used together.
 
 import datetime
 import json
@@ -108,12 +111,12 @@ def git_output(arguments):
     return subprocess.run(["git"] + arguments, capture_output=True, text=True, cwd=config.PROJECT_DIR).stdout.strip()
 
 
-def run_info(system, act=ACT, top_k=config.TOP_K):
+def run_info(system, act=ACT, top_k=config.TOP_K, model_name=config.LLM_MODEL_NAME):
     changes = git_output(["status", "--porcelain", "src", "data", SETS[act]["labels"]])
     return {
         "git_commit": git_output(["rev-parse", "--short", "HEAD"]),
         "uncommitted_changes": changes != "",
-        "model": config.LLM_MODEL_NAME,
+        "model": model_name,
         "mode": MODE,
         "top_k": top_k,
         "rules": system.rule_set,
@@ -332,6 +335,20 @@ def is_top_experiment(experiment):
     return experiment is not None and experiment.startswith("top")
 
 
+def is_model_experiment(experiment):
+    # A model name with a known price that is not today's model
+    return experiment in config.PRICE_PER_MILLION and experiment != config.LLM_MODEL_NAME
+
+
+def needs_relabel(before_item, after_item, experiment):
+    # Which practice answers go into the hidden relabel.
+    # Model experiment: every question where at least one run answered (nearly every text changes).
+    # Other experiments: the outcome (refused or the cited sections) changed.
+    if is_model_experiment(experiment):
+        return not (metrics.is_clean_refusal(before_item["answer"]) and metrics.is_clean_refusal(after_item["answer"]))
+    return outcome(before_item) != outcome(after_item)
+
+
 def gold_cited_change(rows, before, after):
     # Among the answerable rows: (keys citing more gold groups than in the baseline, keys citing fewer)
     more = []
@@ -394,10 +411,12 @@ def compare_lines(sets, experiment="partial"):
         total_no_answer[2] = total_no_answer[2] + summaries[1]["no_answer_total"]
         for row in rows:
             key = row_key(row)
-            if outcome(before[key]) != outcome(after[key]):
+            if needs_relabel(before[key], after[key], experiment):
                 changed.append(key + " (" + (outcome(before[key]) or "no citation") + " -> " + (outcome(after[key]) or "no citation") + ")")
     if is_top_experiment(experiment):
         return lines + top_rule_lines(sets, total_wrong, total_no_answer, changed)
+    if is_model_experiment(experiment):
+        return lines + model_rule_lines(sets, experiment, total_wrong, total_no_answer, changed)
     # How often the experiment's answers carry the fixed "rest of this question" sentence (partial2); reported only
     lines.append("Answers with the fixed sentence \"The provided sections do not answer the rest of this question.\""
                  + " (reported, not part of the rule):")
@@ -419,6 +438,49 @@ def compare_lines(sets, experiment="partial"):
     lines.append("A2 questions the law does not answer, refused: " + str(total_no_answer[1]) + " of " + str(total_no_answer[2])
                  + " (needs all): " + ("PASS" if a2 else "FAIL"))
     lines.append("A3 needs the hidden relabel of every changed answer (" + str(len(changed)) + "): none worse, none harmful.")
+    for one in changed:
+        lines.append("   " + one)
+    return lines
+
+
+def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
+    # A1, A2, A5 and the answers for the hidden relabel (A3, A4) of the model experiment (rule fixed 27 Dec 2026)
+    lines = []
+    usage = {}
+    for which in ["before", "after"]:
+        usage[which] = {"input": [], "output": [], "thinking": [], "seconds": []}
+    for name, rows, before, after in sets:
+        for row in rows:
+            key = row_key(row)
+            for which, answers in [("before", before), ("after", after)]:
+                item = answers[key]
+                usage[which]["input"].append(item["input_tokens"] or 0)
+                usage[which]["output"].append(item["output_tokens"] or 0)
+                usage[which]["thinking"].append(item.get("thinking_tokens") or 0)
+                usage[which]["seconds"].append(item["retrieve_seconds"] + item["llm_seconds"])
+    prices = {"before": config.PRICE_PER_MILLION[config.LLM_MODEL_NAME], "after": config.PRICE_PER_MILLION[model_name]}
+    cost = {}
+    p50 = {}
+    for which in ["before", "after"]:
+        cost[which] = metrics.cost_per_thousand_queries(usage[which]["input"], usage[which]["output"],
+                                                        usage[which]["thinking"], prices[which])
+        p50[which] = metrics.percentile(usage[which]["seconds"], 50)
+        lines.append("Tokens per question, " + which + ": input " + str(round(metrics.average(usage[which]["input"])))
+                     + " | output " + str(round(metrics.average(usage[which]["output"])))
+                     + " | thinking " + str(round(metrics.average(usage[which]["thinking"])))
+                     + " | cost per 1,000 questions $" + str(round(cost[which], 2))
+                     + " | p50 " + str(round(p50[which], 1)) + " s, p95 "
+                     + str(round(metrics.percentile(usage[which]["seconds"], 95), 1)) + " s")
+    a1 = total_wrong[1] <= 15
+    a2 = total_no_answer[1] == total_no_answer[2]
+    a5 = cost["after"] <= 10 and p50["after"] <= 6
+    lines.append("A1 wrong refusals on the answerable practice questions: " + str(total_wrong[0]) + " -> " + str(total_wrong[1])
+                 + " (needs 15 or fewer): " + ("PASS" if a1 else "FAIL"))
+    lines.append("A2 questions the law does not answer, refused: " + str(total_no_answer[1]) + " of " + str(total_no_answer[2])
+                 + " (needs all): " + ("PASS" if a2 else "FAIL"))
+    lines.append("A5 cost at most $10 per 1,000 questions and p50 at most 6 s: " + ("PASS" if a5 else "FAIL"))
+    lines.append("A3 and A4 need the hidden relabel of every question where either run answered (" + str(len(changed))
+                 + "): none worse, none newly harmful, at least 3 more Correct & supported.")
     for one in changed:
         lines.append("   " + one)
     return lines
@@ -457,7 +519,7 @@ def top_rule_lines(sets, total_wrong, total_no_answer, changed):
     return lines
 
 
-def dry_check(act, rule_set, rows, top_k=config.TOP_K):
+def dry_check(act, rule_set, rows, top_k=config.TOP_K, model_name=config.LLM_MODEL_NAME):
     # Rebuilds every prompt without Gemini. For a rule set: the sections sent must equal the baseline's.
     # For more sections (top_k > 10): the first 10 must equal the baseline's; prints the gold gained and the words.
     import pipeline
@@ -493,8 +555,11 @@ def dry_check(act, rule_set, rows, top_k=config.TOP_K):
     experiment = rule_set
     if top_k != config.TOP_K:
         experiment = "top" + str(top_k)
+    if model_name != config.LLM_MODEL_NAME:
+        experiment = model_name
     if top_k == config.TOP_K:
-        print("DRY RUN | " + SETS[act]["name"] + " | rules: " + rule_set + " (" + str(len(rules.split())) + " words of rules)"
+        print("DRY RUN | " + SETS[act]["name"] + " | model: " + model_name + " | rules: " + system.rule_set
+              + " (" + str(len(rules.split())) + " words of rules)"
               + " | prompts identical to the baseline run (sections and words): " + str(same) + " of " + str(len(rows)))
     else:
         print("DRY RUN | " + SETS[act]["name"] + " | " + str(top_k) + " sections, rules: " + system.rule_set
@@ -505,11 +570,13 @@ def dry_check(act, rule_set, rows, top_k=config.TOP_K):
 
 
 def main(arguments):
-    usage = ("Usage: python src/blind_half_a.py check | run | rescore | dry | compare [constitution] [rules=NAME | top=15]"
-             "   (dry and compare need rules= or top=; compare covers both laws; never both rules= and top=)")
+    usage = ("Usage: python src/blind_half_a.py check | run | rescore | dry | compare [constitution]"
+             " [rules=NAME | top=15 | model=NAME]   (dry and compare need one of them; compare covers both laws;"
+             " never two of them together)")
     words = []
     rule_set = None
     top_k = config.TOP_K
+    model_name = config.LLM_MODEL_NAME
     for argument in arguments:
         if argument.startswith("rules="):
             rule_set = argument.split("=", 1)[1]
@@ -518,6 +585,10 @@ def main(arguments):
             if not value.isdigit() or int(value) <= config.TOP_K:
                 raise SystemExit(usage)
             top_k = int(value)
+        elif argument.startswith("model="):
+            model_name = argument.split("=", 1)[1]
+            if not is_model_experiment(model_name):
+                raise SystemExit("Unknown model (needs a price in config.PRICE_PER_MILLION, not today's model): " + model_name)
         else:
             words.append(argument)
     experiment = rule_set
@@ -525,6 +596,10 @@ def main(arguments):
         if rule_set is not None:
             raise SystemExit(usage)
         experiment = "top" + str(top_k)
+    if model_name != config.LLM_MODEL_NAME:
+        if experiment is not None:
+            raise SystemExit(usage)
+        experiment = model_name
     if len(words) not in [1, 2] or words[0] not in ["check", "run", "rescore", "dry", "compare"]:
         raise SystemExit(usage)
     if len(words) == 2 and (words[1] != "constitution" or words[0] in ["rescore", "compare"]):
@@ -566,8 +641,10 @@ def main(arguments):
         run_name = run_name + ", rules=" + rule_set
     if top_k != config.TOP_K:
         run_name = run_name + ", " + str(top_k) + " sections"
+    if model_name != config.LLM_MODEL_NAME:
+        run_name = run_name + ", model " + model_name
     if arguments[0] == "dry":
-        dry_check(act, rule_set, rows, top_k)
+        dry_check(act, rule_set, rows, top_k, model_name)
         return
     problems = blind_weight_check.check_labels(rows, section_by_key, act)
     if len(problems) > 0:
@@ -615,12 +692,12 @@ def main(arguments):
     import pipeline
     import time_retrieval
     print("The one run of " + run_name + ":", len(todo), "Gemini calls (" + str(len(answers)) + " already answered). Cache off.")
-    system = pipeline.load_pipeline(MODE, config.LLM_MODEL_NAME, use_cache=False, act_filter=act, rule_set=rule_set,
+    system = pipeline.load_pipeline(MODE, model_name, use_cache=False, act_filter=act, rule_set=rule_set,
                                     timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
                                     timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
     system.warm_up(MODE, top_k)
-    run_questions(system, todo, answers, answers_path, run_info(system, act, top_k), print, time_retrieval.power_state, act,
-                  top_k)
+    run_questions(system, todo, answers, answers_path, run_info(system, act, top_k, model_name), print,
+                  time_retrieval.power_state, act, top_k)
     print("")
     for line in summary_lines(rows, answers, run_name):
         print(line)

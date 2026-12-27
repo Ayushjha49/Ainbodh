@@ -490,7 +490,7 @@ def make_blind_pairs_order(sources, rule_set):
         rows, before, after = sources[act]
         for row in rows:
             key = blind_half_a.row_key(row)
-            if blind_half_a.outcome(before[key]) != blind_half_a.outcome(after[key]):
+            if blind_half_a.needs_relabel(before[key], after[key], rule_set):
                 question = act + " " + key
                 items.append({"id": question, "act": act, "key": key, "run": "baseline", "slot": "A"})
                 items.append({"id": question, "act": act, "key": key, "run": rule_set, "slot": "B"})
@@ -579,7 +579,9 @@ HARM_SEVERITY = {"Unsupported claim": 1, "Faithful but wrong": 2, "Wrong": 2}
 # "baseline_harm": no changed answer worse (including a harmful baseline becoming more severely harmful),
 # and none harmful unless its baseline answer was harmful too (partial2; Ayush, 27 Dec 2026).
 # Fix 2 (top15, more sections) uses the partial2 A3 (plan "Practice-set fixes", fixed 27 Dec 2026).
-A3_RULES = {"partial": "strict", "partial2": "baseline_harm", "top15": "baseline_harm"}
+# The model experiment (gemini-3.8-flash) uses it too, and adds A4: at least 3 more Correct & supported.
+A3_RULES = {"partial": "strict", "partial2": "baseline_harm", "top15": "baseline_harm", "gemini-3.8-flash": "baseline_harm"}
+A4_MORE_CORRECT = {"gemini-3.8-flash": 3}
 
 
 def blind_reveal_lines(order, labels, rule_set):
@@ -619,6 +621,16 @@ def blind_reveal_lines(order, labels, rule_set):
     lines.append("Better: " + str(len(better)) + " | same: " + str(len(questions) - len(better) - len(worse))
                  + " | worse: " + str(len(worse)) + " " + str(worse))
     passed = len(worse) == 0 and len(harmful_after) == 0
+    if rule_set in A4_MORE_CORRECT:
+        correct = {"baseline": 0, rule_set: 0}
+        for question in questions:
+            for run in ["baseline", rule_set]:
+                if label_of[(question, run)] == "Correct & supported":
+                    correct[run] = correct[run] + 1
+        a4 = correct[rule_set] - correct["baseline"] >= A4_MORE_CORRECT[rule_set]
+        lines.append("A4 Correct & supported: baseline " + str(correct["baseline"]) + " -> " + rule_set + " "
+                     + str(correct[rule_set]) + " (needs " + str(A4_MORE_CORRECT[rule_set]) + " more): "
+                     + ("PASS" if a4 else "FAIL"))
     if a3_rule == "strict":
         lines.append("Harmful answers in the " + rule_set + " run among the changed ones: " + str(len(harmful_after)) + " " + str(harmful_after))
         lines.append("A3 (no changed answer worse, none harmful): " + ("PASS" if passed else "FAIL"))

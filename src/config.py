@@ -120,6 +120,9 @@ EVAL_TIMEOUT_WAITS_SECONDS = [60, 120, 240, 480, 960]
 # Source: ai.google.dev/gemini-api/docs/pricing, checked 15 Dec 2026.
 PRICE_PER_MILLION = {
     "gemini-3.1-flash-lite": {"input": 0.25, "output": 1.50},
+    # Model experiment (plan, 27 Dec 2026): the price from 1 Jan 2027 ($0.75 / $3.75 through 31 Dec 2026),
+    # from aistudio.google.com/docs/pricing, checked 27 Dec 2026.
+    "gemini-3.8-flash": {"input": 1.50, "output": 7.50},
 }
 
 # ---------- Web demo (src/app.py) ----------

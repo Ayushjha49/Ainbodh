@@ -315,3 +315,56 @@ def test_top_rule_a1_fails_when_refusals_rise_and_a4_fails_on_tokens():
     assert "citing fewer: 1 ['B:4']" in text
     assert "A1 net gain 0 (needs 3 or more) and wrong refusals 1 -> 1 (needs no rise): FAIL" in text
     assert "A4 input tokens at most 1.6 x the baseline in each law: FAIL" in text
+
+
+def test_model_experiment_arguments_and_file():
+    assert half_a.is_model_experiment("gemini-3.8-flash")
+    assert not half_a.is_model_experiment("gemini-3.1-flash-lite") and not half_a.is_model_experiment("top15")
+    assert half_a.answers_path_for("labour", "gemini-3.8-flash").endswith("answers_half_a_gemini-3.8-flash.json")
+    for arguments in [["run", "model=gemini-3.8-flash", "rules=partial2"], ["dry", "model=gemini-3.8-flash", "top=15"],
+                      ["rescore", "model=gemini-3.8-flash"]]:
+        try:
+            half_a.main(arguments)
+            assert False, "should have stopped: " + str(arguments)
+        except SystemExit as stop:
+            assert "Usage" in str(stop)
+    try:
+        half_a.main(["dry", "model=some-unpriced-model"])
+        assert False
+    except SystemExit as stop:
+        assert "Unknown model" in str(stop)
+
+
+def model_runs():
+    rows = rows_with_questions()
+    before = {}
+    for row in rows:
+        before[half_a.row_key(row)] = {"answer": REFUSAL, "retrieved": ["45"], "type": row["type"],
+                                       "gold": row["gold_sections"], "act_filter": "labour", "input_tokens": 4000,
+                                       "output_tokens": 100, "thinking_tokens": None, "retrieve_seconds": 1.0,
+                                       "llm_seconds": 2.0}
+    before["B:4"]["answer"] = "Overtime [Section 29]."
+    after = {}
+    for key in before:
+        after[key] = dict(before[key])
+        after[key]["thinking_tokens"] = 400
+        after[key]["llm_seconds"] = 4.0
+    return rows, before, after
+
+
+def test_model_rule_relabels_every_question_either_run_answered_and_checks_cost():
+    rows, before, after = model_runs()
+    after["A:1"]["answer"] = "Paid leave [Section 45]."
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "gemini-3.8-flash"))
+    # A:1 answered now, B:4 answered in both (same citation, still relabelled), C:2 refused in both (not relabelled)
+    assert "(2): none worse" in text
+    assert "   A:1 (refused -> 45)" in text and "   B:4 (29 -> 29)" in text and "C:2 (" not in text
+    assert "A1 wrong refusals on the answerable practice questions: 1 -> 0 (needs 15 or fewer): PASS" in text
+    assert "A2 questions the law does not answer, refused: 1 of 1 (needs all): PASS" in text
+    # after: 4000 in at $1.50 + 500 out at $7.50 per 1M = $0.00975 per question = $9.75 per 1,000; p50 5 s
+    assert "cost per 1,000 questions $9.75 | p50 5.0 s" in text
+    assert "A5 cost at most $10 per 1,000 questions and p50 at most 6 s: PASS" in text
+    for key in after:
+        after[key]["thinking_tokens"] = 600
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "gemini-3.8-flash"))
+    assert "A5 cost at most $10 per 1,000 questions and p50 at most 6 s: FAIL" in text
