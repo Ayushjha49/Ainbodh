@@ -170,3 +170,22 @@ def test_rescore_side_by_side_and_change_list(tmp_path):
     assert half_a.change_lines(frozen, rechecked) == ["   B:4: type multi -> single | gold 29; 31 -> 29"]
     # the saved answers are not changed by re-scoring
     assert half_a.load_answers(path)["B:4"]["gold"] == "29; 31"
+
+
+def test_constitution_set_saves_constitution_keys_and_rescore_stays_labour_only(tmp_path):
+    path = str(tmp_path / "answers.json")
+    rows = [row("A", "6", "multi", "17; Schedule 5", question="Made-up question 0?")]
+    script = {"Made-up question 0?": (["17", "Schedule 5"], "Yes [Article 17].")}
+    answers = {}
+    half_a.run_questions(FakeSystem(script), rows, answers, path, {}, lambda text: None, act="constitution")
+    assert answers["A:6"]["act_filter"] == "constitution"
+    assert answers["A:6"]["gold"] == "17; Schedule 5"
+    lines = half_a.summary_lines(rows, answers, "Blind Constitution (practice set)")
+    assert lines[0].startswith("Blind Constitution (practice set): 1 of 1 answered")
+    assert "Gold in pile: 1.0 | cited: 0.5" in lines[1]
+    for arguments in [["rescore", "constitution"], ["run", "labour"]]:
+        try:
+            half_a.main(arguments)
+            assert False, "should have stopped"
+        except SystemExit as stop:
+            assert "Usage" in str(stop)

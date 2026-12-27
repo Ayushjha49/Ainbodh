@@ -17,6 +17,10 @@
 # - It uses the current default pipeline: Labour filter, rrf, default rules, top 10, cache off.
 # - It prints only writer, line and numbers, never a question or an answer.
 # Half B is never read here.
+#
+# The same run for the 37 blind Constitution questions (a practice set since 27 Dec 2026, log Step 50):
+#   python src/blind_half_a.py check constitution | run constitution
+# Constitution filter, its default rules, answers in eval/blind/answers_constitution_blind.json.
 
 import datetime
 import json
@@ -34,6 +38,13 @@ LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "labour_half_a_labels.csv")
 ANSWERS_PATH = os.path.join(config.EVAL_DIR, "blind", "answers_half_a.json")
 ACT = "labour"
 MODE = "rrf"
+# The question sets this script can run: labels file, answers file, the law, a name for the output
+SETS = {
+    "labour": {"labels": LABELS_PATH, "answers": ANSWERS_PATH, "name": "Blind Labour Half A"},
+    "constitution": {"labels": os.path.join(config.EVAL_DIR, "blind", "constitution_labels.csv"),
+                     "answers": os.path.join(config.EVAL_DIR, "blind", "answers_constitution_blind.json"),
+                     "name": "Blind Constitution (practice set)"},
+}
 
 
 def row_key(row):
@@ -67,14 +78,14 @@ def still_to_run(rows, answers):
     return todo
 
 
-def labels_changed_since_run(rows, answers):
+def labels_changed_since_run(rows, answers, act=ACT):
     # Keys whose type or gold in the labels file differs from what was saved with the answer
     changed = []
     for row in rows:
         key = row_key(row)
         if key not in answers:
             continue
-        gold = corpus.gold_text_for_results(row["gold_sections"], ACT, ACT)
+        gold = corpus.gold_text_for_results(row["gold_sections"], act, act)
         if (answers[key]["type"] != row["type"].strip() or answers[key]["gold"] != gold
                 or answers[key].get("kind", "") != row["kind"].strip()):
             changed.append(key)
@@ -85,8 +96,8 @@ def git_output(arguments):
     return subprocess.run(["git"] + arguments, capture_output=True, text=True, cwd=config.PROJECT_DIR).stdout.strip()
 
 
-def run_info(system):
-    changes = git_output(["status", "--porcelain", "src", "data", LABELS_PATH])
+def run_info(system, act=ACT):
+    changes = git_output(["status", "--porcelain", "src", "data", SETS[act]["labels"]])
     return {
         "git_commit": git_output(["rev-parse", "--short", "HEAD"]),
         "uncommitted_changes": changes != "",
@@ -95,13 +106,13 @@ def run_info(system):
         "top_k": config.TOP_K,
         "rules": system.rule_set,
         "rerank_weight": system.retriever.rerank_weight,
-        "act_filter": ACT,
+        "act_filter": act,
         "use_cache": False,
         "date": datetime.date.today().isoformat(),
     }
 
 
-def run_questions(system, todo, answers, path, run, say, power_state=None):
+def run_questions(system, todo, answers, path, run, say, power_state=None, act=ACT):
     # Answers each row in todo, saving after each one. Stops at the first failure.
     # Returns how many were answered in this call.
     answered = 0
@@ -121,8 +132,8 @@ def run_questions(system, todo, answers, path, run, say, power_state=None):
             "question": row["question"],
             "type": row["type"].strip(),
             "kind": row["kind"].strip(),
-            "gold": corpus.gold_text_for_results(row["gold_sections"], ACT, ACT),
-            "act_filter": ACT,
+            "gold": corpus.gold_text_for_results(row["gold_sections"], act, act),
+            "act_filter": act,
             "retrieved": output["retrieved"],
             "answer": output["answer"],
             "prompt_words": output["prompt_words"],
@@ -170,7 +181,7 @@ def per_kind_lines(rows, answers):
     return lines
 
 
-def summary_lines(rows, answers):
+def summary_lines(rows, answers, name="Blind Labour Half A"):
     # Numbers only: never a question or an answer
     scores = []
     review = []
@@ -183,7 +194,7 @@ def summary_lines(rows, answers):
             review.append(key)
     summary = metrics.summarize_scores(scores)
     lines = []
-    lines.append("Blind Labour Half A: " + str(len(scores)) + " of " + str(len(rows)) + " answered"
+    lines.append(name + ": " + str(len(scores)) + " of " + str(len(rows)) + " answered"
                  + " | answerable: " + str(summary["answerable"])
                  + " | not answered by the Act: " + str(summary["no_answer_total"]))
     if summary["answerable"] > 0:
@@ -298,14 +309,22 @@ def rescore(section_by_key):
 
 
 def main(arguments):
-    if len(arguments) != 1 or arguments[0] not in ["check", "run", "rescore"]:
-        raise SystemExit("Usage: python src/blind_half_a.py check | run | rescore")
-    rows = load_labels(LABELS_PATH)
-    pieces, vectors, section_by_key = corpus.load_act_data(ACT)
+    usage = "Usage: python src/blind_half_a.py check | run | rescore   (or: check constitution | run constitution)"
+    if len(arguments) not in [1, 2] or arguments[0] not in ["check", "run", "rescore"]:
+        raise SystemExit(usage)
+    act = ACT
+    if len(arguments) == 2:
+        if arguments[1] != "constitution" or arguments[0] == "rescore":
+            raise SystemExit(usage)
+        act = "constitution"
+    labels_path = SETS[act]["labels"]
+    answers_path = SETS[act]["answers"]
+    rows = load_labels(labels_path)
+    pieces, vectors, section_by_key = corpus.load_act_data(act)
     if arguments[0] == "rescore":
         rescore(section_by_key)
         return
-    problems = blind_weight_check.check_labels(rows, section_by_key, ACT)
+    problems = blind_weight_check.check_labels(rows, section_by_key, act)
     if len(problems) > 0:
         print("Not ready:", len(problems), "problem(s) in", len(rows), "rows. Finish the labels first.")
         for problem in problems:
@@ -325,39 +344,39 @@ def main(arguments):
         kind_counts.append(kind + " " + str(count))
     print("Kinds:", ", ".join(kind_counts))
 
-    answers = load_answers(ANSWERS_PATH)
-    changed = labels_changed_since_run(rows, answers)
+    answers = load_answers(answers_path)
+    changed = labels_changed_since_run(rows, answers, act)
     if len(changed) > 0:
         print("WARNING: labels changed after these answers were saved:", ", ".join(changed))
         print("The summary below uses the labels saved with the answers.")
     todo = still_to_run(rows, answers)
 
     if arguments[0] == "check":
-        if git_output(["status", "--porcelain", LABELS_PATH]) != "":
+        if git_output(["status", "--porcelain", labels_path]) != "":
             print("The labels file has uncommitted changes: commit it before 'run'.")
         print("Already answered:", len(answers), "| still to run:", len(todo), "(Gemini calls)")
         return
 
     if len(todo) == 0:
-        print("Half A has already been run once (" + str(len(answers)) + " answers in " + ANSWERS_PATH + ").")
+        print(SETS[act]["name"] + " has already been run once (" + str(len(answers)) + " answers in " + answers_path + ").")
         print("It is never run again. Saved results:")
-        for line in summary_lines(rows, answers):
+        for line in summary_lines(rows, answers, SETS[act]["name"]):
             print(line)
         return
-    if git_output(["status", "--porcelain", LABELS_PATH]) != "":
-        raise SystemExit("Commit " + LABELS_PATH + " first, so the labels are fixed before any answer is seen.")
+    if git_output(["status", "--porcelain", labels_path]) != "":
+        raise SystemExit("Commit " + labels_path + " first, so the labels are fixed before any answer is seen.")
 
     # Loaded only for a real run, so "check" never needs the models or the key
     import pipeline
     import time_retrieval
-    print("The one run of Half A:", len(todo), "Gemini calls (" + str(len(answers)) + " already answered). Cache off.")
-    system = pipeline.load_pipeline(MODE, config.LLM_MODEL_NAME, use_cache=False, act_filter=ACT,
+    print("The one run of " + SETS[act]["name"] + ":", len(todo), "Gemini calls (" + str(len(answers)) + " already answered). Cache off.")
+    system = pipeline.load_pipeline(MODE, config.LLM_MODEL_NAME, use_cache=False, act_filter=act,
                                     timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
                                     timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
     system.warm_up(MODE, config.TOP_K)
-    run_questions(system, todo, answers, ANSWERS_PATH, run_info(system), print, time_retrieval.power_state)
+    run_questions(system, todo, answers, answers_path, run_info(system, act), print, time_retrieval.power_state, act)
     print("")
-    for line in summary_lines(rows, answers):
+    for line in summary_lines(rows, answers, SETS[act]["name"]):
         print(line)
 
 
