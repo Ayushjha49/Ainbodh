@@ -2182,3 +2182,15 @@ The cause was one clause that forced a "this part is not covered" sentence: the 
 - Across fix 1 v1, v2 and fix 2, the weak point looks like the model's reading of the texts, not only retrieval: 12 of 19 wrong refusals already had some or all gold sent, and adding more gold did not change that.
 
 **Interview version:** "Sending 15 sections instead of 10 raised the chance the right law was in the prompt from 74% to 81% on the Constitution, but the model cited it less often. More context is not free: a small model can get lost in it, so I kept 10."
+
+## Step 60: A model experiment (gemini-3.8-flash): rule fixed before building (27 Dec 2026)
+
+**Why:** three fixes failed and most wrong refusals had the gold in the prompt, so the next question is whether a stronger model reads the same texts better. Ayush chose this over the Labour `careful` prompt (which reaches only 4-8 Labour answers).
+
+**The change (one):** only the model. Retrieval, 10 sections and the rules stay the same.
+
+**The rule (in the plan):** Stage A on the 56 practice questions: wrong refusals 15 or fewer; 8 / 8 refused; a hidden relabel of every question where either run answered, with none worse and none newly harmful, and at least 3 more Correct & supported; cost at most $10 per 1,000 questions at 2027 prices and p50 at most 6 s. Stage B (234 dev calls) as for fix 1.
+
+**Cost to keep in mind:** about 6 x flash-lite per question ($1.50 / $7.50 per 1M tokens from 1 Jan 2027 against $0.25 / $1.50), more if the model thinks a lot. A pass also breaks the "same model" rule once, on purpose: the new model's dev runs become the baselines.
+
+**Also noted for the data-collection plan (8.8):** on the free tier Google states that content is used to improve its products. The privacy note must say so, or collection must run on a paid tier.
