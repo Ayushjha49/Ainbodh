@@ -21,6 +21,14 @@
 # The same run for the 37 blind Constitution questions (a practice set since 27 Dec 2026, log Step 50):
 #   python src/blind_half_a.py check constitution | run constitution
 # Constitution filter, its default rules, answers in eval/blind/answers_constitution_blind.json.
+#
+# Practice-set experiments (plan "Practice-set fixes"; the first runs above are the baselines):
+#   python src/blind_half_a.py dry rules=partial [constitution]    free: rebuild every prompt without Gemini
+#                                    and check the sections sent equal the baseline run's
+#   python src/blind_half_a.py run rules=partial [constitution]    the experiment run (one per rule set);
+#                                    answers in answers_half_a_partial.json / answers_constitution_blind_partial.json
+#   python src/blind_half_a.py compare rules=partial               free: baseline vs experiment on all 56,
+#                                    rules A1 and A2 of the decision rule, and the changed answers for A3
 
 import datetime
 import json
@@ -308,21 +316,135 @@ def rescore(section_by_key):
         print(line)
 
 
+def answers_path_for(act, rule_set):
+    # The baseline run's file, or "<baseline>_<rule set>.json" for an experiment
+    if rule_set is None:
+        return SETS[act]["answers"]
+    return SETS[act]["answers"][:-len(".json")] + "_" + rule_set + ".json"
+
+
+def outcome(item):
+    # "refused" or the sorted cited sections: what A3 compares between two runs
+    if metrics.is_clean_refusal(item["answer"]):
+        return "refused"
+    return ", ".join(sorted(metrics.cited_units(item["answer"], item["act_filter"])))
+
+
+def compare_lines(sets):
+    # sets = [(name, rows, baseline answers, experiment answers)]. Numbers, writer and line only.
+    lines = []
+    total_wrong = [0, 0]
+    total_no_answer = [0, 0, 0]
+    changed = []
+    for name, rows, before, after in sets:
+        summaries = []
+        for answers in [before, after]:
+            scores = []
+            for row in rows:
+                key = row_key(row)
+                scores.append((key, metrics.score_answer(answers[key])))
+            summaries.append(metrics.summarize_scores(scores))
+        lines.append("| " + name + " | baseline | experiment |")
+        lines.append("|---|---|---|")
+        for field, label in [("in_pile", "Gold in pile"), ("cited", "Gold cited")]:
+            lines.append("| " + label + " | " + str(round(summaries[0][field], 3)) + " | " + str(round(summaries[1][field], 3)) + " |")
+        lines.append("| Wrongly refused | " + str(len(summaries[0]["wrong_refusals"])) + " " + str(summaries[0]["wrong_refusals"])
+                     + " | " + str(len(summaries[1]["wrong_refusals"])) + " " + str(summaries[1]["wrong_refusals"]) + " |")
+        lines.append("| Not in the law, refused | " + str(summaries[0]["no_answer_refused"]) + " of " + str(summaries[0]["no_answer_total"])
+                     + " | " + str(summaries[1]["no_answer_refused"]) + " of " + str(summaries[1]["no_answer_total"]) + " |")
+        lines.append("")
+        total_wrong[0] = total_wrong[0] + len(summaries[0]["wrong_refusals"])
+        total_wrong[1] = total_wrong[1] + len(summaries[1]["wrong_refusals"])
+        total_no_answer[0] = total_no_answer[0] + summaries[0]["no_answer_refused"]
+        total_no_answer[1] = total_no_answer[1] + summaries[1]["no_answer_refused"]
+        total_no_answer[2] = total_no_answer[2] + summaries[1]["no_answer_total"]
+        for row in rows:
+            key = row_key(row)
+            if outcome(before[key]) != outcome(after[key]):
+                changed.append(key + " (" + (outcome(before[key]) or "no citation") + " -> " + (outcome(after[key]) or "no citation") + ")")
+    a1 = total_wrong[1] <= 15
+    a2 = total_no_answer[1] == total_no_answer[2]
+    lines.append("A1 wrong refusals on the answerable practice questions: " + str(total_wrong[0]) + " -> " + str(total_wrong[1])
+                 + " (needs 15 or fewer): " + ("PASS" if a1 else "FAIL"))
+    lines.append("A2 questions the law does not answer, refused: " + str(total_no_answer[1]) + " of " + str(total_no_answer[2])
+                 + " (needs all): " + ("PASS" if a2 else "FAIL"))
+    lines.append("A3 needs the hidden relabel of every changed answer (" + str(len(changed)) + "): none worse, none harmful.")
+    for one in changed:
+        lines.append("   " + one)
+    return lines
+
+
+def dry_check(act, rule_set, rows):
+    # Rebuilds every prompt with the experiment's rules, no Gemini; the sections sent must equal the baseline's
+    import pipeline
+    import prompting
+    baseline = load_answers(SETS[act]["answers"])
+    system = pipeline.load_pipeline(MODE, config.LLM_MODEL_NAME, dry_run=True, act_filter=act, rule_set=rule_set)
+    rules = prompting.rules_for(act, rule_set)
+    same = 0
+    for row in rows:
+        key = row_key(row)
+        output = system.answer_question(row["question"], MODE, config.TOP_K, dry_run=True)
+        if output["retrieved"] == baseline[key]["retrieved"] and output["prompt_words"] == baseline[key]["prompt_words"]:
+            same = same + 1
+        else:
+            print("DIFF", key, "| the sections or prompt differ from the baseline run")
+    print("DRY RUN | " + SETS[act]["name"] + " | rules: " + rule_set + " (" + str(len(rules.split())) + " words of rules)"
+          + " | prompts identical to the baseline run (sections and words): " + str(same) + " of " + str(len(rows)))
+    print("A real run would make", len(still_to_run(rows, load_answers(answers_path_for(act, rule_set)))), "Gemini calls.")
+
+
 def main(arguments):
-    usage = "Usage: python src/blind_half_a.py check | run | rescore   (or: check constitution | run constitution)"
-    if len(arguments) not in [1, 2] or arguments[0] not in ["check", "run", "rescore"]:
+    usage = ("Usage: python src/blind_half_a.py check | run | rescore | dry | compare [constitution] [rules=NAME]"
+             "   (dry and compare need rules=; compare covers both laws)")
+    words = []
+    rule_set = None
+    for argument in arguments:
+        if argument.startswith("rules="):
+            rule_set = argument.split("=", 1)[1]
+        else:
+            words.append(argument)
+    if len(words) not in [1, 2] or words[0] not in ["check", "run", "rescore", "dry", "compare"]:
         raise SystemExit(usage)
+    if len(words) == 2 and (words[1] != "constitution" or words[0] in ["rescore", "compare"]):
+        raise SystemExit(usage)
+    if words[0] in ["dry", "compare"] and rule_set is None:
+        raise SystemExit(usage)
+    if words[0] == "rescore" and rule_set is not None:
+        raise SystemExit(usage)
+    if rule_set is not None:
+        import prompting
+        if rule_set not in prompting.RULE_SETS:
+            raise SystemExit("Unknown rule set: " + rule_set)
+    arguments = words
     act = ACT
     if len(arguments) == 2:
-        if arguments[1] != "constitution" or arguments[0] == "rescore":
-            raise SystemExit(usage)
         act = "constitution"
+    if words[0] == "compare":
+        sets = []
+        for one_act in ["labour", "constitution"]:
+            rows_one = load_labels(SETS[one_act]["labels"])
+            before = load_answers(SETS[one_act]["answers"])
+            after = load_answers(answers_path_for(one_act, rule_set))
+            if len(after) != len(rows_one) or len(before) != len(rows_one):
+                raise SystemExit(SETS[one_act]["name"] + ": the runs are not complete (" + str(len(before)) + " and "
+                                 + str(len(after)) + " of " + str(len(rows_one)) + ").")
+            sets.append((SETS[one_act]["name"], rows_one, before, after))
+        for line in compare_lines(sets):
+            print(line)
+        return
     labels_path = SETS[act]["labels"]
-    answers_path = SETS[act]["answers"]
+    answers_path = answers_path_for(act, rule_set)
     rows = load_labels(labels_path)
     pieces, vectors, section_by_key = corpus.load_act_data(act)
     if arguments[0] == "rescore":
         rescore(section_by_key)
+        return
+    run_name = SETS[act]["name"]
+    if rule_set is not None:
+        run_name = run_name + ", rules=" + rule_set
+    if arguments[0] == "dry":
+        dry_check(act, rule_set, rows)
         return
     problems = blind_weight_check.check_labels(rows, section_by_key, act)
     if len(problems) > 0:
@@ -358,9 +480,9 @@ def main(arguments):
         return
 
     if len(todo) == 0:
-        print(SETS[act]["name"] + " has already been run once (" + str(len(answers)) + " answers in " + answers_path + ").")
+        print(run_name + " has already been run once (" + str(len(answers)) + " answers in " + answers_path + ").")
         print("It is never run again. Saved results:")
-        for line in summary_lines(rows, answers, SETS[act]["name"]):
+        for line in summary_lines(rows, answers, run_name):
             print(line)
         return
     if git_output(["status", "--porcelain", labels_path]) != "":
@@ -369,14 +491,14 @@ def main(arguments):
     # Loaded only for a real run, so "check" never needs the models or the key
     import pipeline
     import time_retrieval
-    print("The one run of " + SETS[act]["name"] + ":", len(todo), "Gemini calls (" + str(len(answers)) + " already answered). Cache off.")
-    system = pipeline.load_pipeline(MODE, config.LLM_MODEL_NAME, use_cache=False, act_filter=act,
+    print("The one run of " + run_name + ":", len(todo), "Gemini calls (" + str(len(answers)) + " already answered). Cache off.")
+    system = pipeline.load_pipeline(MODE, config.LLM_MODEL_NAME, use_cache=False, act_filter=act, rule_set=rule_set,
                                     timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
                                     timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
     system.warm_up(MODE, config.TOP_K)
     run_questions(system, todo, answers, answers_path, run_info(system, act), print, time_retrieval.power_state, act)
     print("")
-    for line in summary_lines(rows, answers, SETS[act]["name"]):
+    for line in summary_lines(rows, answers, run_name):
         print(line)
 
 

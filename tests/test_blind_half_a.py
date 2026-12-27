@@ -189,3 +189,56 @@ def test_constitution_set_saves_constitution_keys_and_rescore_stays_labour_only(
             assert False, "should have stopped"
         except SystemExit as stop:
             assert "Usage" in str(stop)
+
+
+def test_experiment_answers_go_to_their_own_file():
+    assert half_a.answers_path_for("labour", None) == half_a.ANSWERS_PATH
+    assert half_a.answers_path_for("labour", "partial").endswith("answers_half_a_partial.json")
+    assert half_a.answers_path_for("constitution", "partial").endswith("answers_constitution_blind_partial.json")
+
+
+def test_compare_applies_a1_a2_and_lists_changed_answers():
+    rows = rows_with_questions()
+    before = {}
+    after = {}
+    for key, answer, retrieved in [("A:1", REFUSAL, ["45"]), ("B:4", "Overtime [Section 29].", ["29", "31"]),
+                                   ("C:2", REFUSAL, ["4"])]:
+        before[key] = {"answer": answer, "retrieved": retrieved, "type": "", "gold": "", "act_filter": "labour"}
+    for row in rows:
+        before[half_a.row_key(row)]["type"] = row["type"]
+        before[half_a.row_key(row)]["gold"] = row["gold_sections"]
+        after[half_a.row_key(row)] = dict(before[half_a.row_key(row)])
+    after["A:1"]["answer"] = "Paid leave [Section 45]. The sections do not cover pay."
+    after["B:4"]["answer"] = "Overtime [Section 29] and its limit [Section 31]."
+    lines = half_a.compare_lines([("Made-up set", rows, before, after)])
+    text = "\n".join(lines)
+    assert "| Wrongly refused | 1 ['A:1'] | 0 [] |" in text
+    assert "A1 wrong refusals on the answerable practice questions: 1 -> 0 (needs 15 or fewer): PASS" in text
+    assert "A2 questions the law does not answer, refused: 1 of 1 (needs all): PASS" in text
+    assert "   A:1 (refused -> 45)" in lines
+    assert "   B:4 (29 -> 29, 31)" in lines
+    assert "Made-up question" not in text and "Paid leave" not in text
+
+
+def test_compare_fails_a2_when_a_no_answer_question_is_answered():
+    rows = rows_with_questions()
+    before = {}
+    for row in rows:
+        before[half_a.row_key(row)] = {"answer": REFUSAL, "retrieved": [], "type": row["type"],
+                                       "gold": row["gold_sections"], "act_filter": "labour"}
+    after = {}
+    for key in before:
+        after[key] = dict(before[key])
+    after["C:2"]["answer"] = "Yes [Section 4]."
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)]))
+    assert "A2 questions the law does not answer, refused: 0 of 1 (needs all): FAIL" in text
+
+
+def test_experiment_arguments_are_strict():
+    for arguments in [["dry"], ["compare"], ["compare", "constitution", "rules=partial"], ["rescore", "rules=partial"],
+                      ["run", "rules=nonsense"], ["run", "labour", "rules=partial"]]:
+        try:
+            half_a.main(arguments)
+            assert False, "should have stopped: " + str(arguments)
+        except SystemExit as stop:
+            assert "Usage" in str(stop) or "Unknown rule set" in str(stop)
