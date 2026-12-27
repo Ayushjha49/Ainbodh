@@ -1898,3 +1898,52 @@ For labels already used in a decision, the tool only allowed adding the kind, so
 **Interview version:**
 After reverting the overfitted weight I re-ran the Constitution end to end: one question went from answered to refused, exactly the one the weight had fixed, and nothing else changed in outcome.
 That is what a free retrieval check predicted, which is why I trust retrieval checks to decide which Gemini runs are worth paying for.
+
+## Step 49: The blind Labour Half A run (27 Dec 2026)
+
+**What:** the one run of the current system on the 19 blind Labour Half A questions (`python src/blind_half_a.py run`, run by Ayush; 19 Gemini calls; labels committed first in 5a1fbbc; code at that commit, no uncommitted changes; weight 1, standard rules, cache off, plugged in, Low Power Mode off). Half B stays sealed. **Nothing in the system is changed because of these results.**
+
+**Labels (Ayush, by reading the law):** all 19 answerable, 6 single and 13 multi; kinds general 9, personal 7, practical 3.
+
+| Labour Act, end to end | Dev set (126 q, 101 answerable, Stage 3 run) | Blind Half A (19, all answerable) |
+|---|---|---|
+| Gold in pile | 0.970 | **0.500** |
+| Gold cited | 0.970 | **0.351** |
+| MRR | 0.791 | **0.537** |
+| Wrongly refused | 2 (83, 94) | **8**: B:2, B:11, B:14, C:1, C:2, C:6, D:11, D:21 |
+| Needs a human look | – | 7: A:3, A:13, B:9, B:12, D:9, D:13, D:19 |
+| Latency p50 / p95 | 3.0 s / 6.2 s | 2.9 s / 6.2 s |
+
+By kind, gold in pile: general 0.481, personal 0.405, practical 0.778.
+
+**The slip, before the run:** while building the tools (Step 46), the text of two Half A questions (writer A lines 1 and 3) was printed by mistake. Nothing was tuned on them; both were answered (A:1 fully cited; A:3 cited one of its two golds).
+
+**Where did the gold rank? (free check, `src/blind_gold_ranks.py all`, numbers only; the rebuilt 10 sections equal the saved run for all 19)**
+
+| Wrongly refused | Gold sections (fused rank; "-" in rerank = not among the 50 reranker candidates) | Diagnosis |
+|---|---|---|
+| B:11 (single) | 38: fast 18, rerank 10, fused 15 | search near miss |
+| B:14 (single) | 35: fast 86, not a candidate | search miss |
+| C:1 (multi, 5 golds) | best is 163 at fused 23; 95, 98, 100 at fast 74-168 | search miss |
+| C:2 (multi, 2) | 11 at fast 39, 25 at fast 63, neither a candidate | search miss |
+| B:2 (multi, 3) | 52 and 53 at fused 1 and 2 (sent); 163 at 11 | refused with 2 of 3 golds sent |
+| C:6 (multi, 3) | 178 at 9 (sent); 37, 180 not candidates | refused with 1 of 3 sent |
+| D:11 (multi, 3) | 163 at 4 (sent); 6, 162 not candidates | refused with 1 of 3 sent |
+| D:21 (multi, 6) | 131 at 1 (sent); 133-137, 165 at fast 28-123 | refused with 1 of 6 sent |
+
+So 4 are pure search misses and 4 are refusals with some gold present. Two of the "needs a look" answers also miss golds the same way: B:9 answered citing Section 27 with none of its 5 golds in the 10 (best fused 11), D:13 cited 141 but not 148 (fast 43).
+
+**What it means:**
+- The dev set is far easier than real questions. Real writers ask multi-part, situation-based questions (13 of 19 multi, against 8 of 101 on the dev set) whose answers spread over several sections, and use words the Act does not use: many golds rank below 50 in the fast search, so the reranker never sees them.
+- Partial piles lead to refusals: the prompt asks the model to refuse when the sections do not answer the question, and with only part of the answer present it often refuses instead of answering in part. That is safe, but unhelpful for multi-part questions.
+- Some golds may be too generous: golds at fast rank 100+ and 5-6-section golds may be "related" rather than "needed". This is checked by re-reading the law, not by changing the system (next).
+
+**What happens next (no system change):** Ayush re-checks all 19 golds by reading the law (frozen labels stay the headline; any corrected number is reported beside it, with every change listed), then hand-labels the answers. Fixes to try later belong to the dev set: multi-part dev questions written in users' words, and an experiment on "answer the part you can" in the prompt; the blind halves are never used to tune.
+
+**Lessons:**
+- A run that was never tuned on its questions is the only honest measure: the dev set's 0.97 became 0.50.
+- Rank checks without the LLM separate "the search never found it" from "the model refused with it in front of it"; the two need different fixes.
+
+**Interview version:**
+On 19 blind questions written by other people, the right sections reached the model only half the time, against 97% on my dev set, and the model refused 8 of 19.
+A free rank check split the refusals evenly into search misses and refusals with part of the answer present, so the next work is multi-part retrieval and answering in part, tested on new dev questions, never on the blind ones.

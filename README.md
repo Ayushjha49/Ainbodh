@@ -6,7 +6,7 @@
 
 Built from scratch in plain Python (no RAG framework), with a FastAPI backend and a React page. Every design choice below was measured.
 
-> **Status: development-set numbers; blind evaluation in progress.** Every number below is measured on development sets that were also used for tuning, unless it says "blind". The first blind result (Constitution retrieval) is much lower than the dev set: Recall@10 **0.736** vs 0.906 (see [Blind check](#blind-check-the-dev-set-flatters-the-system)). The **Labour Act** numbers are the main results. The **Constitution** was added later: its numbers come from a separate dev set and are a work in progress; only 15 of its answers are hand-labelled (a small sample). Final numbers will come from a blind set (see [Evaluation data](#evaluation-data)).
+> **Status: development-set numbers; blind evaluation in progress.** Every number below is measured on development sets that were also used for tuning, unless it says "blind". The first blind results are much lower than the dev set: Constitution retrieval Recall@10 **0.736** vs 0.906 (see [Blind check](#blind-check-the-dev-set-flatters-the-system)), and on 19 blind Labour questions the right section reached the model for **0.50** of gold sections vs 0.97 on the dev set (see [Blind check: Labour Act](#blind-check-labour-act-half-a-19-questions-run-once)). The **Labour Act** numbers are the main results. The **Constitution** was added later: its numbers come from a separate dev set and are a work in progress; only 15 of its answers are hand-labelled (a small sample). Final numbers will come from a blind set (see [Evaluation data](#evaluation-data)).
 
 ## Results at a glance: Labour Act
 
@@ -19,6 +19,23 @@ Built from scratch in plain Python (no RAG framework), with a FastAPI backend an
 | Answerable questions wrongly refused | 2 of 75 |
 | Latency per question, p50 / p95 | **3.0 s / 6.2 s** in the Stage 3 run (126 questions, laptop plugged in, Low Power Mode off): under the 10 s p95 target on this laptop. The earlier Stage 2 run gave 6.2 s / 11.8 s (100 questions, same laptop, power state not recorded). |
 | Cost per 1,000 questions | $0.88 at the published paid price (runs on the free tier today) |
+
+### Blind check: Labour Act, Half A (19 questions, run once)
+
+19 of the 38 blind Labour questions, written by people who never saw the law or the system, were run once through the current system. The other 19 (Half B) stay sealed for the final evaluation. Nothing was changed because of these results.
+
+| Labour Act, end to end | Dev set (126 questions, 101 answerable) | **Blind Half A (19, all answerable)** |
+|---|---|---|
+| Right section among the 10 sent (gold in pile) | 0.970 | **0.500** |
+| Right section cited in the answer | 0.970 | **0.351** |
+| MRR | 0.791 | **0.537** |
+| Answerable questions wrongly refused | 2 of 101 | **8 of 19** |
+| Latency p50 / p95 | 3.0 s / 6.2 s | 2.9 s / 6.2 s |
+
+- **The dev numbers do not describe real use.** On real questions only half of the needed sections reach the model, and the model refuses 8 of 19.
+- **Where the 8 refusals come from** (gold ranks checked without the LLM): in 4, no gold section reached the 10 sections sent (search misses, one of them just outside at rank 15); in the other 4, at least one gold section was sent but not all of them, and the model refused rather than answer in part.
+- **The mix is harder:** 13 of the 19 are multi-section questions (8% of the dev set's answerable questions), many needing 3 to 6 sections; by question kind, gold in pile was 0.481 for general questions, 0.405 for personal ones and 0.778 for practical ones.
+- **Caveats:** 19 questions is a small sample (one question moves a rate by about 0.05). The answers are not hand-labelled yet, and the gold labels are being re-checked: any change will be reported next to these numbers, never instead of them. The text of 2 of the 19 questions was seen while building the run's tools; nothing was tuned on them.
 
 The Constitution's numbers (dev set, in progress) are in [Constitution](#constitution-dev-set-in-progress).
 
