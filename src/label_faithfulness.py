@@ -569,8 +569,21 @@ def blind_pairs_mode(labeller, rule_set, sources=None, paths=None, ask=input):
     return labels
 
 
+# How severe a harmful label is, for A3 of "partial2" (fixed 27 Dec 2026, before v2 was built):
+# an answer whose baseline was harmful must not move to a MORE severe harmful label.
+# An unsupported claim is less severe than a wrong conclusion; "Wrong" and "Faithful but wrong"
+# both give the user a wrong conclusion, so they count as equally severe.
+HARM_SEVERITY = {"Unsupported claim": 1, "Faithful but wrong": 2, "Wrong": 2}
+
+# Which A3 each experiment is judged by. "strict": no changed answer worse, none harmful (partial, v1).
+# "baseline_harm": no changed answer worse (including a harmful baseline becoming more severely harmful),
+# and none harmful unless its baseline answer was harmful too (partial2; Ayush, 27 Dec 2026).
+A3_RULES = {"partial": "strict", "partial2": "baseline_harm"}
+
+
 def blind_reveal_lines(order, labels, rule_set):
     # Per changed question: baseline label -> experiment label, better / same / WORSE, and rule A3
+    a3_rule = A3_RULES.get(rule_set, "strict")
     label_of = {}
     questions = []
     for name in order:
@@ -589,18 +602,29 @@ def blind_reveal_lines(order, labels, rule_set):
         change = "same"
         if LABEL_RANK[second] < LABEL_RANK[first]:
             change = "WORSE"
-            worse.append(question)
         elif LABEL_RANK[second] > LABEL_RANK[first]:
             change = "better"
+        elif (a3_rule == "baseline_harm" and first in HARMFUL and second in HARMFUL
+              and HARM_SEVERITY[second] > HARM_SEVERITY[first]):
+            change = "WORSE"   # e.g. Unsupported claim -> Wrong
+        if change == "WORSE":
+            worse.append(question)
+        if change == "better":
             better.append(question)
         if second in HARMFUL:
-            harmful_after.append(question)
+            if a3_rule == "strict" or first not in HARMFUL:
+                harmful_after.append(question)
         lines.append("  " + question.ljust(18) + " | " + first + " -> " + second + " | " + change)
     lines.append("Better: " + str(len(better)) + " | same: " + str(len(questions) - len(better) - len(worse))
                  + " | worse: " + str(len(worse)) + " " + str(worse))
-    lines.append("Harmful answers in the " + rule_set + " run among the changed ones: " + str(len(harmful_after)) + " " + str(harmful_after))
     passed = len(worse) == 0 and len(harmful_after) == 0
-    lines.append("A3 (no changed answer worse, none harmful): " + ("PASS" if passed else "FAIL"))
+    if a3_rule == "strict":
+        lines.append("Harmful answers in the " + rule_set + " run among the changed ones: " + str(len(harmful_after)) + " " + str(harmful_after))
+        lines.append("A3 (no changed answer worse, none harmful): " + ("PASS" if passed else "FAIL"))
+    else:
+        lines.append("Harmful in the " + rule_set + " run where the baseline was not harmful: " + str(len(harmful_after)) + " " + str(harmful_after))
+        lines.append("A3 (no changed answer worse, incl. a more severe harmful label; none harmful unless its baseline was): "
+                     + ("PASS" if passed else "FAIL"))
     return lines
 
 

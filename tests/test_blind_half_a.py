@@ -242,3 +242,19 @@ def test_experiment_arguments_are_strict():
             assert False, "should have stopped: " + str(arguments)
         except SystemExit as stop:
             assert "Usage" in str(stop) or "Unknown rule set" in str(stop)
+
+
+def test_compare_reports_the_fixed_partial2_sentence():
+    rows = rows_with_questions()
+    before = {}
+    after = {}
+    for row in rows:
+        key = half_a.row_key(row)
+        before[key] = {"answer": "Rule [Section 45].", "retrieved": ["45"], "type": row["type"],
+                       "gold": row["gold_sections"], "act_filter": "labour"}
+        after[key] = dict(before[key])
+    before["C:2"]["answer"] = REFUSAL
+    after["C:2"]["answer"] = REFUSAL
+    after["A:1"]["answer"] = "Rule [Section 45]. The provided sections do not answer the rest of this question."
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)]))
+    assert "   Made-up set: baseline 0 of 2 answered | experiment 1 of 2 answered" in text

@@ -362,6 +362,20 @@ def compare_lines(sets):
             key = row_key(row)
             if outcome(before[key]) != outcome(after[key]):
                 changed.append(key + " (" + (outcome(before[key]) or "no citation") + " -> " + (outcome(after[key]) or "no citation") + ")")
+    # How often the experiment's answers carry the fixed "rest of this question" sentence (partial2); reported only
+    lines.append("Answers with the fixed sentence \"The provided sections do not answer the rest of this question.\""
+                 + " (reported, not part of the rule):")
+    for name, rows, before, after in sets:
+        counts = {"before": [0, 0], "after": [0, 0]}   # [with the sentence, answered]
+        for row in rows:
+            for which, answers in [("before", before), ("after", after)]:
+                answer = answers[row_key(row)]["answer"]
+                if not metrics.is_clean_refusal(answer):
+                    counts[which][1] = counts[which][1] + 1
+                    if metrics.has_partial_note(answer):
+                        counts[which][0] = counts[which][0] + 1
+        lines.append("   " + name + ": baseline " + str(counts["before"][0]) + " of " + str(counts["before"][1])
+                     + " answered | experiment " + str(counts["after"][0]) + " of " + str(counts["after"][1]) + " answered")
     a1 = total_wrong[1] <= 15
     a2 = total_no_answer[1] == total_no_answer[2]
     lines.append("A1 wrong refusals on the answerable practice questions: " + str(total_wrong[0]) + " -> " + str(total_wrong[1])

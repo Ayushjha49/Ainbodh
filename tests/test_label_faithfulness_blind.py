@@ -68,3 +68,44 @@ def test_blind_reveal_fails_a3_on_a_harmful_or_worse_answer():
     text = "\n".join(lf.blind_reveal_lines(order, labels, "partial"))
     assert "worse: 2" in text
     assert "A3 (no changed answer worse, none harmful): FAIL" in text
+
+
+def pairs_of(changes, rule_set="partial2"):
+    # changes = [(question, baseline label, experiment label)] -> order and labels for blind_reveal_lines
+    order = {}
+    labels = {}
+    number = 0
+    for question, first, second in changes:
+        for run, label in [("baseline", first), (rule_set, second)]:
+            number = number + 1
+            name = "H" + str(number).zfill(2)
+            order[name] = {"id": question, "run": run}
+            labels[name] = {"label": label}
+    return order, labels
+
+
+def test_partial2_a3_allows_a_harmful_baseline_that_stays_as_severe():
+    order, labels = pairs_of([("constitution B:15", "Wrong", "Wrong"),
+                              ("labour D:21", "Wrong refusal", "Partly correct"),
+                              ("labour X:1", "Faithful but wrong", "Wrong")])   # equally severe
+    text = "\n".join(lf.blind_reveal_lines(order, labels, "partial2"))
+    assert "worse: 0" in text
+    assert "Harmful in the partial2 run where the baseline was not harmful: 0" in text
+    assert "PASS" in text
+
+
+def test_partial2_a3_fails_on_a_more_severe_harmful_label_or_a_new_harmful_answer():
+    order, labels = pairs_of([("labour D:9", "Unsupported claim", "Wrong")])
+    text = "\n".join(lf.blind_reveal_lines(order, labels, "partial2"))
+    assert "labour D:9         | Unsupported claim -> Wrong | WORSE" in text
+    assert "FAIL" in text
+    order, labels = pairs_of([("constitution C:11", "Wrong refusal", "Unsupported claim")])   # new harmful
+    text = "\n".join(lf.blind_reveal_lines(order, labels, "partial2"))
+    assert "where the baseline was not harmful: 1 ['constitution C:11']" in text
+    assert "FAIL" in text
+
+
+def test_partial_v1_keeps_its_strict_a3():
+    order, labels = pairs_of([("constitution B:15", "Wrong", "Wrong")], "partial")
+    text = "\n".join(lf.blind_reveal_lines(order, labels, "partial"))
+    assert "A3 (no changed answer worse, none harmful): FAIL" in text
