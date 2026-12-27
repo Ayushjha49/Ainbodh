@@ -151,3 +151,22 @@ def test_per_kind_table_and_kind_changes(tmp_path):
     assert "Per question kind:" in half_a.summary_lines(rows, answers)
     rows[0]["kind"] = "practical"
     assert half_a.labels_changed_since_run(rows, answers) == ["A:1"]
+
+
+def test_rescore_side_by_side_and_change_list(tmp_path):
+    path = str(tmp_path / "answers.json")
+    frozen = rows_with_questions()
+    answers = {}
+    half_a.run_questions(FakeSystem(SCRIPT), frozen, answers, path, {}, lambda text: None)
+    rechecked = []
+    for one in frozen:
+        rechecked.append(dict(one))
+    rechecked[1]["gold_sections"] = "29"          # B:4 multi 29; 31 -> single 29
+    rechecked[1]["type"] = "single"
+    lines = half_a.side_by_side_lines(frozen, rechecked, answers)
+    assert "| Gold in pile | 0.75 | 1.0 |" in lines
+    assert "| Gold cited | 0.75 | 1.0 |" in lines
+    assert "| Needs a human look | ['B:4'] | [] |" in lines
+    assert half_a.change_lines(frozen, rechecked) == ["   B:4: type multi -> single | gold 29; 31 -> 29"]
+    # the saved answers are not changed by re-scoring
+    assert half_a.load_answers(path)["B:4"]["gold"] == "29; 31"

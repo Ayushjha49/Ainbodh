@@ -3,6 +3,9 @@
 # Usage:
 #   python src/blind_half_a.py check   free: only checks that the labels are finished (no models, no Gemini)
 #   python src/blind_half_a.py run     the one real run
+#   python src/blind_half_a.py rescore free: the saved answers scored again with the RE-CHECKED labels
+#                                      (eval/blind/labour_half_a_labels_rechecked.csv), next to the
+#                                      frozen labels. The frozen numbers stay the headline.
 #
 # Rules it enforces:
 # - It refuses to run until every row of eval/blind/labour_half_a_labels.csv is labelled
@@ -208,11 +211,100 @@ def summary_lines(rows, answers):
     return lines
 
 
+def with_labels(rows, answers):
+    # A copy of the saved answers, with type, kind and gold taken from these label rows
+    copied = {}
+    for row in rows:
+        key = row_key(row)
+        item = dict(answers[key])
+        item["type"] = row["type"].strip()
+        item["kind"] = row["kind"].strip()
+        item["gold"] = corpus.gold_text_for_results(row["gold_sections"], ACT, ACT)
+        copied[key] = item
+    return copied
+
+
+def side_by_side_lines(rows_frozen, rows_rechecked, answers):
+    # Frozen vs re-checked scores of the same saved answers. Numbers, writer and line only.
+    columns = []
+    for rows in [rows_frozen, rows_rechecked]:
+        labelled = with_labels(rows, answers)
+        scores = []
+        review = []
+        for row in rows:
+            key = row_key(row)
+            scores.append((key, metrics.score_answer(labelled[key])))
+            if metrics.needs_review(labelled[key]):
+                review.append(key)
+        summary = metrics.summarize_scores(scores)
+        summary["review"] = review
+        columns.append(summary)
+
+    def number(value):
+        return str(round(value, 3))
+
+    lines = ["| Half A (same 19 answers) | Frozen labels (headline) | Re-checked labels |", "|---|---|---|"]
+    lines.append("| Answerable | " + str(columns[0]["answerable"]) + " | " + str(columns[1]["answerable"]) + " |")
+    for name, label in [("in_pile", "Gold in pile"), ("cited", "Gold cited"), ("mrr", "MRR")]:
+        lines.append("| " + label + " | " + number(columns[0][name]) + " | " + number(columns[1][name]) + " |")
+    lines.append("| Wrongly refused | " + str(len(columns[0]["wrong_refusals"])) + " " + str(columns[0]["wrong_refusals"])
+                 + " | " + str(len(columns[1]["wrong_refusals"])) + " " + str(columns[1]["wrong_refusals"]) + " |")
+    lines.append("| Not in the Act, refused | " + str(columns[0]["no_answer_refused"]) + " of " + str(columns[0]["no_answer_total"])
+                 + " | " + str(columns[1]["no_answer_refused"]) + " of " + str(columns[1]["no_answer_total"]) + " |")
+    lines.append("| Needs a human look | " + str(columns[0]["review"]) + " | " + str(columns[1]["review"]) + " |")
+    return lines
+
+
+def change_lines(rows_frozen, rows_rechecked):
+    # What changed, per question: type and gold only (the reason text is not printed)
+    lines = []
+    for frozen_row, row in zip(rows_frozen, rows_rechecked):
+        parts = []
+        if row["type"].strip() != frozen_row["type"].strip():
+            parts.append("type " + frozen_row["type"] + " -> " + row["type"])
+        if row["gold_sections"].strip() != frozen_row["gold_sections"].strip():
+            parts.append("gold " + (frozen_row["gold_sections"] or "(none)") + " -> " + (row["gold_sections"] or "(none)"))
+        if len(parts) > 0:
+            lines.append("   " + row_key(row) + ": " + " | ".join(parts))
+    return lines
+
+
+def rescore(section_by_key):
+    if not os.path.exists(label_blind.RECHECK_PATH):
+        raise SystemExit("No re-checked labels yet: run python src/label_blind.py recheck")
+    rows_frozen = load_labels(LABELS_PATH)
+    rows_rechecked = load_labels(label_blind.RECHECK_PATH)
+    problems = label_blind.recheck_problems(rows_rechecked, rows_frozen)
+    problems = problems + blind_weight_check.check_labels(rows_rechecked, section_by_key, ACT)
+    if len(problems) > 0:
+        print("Re-check not finished:", len(problems), "problem(s).")
+        for problem in problems:
+            print("  ", problem)
+        sys.exit(1)
+    answers = load_answers(ANSWERS_PATH)
+    if len(answers) != len(rows_frozen):
+        raise SystemExit("The Half A run is not complete.")
+    changes = change_lines(rows_frozen, rows_rechecked)
+    print("Labels changed in the re-check:", len(changes), "of", len(rows_frozen))
+    for line in changes:
+        print(line)
+    print("")
+    for line in side_by_side_lines(rows_frozen, rows_rechecked, answers):
+        print(line)
+    print("")
+    print("Per question kind, re-checked labels:")
+    for line in per_kind_lines(rows_rechecked, with_labels(rows_rechecked, answers)):
+        print(line)
+
+
 def main(arguments):
-    if len(arguments) != 1 or arguments[0] not in ["check", "run"]:
-        raise SystemExit("Usage: python src/blind_half_a.py check | run")
+    if len(arguments) != 1 or arguments[0] not in ["check", "run", "rescore"]:
+        raise SystemExit("Usage: python src/blind_half_a.py check | run | rescore")
     rows = load_labels(LABELS_PATH)
     pieces, vectors, section_by_key = corpus.load_act_data(ACT)
+    if arguments[0] == "rescore":
+        rescore(section_by_key)
+        return
     problems = blind_weight_check.check_labels(rows, section_by_key, ACT)
     if len(problems) > 0:
         print("Not ready:", len(problems), "problem(s) in", len(rows), "rows. Finish the labels first.")
