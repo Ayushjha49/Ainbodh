@@ -1,0 +1,268 @@
+{
+  "A:1": {
+    "question": "Will I get maternity leave as a man?",
+    "rewrite": {
+      "query": "Is a male employee entitled to paternity leave benefits under the Labour Act of Nepal?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 180,
+    "output_tokens": 21,
+    "llm_seconds": 0.885,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:3": {
+    "question": "Will I be punished if i broke my work computer?",
+    "rewrite": {
+      "query": "What are the provisions regarding the liability of an employee for causing willful or negligent damage to the employer's property or equipment?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 182,
+    "output_tokens": 30,
+    "llm_seconds": 0.684,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:13": {
+    "question": "How many consecutive days can I take a sick leave for? Can it be more than a year if i don't recover?",
+    "rewrite": {
+      "query": "What is the maximum duration of consecutive sick leave permitted under the Labour Act, and is there a provision for extending such leave beyond one year in the event of prolonged illness?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 197,
+    "output_tokens": 39,
+    "llm_seconds": 0.686,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:14": {
+    "question": "Where should one complain if they are not even receiving the minimum pay?",
+    "rewrite": {
+      "query": "What is the appropriate authority to file a complaint for the failure of an employer to provide the prescribed minimum remuneration to an employee?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 185,
+    "output_tokens": 30,
+    "llm_seconds": 63.695,
+    "wait_seconds": 60.003,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:2": {
+    "question": "My employer didn’t deposited  social security fund into my account so, where can I complain it?",
+    "rewrite": {
+      "query": "What is the appropriate authority to file a complaint against an employer for failing to deposit the mandatory contributions into the Social Security Fund as required under the Labour Act?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 36,
+    "llm_seconds": 1.208,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:3": {
+    "question": "Is it compulsory to do labour audit for big organization ?",
+    "rewrite": {
+      "query": "Is the performance of a labour audit mandatory for an entity or organization classified as a big enterprise under the Labour Act?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 182,
+    "output_tokens": 28,
+    "llm_seconds": 1.064,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:8": {
+    "question": "Can I get Dashain bonus in my probation period?",
+    "rewrite": {
+      "query": "Is an employee engaged in a probationary period entitled to receive festival expenses under the Labour Act?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 182,
+    "output_tokens": 23,
+    "llm_seconds": 1.037,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:9": {
+    "question": "My company bound to do agreement of 2 years of doing job there is it legal ?",
+    "rewrite": {
+      "query": "Is a fixed-term employment contract for a duration of two years legally enforceable under the Labour Act?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 189,
+    "output_tokens": 25,
+    "llm_seconds": 0.69,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:11": {
+    "question": "How many months of advance can I get it from my company as per law ?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the eligibility and maximum limit for obtaining an advance payment of salary from an employer under the Labour Act?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 187,
+    "output_tokens": 31,
+    "llm_seconds": 0.715,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:12": {
+    "question": "My company did not want to paid minimum wages in my probation period can I complai it ?",
+    "rewrite": {
+      "query": "Does an employee during the probationary period have a legal right to receive the prescribed minimum remuneration, and what are the procedures for filing a complaint regarding the non-payment of such wages by the employer?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 190,
+    "output_tokens": 44,
+    "llm_seconds": 0.812,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:14": {
+    "question": "Is it compulsory to open salary account for getting salary in Nepal",
+    "rewrite": {
+      "query": "Is it mandatory for an employer to provide remuneration to an employee through a bank account under the Labour Act of Nepal?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 183,
+    "output_tokens": 28,
+    "llm_seconds": 1.197,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "C:1": {
+    "question": "How enforceability of labour law is accounted?",
+    "rewrite": {
+      "query": "What are the legal provisions concerning the implementation and enforcement of the Labour Act by the relevant government authorities?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 180,
+    "output_tokens": 25,
+    "llm_seconds": 0.939,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "C:2": {
+    "question": "Is employee being made aware of his/her rights before he/she joins any company in nepal?",
+    "rewrite": {
+      "query": "Is the employer legally obligated to provide information regarding terms and conditions of employment, including rights and duties, to a worker prior to the commencement of the employment relationship under the Labour Act?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 41,
+    "llm_seconds": 1.151,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "C:6": {
+    "question": "What does the labour act say about bonus provision for employee in nepal in both , private & public sector, and how is it calculated?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the allocation and calculation of bonus for employees engaged in private and public sector enterprises under the Labour Act of Nepal?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 199,
+    "output_tokens": 33,
+    "llm_seconds": 0.695,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "D:9": {
+    "question": "I got injured while working, but my company is refusing to pay for my treatment. Who is responsible for me to pay?",
+    "rewrite": {
+      "query": "What are the employer's obligations regarding medical expenses and compensation for an employee who has sustained an employment-related injury during the course of their work?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 196,
+    "output_tokens": 35,
+    "llm_seconds": 0.916,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "D:11": {
+    "question": "My manager treats me differently from other employees and keeps giving me extra work. Can I complain about this?",
+    "rewrite": {
+      "query": "Does an employee have the right to file a complaint regarding discriminatory treatment and the assignment of excessive work duties by an employer?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 29,
+    "llm_seconds": 0.774,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "D:13": {
+    "question": "If I want to quit my job tomorrow, can i leave without company stopping me?",
+    "rewrite": {
+      "query": "What are the legal requirements and notice periods for a worker to unilaterally terminate an employment contract under the Labour Act?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 188,
+    "output_tokens": 27,
+    "llm_seconds": 0.828,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "D:19": {
+    "question": "What happens if a company suddenly shuts down without paying its employees?",
+    "rewrite": {
+      "query": "What are the legal obligations and entitlements regarding remuneration and compensation for employees in the event of the permanent closure of an enterprise?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 184,
+    "output_tokens": 29,
+    "llm_seconds": 0.734,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "D:21": {
+    "question": "My colleague and I had a serious argument at work. Can the company fire both of us for that?",
+    "rewrite": {
+      "query": "Does the participation of two employees in a serious workplace dispute constitute a ground for the employer to initiate the process of dismissal for misconduct under the Labor Act?",
+      "readable": true
+    },
+    "rules": "1b729bbb838b",
+    "input_tokens": 192,
+    "output_tokens": 35,
+    "llm_seconds": 0.815,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  }
+}

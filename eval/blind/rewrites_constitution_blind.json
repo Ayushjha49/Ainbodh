@@ -1,0 +1,520 @@
+{
+  "A:6": {
+    "question": "What do I need to form a political party?",
+    "rewrite": {
+      "query": "What are the legal requirements and procedures for the registration and formation of a political organization as provided by the Constitution of Nepal?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 29,
+    "llm_seconds": 1.113,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:7": {
+    "question": "Can I have a citizenship of another country along with a Nepali citizenship?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the status of Nepali citizenship in the event that a citizen of Nepal acquires the citizenship of a foreign country?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 32,
+    "llm_seconds": 62.063,
+    "wait_seconds": 60.005,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:8": {
+    "question": "Whats the role of election commission except for conducting elections?",
+    "rewrite": {
+      "query": "What are the functions, duties, and powers of the Election Commission of Nepal beyond the conduct of elections, including those related to the preparation of electoral rolls and the supervision, direction, and control of the electoral process?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 48,
+    "llm_seconds": 0.823,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:9": {
+    "question": "Can I file a case without retaining an attorney?",
+    "rewrite": {
+      "query": "Does the Constitution of Nepal guarantee the right of an individual to represent themselves in legal proceedings without the assistance of a legal practitioner?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 30,
+    "llm_seconds": 116.148,
+    "wait_seconds": 60.001,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:10": {
+    "question": "What incidents are considered emergencies? Are small flood emergencies?",
+    "rewrite": {
+      "query": "What circumstances constitute a declaration of a state of emergency under the Constitution of Nepal, and does the occurrence of localized flooding meet the threshold of a natural calamity requiring such a declaration?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 40,
+    "llm_seconds": 0.723,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:11": {
+    "question": "Are man and woman equal according to the constitution? If yes, then why?",
+    "rewrite": {
+      "query": "What are the constitutional provisions regarding the right to equality and the prohibition of discrimination based on gender between men and women?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 28,
+    "llm_seconds": 0.96,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:12": {
+    "question": "What does provincial government even do?",
+    "rewrite": {
+      "query": "What are the powers and functions assigned to the provincial level of government within the federal structure as outlined in the distribution of state power?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 183,
+    "output_tokens": 31,
+    "llm_seconds": 0.754,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:15": {
+    "question": "What is the role of general people in making laws?",
+    "rewrite": {
+      "query": "What provisions exist within the Constitution for the public to participate in the legislative process or exercise the right to submit petitions to the Federal Parliament?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 32,
+    "llm_seconds": 0.714,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:16": {
+    "question": "Does freedom of speech allow racial slurs?",
+    "rewrite": {
+      "query": "To what extent is the right to freedom of opinion and expression restricted by prohibitions against acts that jeopardize harmonious relations among the federal units or incite racial discrimination and untouchability under the Constitution of Nepal?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 185,
+    "output_tokens": 43,
+    "llm_seconds": 71.028,
+    "wait_seconds": 60.009,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:18": {
+    "question": "How are people made alert in the case of emergencies?",
+    "rewrite": {
+      "query": "What are the provisions regarding the declaration of a state of emergency and the procedures for informing the public and the relevant authorities during such occurrences under the Constitution of Nepal?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 187,
+    "output_tokens": 37,
+    "llm_seconds": 0.676,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:19": {
+    "question": "What parts of the constitution did you find lacking?",
+    "rewrite": {
+      "query": "Identify the provisions or aspects of the Constitution of Nepal, including its First and Second Amendments, that are considered insufficient or require further legislative refinement.",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 33,
+    "llm_seconds": 0.734,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "A:20": {
+    "question": "Who will be the next president if the current one dies?",
+    "rewrite": {
+      "query": "In the event of a vacancy in the office of the President of Nepal resulting from death, which constitutional officer is empowered to assume the duties of the President?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 188,
+    "output_tokens": 36,
+    "llm_seconds": 0.839,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:13": {
+    "question": "I have a citizenship of Nepal and can I apply for aadhar card in india to do job in india ?",
+    "rewrite": {
+      "query": "Does the Constitution of Nepal provide for the retention or loss of Nepali citizenship upon the acquisition of citizenship or identity documentation of a foreign state for the purpose of employment?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 198,
+    "output_tokens": 37,
+    "llm_seconds": 0.789,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:15": {
+    "question": "My father works in india a long time ago still he didn’t take citizenship of Nepal can I get apply citizenship in Nepal ?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the acquisition of citizenship by descent for an individual whose father has resided in a foreign country and has not acquired Nepali citizenship?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 202,
+    "output_tokens": 35,
+    "llm_seconds": 0.683,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:16": {
+    "question": "I want to many with foreign give can she get citizenship of Nepal ?",
+    "rewrite": {
+      "query": "What are the legal provisions regarding the acquisition of naturalized citizenship for a foreign woman who is married to a citizen of Nepal?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 190,
+    "output_tokens": 30,
+    "llm_seconds": 0.649,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:17": {
+    "question": "What was the rules to provide citizenship to the orphan in Nepal?",
+    "rewrite": {
+      "query": "What are the legal provisions and requirements for the acquisition of citizenship by descent for a person whose father and mother are both unidentified?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 30,
+    "llm_seconds": 0.855,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:18": {
+    "question": "Indian vehicle had done accident in Nepal how can I get compulsory from them?",
+    "rewrite": {
+      "query": "What are the legal provisions for seeking compulsory compensation from a foreign-registered vehicle involved in a motor vehicle accident within the territory of Nepal?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 32,
+    "llm_seconds": 0.742,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-28"
+  },
+  "B:19": {
+    "question": "My landlord didn’t want to provide room due to I came from dalit caste can I complain it?",
+    "rewrite": {
+      "query": "What are the legal remedies available under the Constitution of Nepal for a person who has been denied access to or use of a private residence on the basis of caste-based discrimination or untouchability?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 198,
+    "output_tokens": 43,
+    "llm_seconds": 180.912,
+    "wait_seconds": 60.001,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "B:20": {
+    "question": "If a girl born in dalit family but married upper caste then she can apply in loksewa from dalit quota ?",
+    "rewrite": {
+      "query": "Whether an individual born into the Dalit community, who has subsequently entered into a matrimonial union with a person belonging to a non-Dalit caste, remains eligible to claim reservation benefits under the Dalit quota for the purpose of recruitment into the civil service.",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 201,
+    "output_tokens": 54,
+    "llm_seconds": 0.772,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "C:7": {
+    "question": "How is racial descrimination handled by the constitution?",
+    "rewrite": {
+      "query": "What are the constitutional provisions regarding the right against untouchability and discrimination based on caste, race, community, or origin?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 186,
+    "output_tokens": 29,
+    "llm_seconds": 0.687,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "C:8": {
+    "question": "What does one needs to do get a foreign employment labour permit to work abroad?",
+    "rewrite": {
+      "query": "What are the legal requirements and procedures prescribed for a Nepali citizen to obtain a labour permit for the purpose of seeking foreign employment?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 30,
+    "llm_seconds": 0.705,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "C:9": {
+    "question": "What are the restrictions on a rights/obligations as a minor compared to adult as per constitution of nepal?",
+    "rewrite": {
+      "query": "What are the constitutional provisions and legal limitations regarding the exercise of fundamental rights and the imposition of duties for persons who have not attained the age of majority compared to adults?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 199,
+    "output_tokens": 38,
+    "llm_seconds": 1.213,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "C:10": {
+    "question": "Who is a country governed when there is national crisis, emergency?",
+    "rewrite": {
+      "query": "What are the provisions regarding the declaration of a state of emergency and the executive powers exercised by the Government of Nepal during such a period of grave emergency arising from war, external aggression, or economic crisis?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 45,
+    "llm_seconds": 0.819,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "C:11": {
+    "question": "Is there any provision which talks about how a government can be dissolved, if it's underperforming?",
+    "rewrite": {
+      "query": "What are the constitutional provisions governing the resignation, removal, or dissolution of the Council of Ministers based on a motion of no-confidence or failure to command a majority in the House of Representatives?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 197,
+    "output_tokens": 43,
+    "llm_seconds": 28.103,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "C:12": {
+    "question": "What are rights/reservations of someone who is a disabled, and how is it different from a normal person?",
+    "rewrite": {
+      "query": "What are the fundamental rights and the right to social justice regarding persons with disabilities under the Constitution of Nepal, and what are the specific protective provisions provided to them as a vulnerable group compared to other citizens?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 199,
+    "output_tokens": 45,
+    "llm_seconds": 0.705,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "C:13": {
+    "question": "Does the constitution of nepal defines the set of punishment for someone who has committed felony?",
+    "rewrite": {
+      "query": "Does the Constitution of Nepal provide for the specification of penalties or punishments for individuals convicted of criminal offenses or felonies?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 27,
+    "llm_seconds": 0.805,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "C:15": {
+    "question": "What happens to your rights, citizenship once you receive a permanent residency of another country?",
+    "rewrite": {
+      "query": "What are the legal consequences regarding the status of Nepalese citizenship and the enjoyment of fundamental rights for a person who has acquired the permanent residency of a foreign country?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 193,
+    "output_tokens": 37,
+    "llm_seconds": 38.458,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:23": {
+    "question": "If I was born and raised in Nepal but my parents are foreigners, can I become a Nepali citizen?",
+    "rewrite": {
+      "query": "What are the constitutional provisions regarding the acquisition of citizenship by birth for a person born in Nepal to parents who are foreign nationals?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 197,
+    "output_tokens": 30,
+    "llm_seconds": 0.675,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:25": {
+    "question": "Can I get into trouble for posting something negative about the government on Facebook?",
+    "rewrite": {
+      "query": "What are the legal limitations regarding the exercise of the fundamental right to freedom of opinion and expression through electronic media, specifically concerning acts that may undermine the sovereignty, territorial integrity, or harmonious relations of the Federal Democratic Republic of Nepal?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 191,
+    "output_tokens": 50,
+    "llm_seconds": 0.896,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:27": {
+    "question": "Why do we have three levels of government in Nepal? Wouldn't one government be easier?",
+    "rewrite": {
+      "query": "What are the constitutional provisions regarding the state structure of Nepal and the exercise of state power through the federal, provincial, and local levels of government?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 195,
+    "output_tokens": 34,
+    "llm_seconds": 0.686,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:29": {
+    "question": "If I see a government employee asking for a bribe, can I report them without opening my identity?",
+    "rewrite": {
+      "query": "What are the legal provisions concerning the protection of the identity of an individual who reports an act of corruption or bribery by a public official?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 196,
+    "output_tokens": 32,
+    "llm_seconds": 0.814,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:31": {
+    "question": "Can the government take away someone's land or house without asking them first?",
+    "rewrite": {
+      "query": "Under what circumstances may the State exercise its power of compulsory acquisition of private property, and what are the legal requirements regarding compensation for the deprivation of such property rights?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 37,
+    "llm_seconds": 0.786,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:33": {
+    "question": "If I cannot afford a lawyer, does that mean I cannot fight my case in court?",
+    "rewrite": {
+      "query": "What are the constitutional provisions regarding the right to free legal aid for an indigent person who is unable to afford counsel during judicial proceedings?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 32,
+    "llm_seconds": 0.671,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:35": {
+    "question": "Why can politicians change laws when ordinary people don't get to vote on every law?",
+    "rewrite": {
+      "query": "What is the constitutional basis for the exercise of legislative power by the Federal Parliament, and does the Constitution of Nepal provide for direct democratic participation by citizens in the enactment of federal laws?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 194,
+    "output_tokens": 41,
+    "llm_seconds": 0.743,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:37": {
+    "question": "If a hospital refuses to admit a dying patient because their family is poor, is that allowed?",
+    "rewrite": {
+      "query": "Does the refusal of emergency medical treatment by a health institution based on the economic status of a patient constitute a violation of the fundamental right to access basic health services and emergency medical treatment under the Constitution of Nepal?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 195,
+    "output_tokens": 46,
+    "llm_seconds": 0.743,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:39": {
+    "question": "Can the government stop people from protesting if they are unhappy with a new law?",
+    "rewrite": {
+      "query": "Under what circumstances may the state impose reasonable restrictions on the fundamental right of citizens to assemble peaceably and without arms in opposition to legislative acts?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 192,
+    "output_tokens": 33,
+    "llm_seconds": 0.714,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  },
+  "D:41": {
+    "question": "Can politician ammend the law without any public support on that ?",
+    "rewrite": {
+      "query": "What is the procedure for the amendment of the Constitution of Nepal, and does the legislative process require public participation or consent for the alteration of constitutional provisions?",
+      "readable": true
+    },
+    "rules": "565e715e36e9",
+    "input_tokens": 189,
+    "output_tokens": 35,
+    "llm_seconds": 0.861,
+    "wait_seconds": 0.0,
+    "git_commit": "a15b23b",
+    "date": "2026-12-29"
+  }
+}
