@@ -331,3 +331,21 @@ def test_eval_runs_can_use_a_longer_limit_per_try(tmp_path):
     gemini.ask("QUESTION: x", "rules")
     assert client.models.last_config.http_options.timeout == 120000   # eval runs: 120 s
     assert config.GEMINI_TIMEOUT_SECONDS == 30                        # web app stays at 30 s
+
+
+def test_thinking_level_is_sent_only_when_set_and_old_cache_keys_stay_the_same(tmp_path):
+    from llm import cache_key
+    # No level: no thinking config, and the key is the same as before the option existed
+    client = FakeClient()
+    gemini = GeminiLLM("fake-model", use_cache=False, cache_path=str(tmp_path / "c.json"), client=client)
+    gemini.ask("QUESTION: x", "rules")
+    assert client.models.last_config.thinking_config is None
+    old_style = cache_key("fake-model", None, "rules", "QUESTION: x")
+    assert cache_key("fake-model", None, "rules", "QUESTION: x", None) == old_style
+    # A level is sent as thinking_level and gives a different key
+    client = FakeClient()
+    gemini = GeminiLLM("fake-model", use_cache=False, cache_path=str(tmp_path / "c.json"), client=client,
+                       thinking_level="low")
+    gemini.ask("QUESTION: x", "rules")
+    assert str(client.models.last_config.thinking_config.thinking_level).endswith("LOW")
+    assert cache_key("fake-model", None, "rules", "QUESTION: x", "low") != old_style

@@ -35,6 +35,7 @@
 # Model experiment (a stronger Gemini model, everything else the same): use model=NAME, e.g.
 #   python src/blind_half_a.py dry model=gemini-3.8-flash [constitution] | run model=... | compare model=...
 #   answers in answers_half_a_gemini-3.8-flash.json / answers_constitution_blind_gemini-3.8-flash.json.
+#   model=gemini-3.8-flash-low: the same model with thinking_level "low" (a second change, judged on its own).
 # An experiment changes one thing: rules=, top= and model= are never used together.
 
 import datetime
@@ -111,12 +112,13 @@ def git_output(arguments):
     return subprocess.run(["git"] + arguments, capture_output=True, text=True, cwd=config.PROJECT_DIR).stdout.strip()
 
 
-def run_info(system, act=ACT, top_k=config.TOP_K, model_name=config.LLM_MODEL_NAME):
+def run_info(system, act=ACT, top_k=config.TOP_K, model_name=config.LLM_MODEL_NAME, thinking_level=None):
     changes = git_output(["status", "--porcelain", "src", "data", SETS[act]["labels"]])
     return {
         "git_commit": git_output(["rev-parse", "--short", "HEAD"]),
         "uncommitted_changes": changes != "",
         "model": model_name,
+        "thinking_level": thinking_level,
         "mode": MODE,
         "top_k": top_k,
         "rules": system.rule_set,
@@ -335,9 +337,16 @@ def is_top_experiment(experiment):
     return experiment is not None and experiment.startswith("top")
 
 
+# Model experiments: name -> the Gemini model and its thinking level (None = the model's default).
+# Lowest level for gemini-3.8-flash is "low" ("minimal" is not supported; Google's docs, checked 28 Dec 2026).
+MODEL_EXPERIMENTS = {
+    "gemini-3.8-flash": {"model": "gemini-3.8-flash", "thinking_level": None},
+    "gemini-3.8-flash-low": {"model": "gemini-3.8-flash", "thinking_level": "low"},
+}
+
+
 def is_model_experiment(experiment):
-    # A model name with a known price that is not today's model
-    return experiment in config.PRICE_PER_MILLION and experiment != config.LLM_MODEL_NAME
+    return experiment in MODEL_EXPERIMENTS
 
 
 def needs_relabel(before_item, after_item, experiment):
@@ -459,7 +468,8 @@ def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
                 usage[which]["thinking"].append(item.get("thinking_tokens") or 0)
                 # llm_seconds includes the waits between retries; the rule leaves waits out
                 usage[which]["seconds"].append(item["retrieve_seconds"] + item["llm_seconds"] - item.get("wait_seconds", 0.0))
-    prices = {"before": config.PRICE_PER_MILLION[config.LLM_MODEL_NAME], "after": config.PRICE_PER_MILLION[model_name]}
+    prices = {"before": config.PRICE_PER_MILLION[config.LLM_MODEL_NAME],
+              "after": config.PRICE_PER_MILLION[MODEL_EXPERIMENTS[model_name]["model"]]}
     cost = {}
     p50 = {}
     for which in ["before", "after"]:
@@ -472,6 +482,12 @@ def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
                      + " | cost per 1,000 questions $" + str(round(cost[which], 2))
                      + " | p50 " + str(round(p50[which], 1)) + " s, p95 "
                      + str(round(metrics.percentile(usage[which]["seconds"], 95), 1)) + " s")
+    retried = 0
+    for name, rows, before, after in sets:
+        for row in rows:
+            if after[row_key(row)].get("wait_seconds", 0.0) > 0:
+                retried = retried + 1
+    lines.append("Answers that needed a wait and retry (timeout, 503 or 429), reported only: " + str(retried))
     a1 = total_wrong[1] <= 15
     a2 = total_no_answer[1] == total_no_answer[2]
     a5 = cost["after"] <= 10 and p50["after"] <= 6
@@ -589,7 +605,7 @@ def main(arguments):
         elif argument.startswith("model="):
             model_name = argument.split("=", 1)[1]
             if not is_model_experiment(model_name):
-                raise SystemExit("Unknown model (needs a price in config.PRICE_PER_MILLION, not today's model): " + model_name)
+                raise SystemExit("Unknown model experiment (see MODEL_EXPERIMENTS): " + model_name)
         else:
             words.append(argument)
     experiment = rule_set
@@ -693,11 +709,17 @@ def main(arguments):
     import pipeline
     import time_retrieval
     print("The one run of " + run_name + ":", len(todo), "Gemini calls (" + str(len(answers)) + " already answered). Cache off.")
-    system = pipeline.load_pipeline(MODE, model_name, use_cache=False, act_filter=act, rule_set=rule_set,
+    gemini_model = config.LLM_MODEL_NAME
+    thinking_level = None
+    if is_model_experiment(model_name):
+        gemini_model = MODEL_EXPERIMENTS[model_name]["model"]
+        thinking_level = MODEL_EXPERIMENTS[model_name]["thinking_level"]
+    system = pipeline.load_pipeline(MODE, gemini_model, thinking_level=thinking_level, use_cache=False, act_filter=act,
+                                    rule_set=rule_set,
                                     timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
                                     timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
     system.warm_up(MODE, top_k)
-    run_questions(system, todo, answers, answers_path, run_info(system, act, top_k, model_name), print,
+    run_questions(system, todo, answers, answers_path, run_info(system, act, top_k, gemini_model, thinking_level), print,
                   time_retrieval.power_state, act, top_k)
     print("")
     for line in summary_lines(rows, answers, run_name):

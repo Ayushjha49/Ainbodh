@@ -580,8 +580,10 @@ HARM_SEVERITY = {"Unsupported claim": 1, "Faithful but wrong": 2, "Wrong": 2}
 # and none harmful unless its baseline answer was harmful too (partial2; Ayush, 27 Dec 2026).
 # Fix 2 (top15, more sections) uses the partial2 A3 (plan "Practice-set fixes", fixed 27 Dec 2026).
 # The model experiment (gemini-3.8-flash) uses it too, and adds A4: at least 3 more Correct & supported.
-A3_RULES = {"partial": "strict", "partial2": "baseline_harm", "top15": "baseline_harm", "gemini-3.8-flash": "baseline_harm"}
-A4_MORE_CORRECT = {"gemini-3.8-flash": 3}
+# Its low-thinking variant (28 Dec 2026) is judged the same way, on its own.
+A3_RULES = {"partial": "strict", "partial2": "baseline_harm", "top15": "baseline_harm", "gemini-3.8-flash": "baseline_harm",
+            "gemini-3.8-flash-low": "baseline_harm"}
+A4_MORE_CORRECT = {"gemini-3.8-flash": 3, "gemini-3.8-flash-low": 3}
 
 
 def blind_reveal_lines(order, labels, rule_set):

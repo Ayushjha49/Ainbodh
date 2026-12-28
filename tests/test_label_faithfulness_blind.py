@@ -130,3 +130,8 @@ def test_model_experiment_needs_three_more_correct_and_uses_the_partial2_a3():
     # A4 is only for the model experiment
     order, labels = pairs_of(changes, "partial2")
     assert "A4" not in "\n".join(lf.blind_reveal_lines(order, labels, "partial2"))
+
+
+def test_low_thinking_variant_uses_the_same_a3_and_a4():
+    assert lf.A3_RULES["gemini-3.8-flash-low"] == "baseline_harm"
+    assert lf.A4_MORE_CORRECT["gemini-3.8-flash-low"] == 3

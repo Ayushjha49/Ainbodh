@@ -374,3 +374,15 @@ def test_model_rule_relabels_every_question_either_run_answered_and_checks_cost(
         after[key]["thinking_tokens"] = 600
     text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "gemini-3.8-flash"))
     assert "A5 cost at most $10 per 1,000 questions and p50 at most 6 s: FAIL" in text
+
+
+def test_low_thinking_variant_is_its_own_experiment_with_the_same_price():
+    assert half_a.is_model_experiment("gemini-3.8-flash-low")
+    assert half_a.MODEL_EXPERIMENTS["gemini-3.8-flash-low"] == {"model": "gemini-3.8-flash", "thinking_level": "low"}
+    assert half_a.MODEL_EXPERIMENTS["gemini-3.8-flash"]["thinking_level"] is None
+    assert half_a.answers_path_for("constitution", "gemini-3.8-flash-low").endswith(
+        "answers_constitution_blind_gemini-3.8-flash-low.json")
+    rows, before, after = model_runs()
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "gemini-3.8-flash-low"))
+    assert "cost per 1,000 questions $9.75" in text   # priced as gemini-3.8-flash
+    assert "Answers that needed a wait and retry (timeout, 503 or 429), reported only: 0" in text

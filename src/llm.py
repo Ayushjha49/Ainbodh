@@ -90,9 +90,12 @@ def call_with_backoff(call, waits=config.RETRY_WAITS_SECONDS, sleep=time.sleep,
                 raise error
 
 
-def cache_key(model_name, temperature, system_instruction, prompt):
+def cache_key(model_name, temperature, system_instruction, prompt, thinking_level=None):
     # temperature None = Gemini's default (what every run so far used)
+    # thinking_level None = the model's default; only a set level is added, so older keys stay the same
     text = model_name + "\n----\ntemperature=" + str(temperature)
+    if thinking_level is not None:
+        text = text + "\n----\nthinking_level=" + thinking_level
     text = text + "\n----\n" + system_instruction + "\n----\n" + prompt
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -100,8 +103,12 @@ def cache_key(model_name, temperature, system_instruction, prompt):
 class GeminiLLM:
     def __init__(self, model_name=config.LLM_MODEL_NAME, temperature=None, use_cache=True,
                  cache_path=config.LLM_CACHE_PATH, client=None, waits=config.RETRY_WAITS_SECONDS,
-                 sleep=time.sleep, timeout_seconds=config.GEMINI_TIMEOUT_SECONDS, timeout_waits=None):
+                 sleep=time.sleep, timeout_seconds=config.GEMINI_TIMEOUT_SECONDS, timeout_waits=None,
+                 thinking_level=None):
         self.model_name = model_name
+        # None = the model's default thinking. "low" etc. for models that take a thinking level
+        # (gemini-3.8-flash: low, medium, high; default medium; Google's thinking docs, checked 28 Dec 2026)
+        self.thinking_level = thinking_level
         self.timeout_seconds = timeout_seconds
         self.timeout_waits = timeout_waits   # None = web app (one quick retry); a list = eval runs
         self.temperature = temperature
@@ -123,7 +130,7 @@ class GeminiLLM:
         # Returns {"text", "input_tokens", "output_tokens", "thinking_tokens", "llm_seconds",
         #          "wait_seconds", "from_cache"}. llm_seconds includes wait_seconds.
         # Thinking tokens are billed as output tokens.
-        key = cache_key(self.model_name, self.temperature, system_instruction, prompt)
+        key = cache_key(self.model_name, self.temperature, system_instruction, prompt, self.thinking_level)
         if self.use_cache and key in self.cache:
             saved = self.cache[key]
             return {
@@ -138,12 +145,16 @@ class GeminiLLM:
 
         def one_call():
             from google.genai import types
+            thinking_config = None
+            if self.thinking_level is not None:
+                thinking_config = types.ThinkingConfig(thinking_level=self.thinking_level)
             return self.client.models.generate_content(
                 model=self.model_name,
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
                     temperature=self.temperature,
+                    thinking_config=thinking_config,
                     # The client wants milliseconds. Not part of the cache key: it cannot change the answer.
                     http_options=types.HttpOptions(timeout=int(self.timeout_seconds * 1000)),
                 ),
@@ -178,6 +189,7 @@ class GeminiLLM:
             self.cache[key] = {
                 "model": self.model_name,
                 "temperature": self.temperature,
+                "thinking_level": self.thinking_level,
                 "text": text,
                 "input_tokens": input_tokens,
                 "output_tokens": output_tokens,
