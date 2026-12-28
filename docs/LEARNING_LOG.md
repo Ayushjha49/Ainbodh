@@ -2236,3 +2236,17 @@ The cause was one clause that forced a "this part is not covered" sentence: the 
 **Built:** `llm.GeminiLLM(thinking_level=...)` sends a thinking config only when a level is set (the cache key gains the level only then, so every older key is unchanged; tested); `load_pipeline(thinking_level=...)`; experiment `model=gemini-3.8-flash-low` in `blind_half_a.py` (model and level recorded in each run; priced as gemini-3.8-flash; `compare` also reports answers that needed a wait and retry). `blindpairs` / `blindreveal` judge it with the same A3 and A4. **Dry check:** prompts identical to the first runs on 19 of 19 and 37 of 37; 56 calls; no file written. 253 tests pass.
 
 **Stop condition made exact (Ayush, 28 Dec 2026):** one failed day is enough, because the default-thinking run already failed on two days. A day fails when the runner gives up on its own (the 6th timeout in a row on one question, or its 503 waits run out) before both practice sets are done. Then no retry on a later day: we log that 3.8 Flash is not usable on our free tier for now and go to fix 3 on flash-lite.
+
+## Step 63: gemini-3.8-flash is not usable on our free tier for now (28 Dec 2026)
+
+**What happened:** the low-thinking run failed on its first day. Labour gave up at writer A line 1 (504 DEADLINE_EXCEEDED after repeated timeouts and 503s); Constitution gave up at writer A line 6 (503 "This model is currently experiencing high demand"). 0 of 56 answered, so no answer file was written.
+
+**By the stop rule (one failed day): 3.8 Flash, with medium (default) and low thinking, is not usable on our free tier for now.** Neither variant gives a result: the default-thinking run stopped at 3 of 19 Labour answers on two days, the low one at 0. The default run's partial file (`answers_half_a_gemini-3.8-flash.json`, 3 answers) stays out of the results and out of git. The code for both variants stays, so the experiment can be run unchanged if free-tier capacity improves or a paid tier is used.
+
+**What we learned:** a model is only an option if we can actually call it. On the free tier a new, popular model can be overloaded for days, and the failure is not ours to fix. That is also a deployment lesson: the app's model must be one whose free-tier capacity we have measured.
+
+**Bug found by Ayush:** the Constitution run started even though the Labour run had given up, because the runner exited with status 0 after a failure, so `&&` did not stop the next command. Fixed below.
+
+**Next (Ayush):** fix 3, the Labour `careful` prompt on flash-lite, with the option (a) rule.
+
+**Interview version:** "I tried a stronger model, but on the free tier it timed out or was 'busy' for three days, and I'd fixed a one-failed-day stop rule beforehand. So I recorded it as not usable for now, not as worse, and moved on."
