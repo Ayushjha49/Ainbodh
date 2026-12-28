@@ -342,6 +342,15 @@ Reported, without a threshold: answer words, output tokens, cost per 1,000 quest
 
 **Not in this experiment:** the Constitution. Row 59 came from the Constitution's own rules (option B), so a Labour change cannot fix it. If `careful` wins, its winning sentences are ported to the Constitution rules as a separate experiment later, with the same design (Ayush, 26 Dec).
 
+**Fix 3: `careful` restated for the practice set — fixed 28 Dec 2026 (Ayush), before it is built.**
+- *Change (one):* Labour filter only, flash-lite. Rule 4 of `RULES` ("Keep the answer short and in plain English.") is replaced by the draft above, now the final text, word for word: "4. Say only what the cited section says. Do not add people, offices, conditions or exceptions that it does not name, and keep each condition with the thing it applies to in the section. When you use a sub-section, also give its conditions, provisos ("Provided that ...") and exceptions, and its time limits, each with its citation. If another sub-section of the same section answers part of the question, include it too. Keep the answer in plain English, and leave out sub-sections that do not bear on the question." Rules 1, 2, 3 and 5 stay byte for byte; `RULES` stays the default.
+- *Stage A, Labour Half A practice set (19 calls), baseline = the first run (`answers_half_a`).* `careful` passes only if ALL hold:
+  - A1. In a hidden relabel of **every question where either run answered** (clean refusals by code), careful has **at least 2 more Correct & supported** than the baseline (2 of 11 today). Not +1: identical text got different labels in 2 of 3 cases in v1 (log Step 55).
+  - A2. No answer worse (LABEL_RANK, and a harmful baseline must not move to a more severe harmful label: Unsupported claim < Wrong = Faithful but wrong), and **none newly harmful**.
+  - A3. Wrong refusals **8 or fewer**, and gold cited **not below 0.351**.
+- *Stage B (126 calls), only if A passes:* the rule fixed on 26 Dec above, as written (the 16-question hidden relabel; cited at least 0.970; 25 / 25 refused; wrongly refused no more than the baseline's).
+- *Reported, not part of the rule:* answer words, output tokens, cost per 1,000 questions.
+
 ### Practice-set fixes — ranked 27 Dec 2026 (after the Constitution practice run); NOT built
 
 **Where the 19 wrong refusals on the practice set come from** (Labour 8 + Constitution 11; gold sent with the current 10 sections):
@@ -736,3 +745,4 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-28 | **Low-thinking variant built and dry-checked.** Docs: 3.8 Flash uses `thinking_level` (low / medium / high, default medium, lowest low, no off). `model=gemini-3.8-flash-low`; 56 of 56 prompts identical to the first runs; Stage A = 56 calls. |
 | 2026-12-28 | **Low-thinking stop condition made exact (Ayush):** one failed day is enough (the runner gives up on its own before both sets finish); no retry on a later day. |
 | 2026-12-28 | **Low-thinking run failed on day one (0 of 56: Labour gave up at A:1 on 504 after timeouts and 503s, Constitution at A:6 on 503 high demand). By the stop rule: 3.8 Flash (medium and low thinking) is not usable on our free tier for now.** No result for either variant; the 3-answer partial file stays out of results and git; the code stays. Runner exit-status bug (a failed run exited 0, so `&&` went on) fixed. Next: fix 3 (`careful`) on flash-lite. Log Step 63. |
+| 2026-12-28 | **Fix 3 (`careful`) restated for the practice set and fixed before building (Ayush):** Labour only, flash-lite, rule 4 replaced by the final text; Stage A 19 calls (A1 at least 2 more Correct & supported in a hidden relabel of every answered question, A2 none worse or newly harmful, A3 wrong refusals 8 or fewer and cited at least 0.351); Stage B = the 26 Dec rule. Log Step 64. |

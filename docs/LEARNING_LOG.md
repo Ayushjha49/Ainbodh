@@ -2250,3 +2250,13 @@ The cause was one clause that forced a "this part is not covered" sentence: the 
 **Next (Ayush):** fix 3, the Labour `careful` prompt on flash-lite, with the option (a) rule.
 
 **Interview version:** "I tried a stronger model, but on the free tier it timed out or was 'busy' for three days, and I'd fixed a one-failed-day stop rule beforehand. So I recorded it as not usable for now, not as worse, and moved on."
+
+## Step 64: Fix 3, the Labour "careful" prompt, restated for the practice set (28 Dec 2026)
+
+**Why now:** the stronger model could not be called (Step 63), so we test the other way to make the model read better: tell it exactly how to read. On the Constitution a similar rule (option B) raised Correct & supported from 2 to 8 of 15 (Step 32). On the Labour practice set 8 of 11 answers are partly correct.
+
+**The change (one):** Labour rule 4 only. "Keep the answer short" becomes "say only what the section says, keep each condition with its noun, give provisos, exceptions and time limits, include other sub-sections of the same section that answer part of the question". The draft from 26 Dec is now the final text, word for word.
+
+**The rule (in the plan):** Stage A on the 19 Labour practice questions: at least 2 more Correct & supported in a hidden relabel of every answered question; none worse or newly harmful; wrong refusals 8 or fewer and cited at least 0.351. Then Stage B, the 26 Dec dev rule (126 calls).
+
+**Limit to keep in mind:** 19 questions and the measured label noise make this a small test; +2 is the smallest gain above that noise.
