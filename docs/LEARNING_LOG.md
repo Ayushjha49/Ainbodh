@@ -2313,3 +2313,20 @@ Since 27 Dec the 56 real-language questions (37 Constitution + 19 Labour Half A)
 
 **R1 Stage 1 built:** `src/practice_retrieval.py` (`rewrite [constitution]` = one rewrite call per practice question, cache off, saved after each, exit status 1 if it stops; `check rewrite` = free pile check per law on the practice and dev sets, rules R1.1 and R1.2, rewrite cost and latency). Prints writer, line and numbers only. 263 tests pass. Free part already known: the practice pile with the question alone reproduces the first runs (Labour 0.500); Labour dev pile with the saved dev rewrites 0.970 -> 0.990 (gains rows 83 and 120, loses none).
 Constitution, free part: practice pile with the question alone 0.736 (reproduces the first run); dev pile with the saved dev rewrites 0.949 -> 0.972 (gains rows 7 and 54, loses none). So R1.2 passes for both laws before any practice call; R1.1 needs the 56 practice rewrites.
+
+## Step 68: R1 Stage 1 passed; Stage 2 reuses the measured rewrites (29 Dec 2026)
+
+**Stage 1 result (Ayush ran the 56 rewrite calls and the free check):**
+
+| | Question alone | Question + rewrite | Needed |
+|---|---|---|---|
+| Labour practice pile | 0.500 | **0.637** | at least 0.60 |
+| Constitution practice pile | 0.736 | **0.853** | at least 0.80 |
+| Labour dev pile | 0.970 | 0.990 | drop at most 0.02 |
+| Constitution dev pile | 0.949 | 0.972 | drop at most 0.02 |
+
+No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved the real gap.
+
+**Stage 2 changed before the run (Ayush):** the answers reuse the saved Stage 1 rewrites, so they use exactly the searches we measured, and no rewrite call is repeated (56 answer calls, not 112). The price: Stage 2 is no longer a second sample of the rewrite, which Step 44 showed can change from run to run. That check now happens in Stage 3, which uses fresh rewrites on the dev sets. A4 counts the Stage 1 rewrite call with each answer.
+
+**For Stage 8:** in the live app the rewrite call needs a short timeout of its own, and on a timeout or error the app falls back to the original question, so a hung rewrite never costs the user an answer.
