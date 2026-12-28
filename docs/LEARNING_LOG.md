@@ -2196,3 +2196,29 @@ The cause was one clause that forced a "this part is not covered" sentence: the 
 **Also noted for the data-collection plan (8.8):** on the free tier Google states that content is used to improve its products. The privacy note must say so, or collection must run on a paid tier.
 
 **Built (after the rule was committed):** `blind_half_a.py ... model=gemini-3.8-flash` (never with `rules=` or `top=`), answers in `answers_half_a_gemini-3.8-flash.json` / `answers_constitution_blind_gemini-3.8-flash.json`, the model recorded in each run; `compare model=...` prints A1, A2, A5 (tokens incl. thinking, cost at 2027 prices, p50 / p95) and the questions for the relabel; `blindpairs` / `blindreveal` with the model name relabel every question where either run answered and print A4 (Correct & supported, needs 3 more). The 2027 price is in `config.PRICE_PER_MILLION`. **Dry check:** prompts identical to the first runs on 19 of 19 and 37 of 37; 56 calls; no file written. Earlier `compare` results unchanged. 250 tests pass.
+
+## Step 61: The gemini-3.8-flash run stalls: server overload, and thinking is too costly for A5 (28 Dec 2026)
+
+**What happened:** the Stage A run saved 3 of 19 Labour answers on 27 Dec, then kept hitting 120 s timeouts and "server busy" (503) on 28 Dec; Ayush stopped it. The 3 saved answers were checked without new calls.
+
+| Answer | Gemini time | Of which waiting between retries | Time spent in tries | Thinking tokens | Output tokens | flash-lite, same prompt |
+|---|---|---|---|---|---|---|
+| A:1 | 1,088 s | 600 s | 488 s (about 4 timed-out tries, then success) | 527 | 113 | 1.0 s |
+| A:3 | 61 s | 0 s | 61 s (one try) | 624 | 138 | 1.7 s |
+| A:13 | 103 s | 60 s | 43 s | 1,308 | 196 | 1.4 s |
+
+**Diagnosis: mostly server overload, not thinking.**
+- The 503 errors are the server saying it is busy.
+- Time does not follow the amount of thinking: A:13 thought twice as much as A:3 (1,308 vs 624 tokens) and finished faster (43 s vs 61 s).
+- A:3 produced about 760 tokens in 61 s in one try, about 12 tokens per second, far too slow for thinking alone to explain it.
+- Thinking does add time, but seconds, not minutes. Three answers on two days are too few to be sure.
+
+**What it means for A5:**
+- **Latency:** the 3 answers took 43-488 s without waits, so A5's p50 of 6 s would fail by a wide margin unless the servers recover.
+- **Cost (independent of overload):** on average 820 thinking tokens per answer, billed as output at $7.50 per 1M from 2027. With the practice prompts' sizes that is about $12.6 (Labour) and $13.9 (Constitution) per 1,000 questions, above A5's $10, even if every call were fast. Without thinking the same answers would cost about $4.8.
+
+**Bug found and fixed (63620c4):** A5's p50 in `compare` added `llm_seconds`, which already includes the waits between retries; the rule leaves waits out. Fixed before any result was read; test added.
+
+**What we learned:** a stronger model's default "thinking" is a hidden cost: here it is about 6 times the visible answer length. Free-tier capacity for a new model is also not guaranteed, which is a deployment risk on its own.
+
+**Interview version:** "When I tried a stronger model, calls timed out. The logs showed the time did not follow the thinking tokens, so it was server overload. But even a fast run would have failed my cost limit, because thinking tokens are billed as output."
