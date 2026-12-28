@@ -2310,3 +2310,5 @@ Since 27 Dec the 56 real-language questions (37 Constitution + 19 Labour Half A)
 **Why a second sample is built in:** Step 44 showed rewrites change from run to run. R1's Stage 2 makes fresh rewrites and must clear the same pile thresholds again.
 
 **Stage 8 plan updated:** free hosts first, compared with Hugging Face PRO (Docker Spaces now need a paid plan); free Gemini tier at launch; data collection built but switched off.
+
+**R1 Stage 1 built:** `src/practice_retrieval.py` (`rewrite [constitution]` = one rewrite call per practice question, cache off, saved after each, exit status 1 if it stops; `check rewrite` = free pile check per law on the practice and dev sets, rules R1.1 and R1.2, rewrite cost and latency). Prints writer, line and numbers only. 263 tests pass. Free part already known: the practice pile with the question alone reproduces the first runs (Labour 0.500); Labour dev pile with the saved dev rewrites 0.970 -> 0.990 (gains rows 83 and 120, loses none).
