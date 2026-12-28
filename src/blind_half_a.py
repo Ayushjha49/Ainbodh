@@ -37,6 +37,10 @@
 #   answers in answers_half_a_gemini-3.8-flash.json / answers_constitution_blind_gemini-3.8-flash.json.
 #   model=gemini-3.8-flash-low: the same model with thinking_level "low" (a second change, judged on its own).
 # Fix 3 (rule fixed 28 Dec 2026): rules=careful, Labour only (dry / run / compare rules=careful).
+# R1 Stage 2 (query rewrite, plan "Retrieval experiments"; 29 Dec 2026): rewrite=saved, both laws.
+#   The question and its SAVED Stage 1 rewrite (eval/blind/rewrites_*.json, practice_retrieval.py) are
+#   searched and fused (pipeline mode "rewrite"); no rewrite call is made here.
+#   dry / run / compare rewrite=saved; answers in answers_half_a_rewrite.json / answers_constitution_blind_rewrite.json.
 # An experiment changes one thing: rules=, top= and model= are never used together.
 
 import datetime
@@ -55,6 +59,27 @@ LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "labour_half_a_labels.csv")
 ANSWERS_PATH = os.path.join(config.EVAL_DIR, "blind", "answers_half_a.json")
 ACT = "labour"
 MODE = "rrf"
+# The saved Stage 1 rewrites of the practice questions (written by practice_retrieval.py)
+PRACTICE_REWRITES = {
+    "labour": os.path.join(config.EVAL_DIR, "blind", "rewrites_half_a.json"),
+    "constitution": os.path.join(config.EVAL_DIR, "blind", "rewrites_constitution_blind.json"),
+}
+# R1.1 thresholds, checked again on the answer run's own piles (R1.A0)
+REWRITE_PILE_NEEDED = {"labour": 0.60, "constitution": 0.80}
+
+
+def load_practice_rewrites(act, rows):
+    # {row key: saved rewrite record}; every row must have one
+    rewrites = {}
+    if os.path.exists(PRACTICE_REWRITES[act]):
+        with open(PRACTICE_REWRITES[act], "r", encoding="utf-8") as f:
+            rewrites = json.load(f)
+    for row in rows:
+        key = row_key(row)
+        if key not in rewrites or rewrites[key]["question"] != row["question"]:
+            raise SystemExit("No saved rewrite for writer " + row["writer"] + " line " + row["line"]
+                             + ": run python src/practice_retrieval.py rewrite first.")
+    return rewrites
 # The question sets this script can run: labels file, answers file, the law, a name for the output
 SETS = {
     "labour": {"labels": LABELS_PATH, "answers": ANSWERS_PATH, "name": "Blind Labour Half A"},
@@ -130,14 +155,19 @@ def run_info(system, act=ACT, top_k=config.TOP_K, model_name=config.LLM_MODEL_NA
     }
 
 
-def run_questions(system, todo, answers, path, run, say, power_state=None, act=ACT, top_k=config.TOP_K):
+def run_questions(system, todo, answers, path, run, say, power_state=None, act=ACT, top_k=config.TOP_K, rewrites=None):
+    # rewrites = the saved Stage 1 rewrites (R1 Stage 2): each question is searched with its rewrite too
     # Answers each row in todo, saving after each one. Stops at the first failure.
     # Returns how many were answered in this call.
     answered = 0
     for row in todo:
         key = row_key(row)
         try:
-            output = system.answer_question(row["question"], MODE, top_k)
+            if rewrites is None:
+                output = system.answer_question(row["question"], MODE, top_k)
+            else:
+                output = system.answer_question(row["question"], "rewrite", top_k,
+                                                rewrite_query=rewrites[key]["rewrite"]["query"])
         except Exception as error:
             say("")
             say("Stopped at writer " + row["writer"] + " line " + row["line"] + " because the LLM call failed:")
@@ -166,6 +196,12 @@ def run_questions(system, todo, answers, path, run, say, power_state=None, act=A
             "from_cache": output["from_cache"],
             "run": run,
         }
+        if rewrites is not None:
+            # The saved rewrite call this answer used (made in Stage 1); A4 adds its tokens and time
+            saved = rewrites[key]
+            item["rewrite"] = {"query": saved["rewrite"]["query"], "input_tokens": saved["input_tokens"],
+                               "output_tokens": saved["output_tokens"], "llm_seconds": saved["llm_seconds"],
+                               "wait_seconds": saved["wait_seconds"]}
         if power_state is not None:
             item["power"] = power_state()
         answers[key] = item
@@ -448,6 +484,8 @@ def compare_lines(sets, experiment="partial"):
         return lines + model_rule_lines(sets, experiment, total_wrong, total_no_answer, changed)
     if experiment == "careful":
         return lines + careful_rule_lines(sets, total_wrong, changed)
+    if experiment == "rewrite":
+        return lines + rewrite_rule_lines(sets, total_wrong, total_no_answer, changed)
     # How often the experiment's answers carry the fixed "rest of this question" sentence (partial2); reported only
     lines.append("Answers with the fixed sentence \"The provided sections do not answer the rest of this question.\""
                  + " (reported, not part of the rule):")
@@ -525,6 +563,59 @@ def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
     return lines
 
 
+def rewrite_rule_lines(sets, total_wrong, total_no_answer, changed):
+    # R1 Stage 2 (rule fixed 28 Dec 2026, changed by Ayush 29 Dec to reuse the saved rewrites):
+    # A0 piles, A1 net gain, A2 refusals, A4 cost and p50 with the rewrite call, and the changed answers for A3
+    lines = []
+    a0 = True
+    more = []
+    fewer = []
+    inputs = []
+    outputs = []
+    seconds = []
+    for name, rows, before, after in sets:
+        act = after[row_key(rows[0])]["act_filter"]
+        scores = []
+        for row in rows:
+            key = row_key(row)
+            scores.append((key, metrics.score_answer(after[key])))
+            item = after[key]
+            rewrite = item["rewrite"]
+            inputs.append((item["input_tokens"] or 0) + (rewrite["input_tokens"] or 0))
+            outputs.append((item["output_tokens"] or 0) + (rewrite["output_tokens"] or 0))
+            seconds.append(item["retrieve_seconds"] + item["llm_seconds"] - item.get("wait_seconds", 0.0)
+                           + rewrite["llm_seconds"] - rewrite["wait_seconds"])
+        pile = metrics.summarize_scores(scores)["in_pile"]
+        passed = round(pile, 3) >= REWRITE_PILE_NEEDED[act]
+        a0 = a0 and passed
+        lines.append("A0 " + name + " gold in pile " + str(round(pile, 3)) + " (needs at least "
+                     + str(REWRITE_PILE_NEEDED[act]) + "): " + ("pass" if passed else "fail"))
+        more_one, fewer_one = gold_cited_change(rows, before, after)
+        more = more + more_one
+        fewer = fewer + fewer_one
+    cost = metrics.cost_per_thousand_queries(inputs, outputs, [0] * len(inputs),
+                                             config.PRICE_PER_MILLION[config.LLM_MODEL_NAME])
+    p50 = metrics.percentile(seconds, 50)
+    net = len(more) - len(fewer)
+    a1 = net >= 3 and total_wrong[1] <= total_wrong[0]
+    a2 = total_no_answer[1] == total_no_answer[2]
+    a4 = cost <= 2 and p50 <= 6
+    lines.append("Questions citing more gold: " + str(len(more)) + " " + str(more) + " | citing fewer: " + str(len(fewer)) + " " + str(fewer))
+    lines.append("A1 net gain " + str(net) + " (needs 3 or more) and wrong refusals " + str(total_wrong[0]) + " -> "
+                 + str(total_wrong[1]) + " (needs no rise): " + ("PASS" if a1 else "FAIL"))
+    lines.append("A2 questions the law does not answer, refused: " + str(total_no_answer[1]) + " of " + str(total_no_answer[2])
+                 + " (needs all): " + ("PASS" if a2 else "FAIL"))
+    lines.append("A4 with the rewrite call: cost per 1,000 questions $" + str(round(cost, 2)) + " (needs at most $2) | p50 "
+                 + str(round(p50, 1)) + " s, p95 " + str(round(metrics.percentile(seconds, 95), 1))
+                 + " s (p50 needs at most 6 s; waits left out): " + ("PASS" if a4 else "FAIL"))
+    lines.append("A0 (answer-run piles meet the Stage 1 thresholds): " + ("PASS" if a0 else "FAIL"))
+    lines.append("A3 needs the hidden relabel of every changed answer (" + str(len(changed)) + "): none worse, "
+                 + "none harmful unless its baseline was.")
+    for one in changed:
+        lines.append("   " + one)
+    return lines
+
+
 def careful_rule_lines(sets, total_wrong, changed):
     # A3 of fix 3 (Labour only) and the questions for the hidden relabel (A1, A2); rule fixed 28 Dec 2026
     lines = []
@@ -594,6 +685,30 @@ def top_rule_lines(sets, total_wrong, total_no_answer, changed):
     return lines
 
 
+def dry_check_rewrite(act, rows):
+    # R1 Stage 2 dry run: rebuild every search with the saved rewrite, no Gemini; prints the piles
+    import pipeline
+    rewrites = load_practice_rewrites(act, rows)
+    system = pipeline.load_pipeline("rewrite", config.LLM_MODEL_NAME, dry_run=True, act_filter=act)
+    piles = []
+    changed = 0
+    baseline = load_answers(SETS[act]["answers"])
+    for row in rows:
+        key = row_key(row)
+        output = system.answer_question(row["question"], "rewrite", config.TOP_K, dry_run=True,
+                                        rewrite_query=rewrites[key]["rewrite"]["query"])
+        if output["retrieved"] != baseline[key]["retrieved"]:
+            changed = changed + 1
+        if row["type"].strip() != "not_in_act":
+            groups = metrics.gold_groups(baseline[key]["gold"])
+            piles.append(metrics.group_recall_at_k(groups, output["retrieved"], len(output["retrieved"])))
+    print("DRY RUN | " + SETS[act]["name"] + " | question + saved rewrite | gold in pile "
+          + str(round(metrics.average(piles), 3)) + " | sections sent differ from the first run on " + str(changed)
+          + " of " + str(len(rows)))
+    print("A real run would make", len(still_to_run(rows, load_answers(answers_path_for(act, "rewrite")))),
+          "Gemini calls (answers only; the rewrites are saved).")
+
+
 def dry_check(act, rule_set, rows, top_k=config.TOP_K, model_name=config.LLM_MODEL_NAME):
     # Rebuilds every prompt without Gemini. For a rule set: the sections sent must equal the baseline's.
     # For more sections (top_k > 10): the first 10 must equal the baseline's; prints the gold gained and the words.
@@ -646,12 +761,13 @@ def dry_check(act, rule_set, rows, top_k=config.TOP_K, model_name=config.LLM_MOD
 
 def main(arguments):
     usage = ("Usage: python src/blind_half_a.py check | run | rescore | dry | compare [constitution]"
-             " [rules=NAME | top=15 | model=NAME]   (dry and compare need one of them; compare covers both laws;"
+             " [rules=NAME | top=15 | model=NAME | rewrite=saved]   (dry and compare need one of them; compare covers both laws;"
              " never two of them together)")
     words = []
     rule_set = None
     top_k = config.TOP_K
     model_name = config.LLM_MODEL_NAME
+    use_rewrite = False
     for argument in arguments:
         if argument.startswith("rules="):
             rule_set = argument.split("=", 1)[1]
@@ -660,6 +776,8 @@ def main(arguments):
             if not value.isdigit() or int(value) <= config.TOP_K:
                 raise SystemExit(usage)
             top_k = int(value)
+        elif argument == "rewrite=saved":
+            use_rewrite = True
         elif argument.startswith("model="):
             model_name = argument.split("=", 1)[1]
             if not is_model_experiment(model_name):
@@ -675,6 +793,10 @@ def main(arguments):
         if experiment is not None:
             raise SystemExit(usage)
         experiment = model_name
+    if use_rewrite:
+        if experiment is not None:
+            raise SystemExit(usage)
+        experiment = "rewrite"
     if len(words) not in [1, 2] or words[0] not in ["check", "run", "rescore", "dry", "compare"]:
         raise SystemExit(usage)
     if len(words) == 2 and (words[1] != "constitution" or words[0] in ["rescore", "compare"]):
@@ -720,6 +842,9 @@ def main(arguments):
         run_name = run_name + ", " + str(top_k) + " sections"
     if model_name != config.LLM_MODEL_NAME:
         run_name = run_name + ", model " + model_name
+    if arguments[0] == "dry" and use_rewrite:
+        dry_check_rewrite(act, rows)
+        return
     if arguments[0] == "dry":
         dry_check(act, rule_set, rows, top_k, model_name)
         return
@@ -778,9 +903,17 @@ def main(arguments):
                                     rule_set=rule_set,
                                     timeout_waits=config.EVAL_TIMEOUT_WAITS_SECONDS,
                                     timeout_seconds=config.EVAL_GEMINI_TIMEOUT_SECONDS)
-    system.warm_up(MODE, top_k)
-    run_questions(system, todo, answers, answers_path, run_info(system, act, top_k, gemini_model, thinking_level), print,
-                  time_retrieval.power_state, act, top_k)
+    rewrites = None
+    warm_mode = MODE
+    info = run_info(system, act, top_k, gemini_model, thinking_level)
+    if use_rewrite:
+        rewrites = load_practice_rewrites(act, rows)
+        if git_output(["status", "--porcelain", PRACTICE_REWRITES[act]]) != "":
+            raise SystemExit("Commit " + PRACTICE_REWRITES[act] + " first, so the rewrites are fixed before any answer.")
+        warm_mode = "rewrite"
+        info["search"] = "question + saved Stage 1 rewrite (mode rewrite)"
+    system.warm_up(warm_mode, top_k)
+    run_questions(system, todo, answers, answers_path, info, print, time_retrieval.power_state, act, top_k, rewrites)
     print("")
     for line in summary_lines(rows, answers, run_name):
         print(line)

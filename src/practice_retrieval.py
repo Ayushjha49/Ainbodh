@@ -28,10 +28,7 @@ import metrics
 import prompting
 import rewrite_queries
 
-PRACTICE_REWRITES = {
-    "labour": os.path.join(config.EVAL_DIR, "blind", "rewrites_half_a.json"),
-    "constitution": os.path.join(config.EVAL_DIR, "blind", "rewrites_constitution_blind.json"),
-}
+PRACTICE_REWRITES = blind_half_a.PRACTICE_REWRITES
 # Rule R1.1: practice pile needed per law. R1.2: the dev pile may drop at most this much.
 PILE_NEEDED = {"labour": 0.60, "constitution": 0.80}
 DEV_DROP_ALLOWED = 0.02

@@ -467,3 +467,59 @@ def test_careful_runs_on_labour_only_and_relabels_every_answered_question():
     after["B:4"]["answer"] = REFUSAL
     text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "careful"))
     assert "gold cited 0.25 -> 0.0 (needs at least 0.351): FAIL" in text
+
+
+class FakeRewriteSystem(FakeSystem):
+    # Records the mode and rewrite each question was searched with
+    def answer_question(self, question, mode, top_k, rewrite_query=None):
+        self.seen = getattr(self, "seen", [])
+        self.seen.append((mode, rewrite_query))
+        return FakeSystem.answer_question(self, question, mode, top_k)
+
+
+def test_rewrite_run_uses_the_saved_rewrite_and_keeps_its_cost(tmp_path):
+    rows = rows_with_questions()
+    rewrites = {}
+    for one in rows:
+        rewrites[half_a.row_key(one)] = {"question": one["question"], "rewrite": {"query": "legal words " + one["line"]},
+                                         "input_tokens": 190, "output_tokens": 30, "llm_seconds": 2.0, "wait_seconds": 0.5}
+    system = FakeRewriteSystem(SCRIPT)
+    answers = {}
+    half_a.run_questions(system, rows, answers, str(tmp_path / "a.json"), {}, lambda text: None, rewrites=rewrites)
+    assert system.seen[0] == ("rewrite", "legal words 1")
+    assert answers["A:1"]["rewrite"] == {"query": "legal words 1", "input_tokens": 190, "output_tokens": 30,
+                                         "llm_seconds": 2.0, "wait_seconds": 0.5}
+    assert half_a.answers_path_for("labour", "rewrite").endswith("answers_half_a_rewrite.json")
+
+
+def test_rewrite_rule_lines_a0_a1_a2_a4():
+    rows, before, after = model_runs()
+    for key in after:
+        after[key]["thinking_tokens"] = None
+        after[key]["wait_seconds"] = 0.0
+        after[key]["rewrite"] = {"query": "x", "input_tokens": 200, "output_tokens": 40, "llm_seconds": 1.5, "wait_seconds": 0.5}
+    after["A:1"]["answer"] = "Paid leave [Section 45]."
+    after["A:1"]["retrieved"] = ["45"]
+    after["B:4"]["retrieved"] = ["29", "31"]
+    after["B:4"]["answer"] = "Overtime [Section 29] and its limit [Section 31]."
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "rewrite"))
+    # piles: A:1 1.0, B:4 1.0 -> 1.0 (Labour needs 0.60)
+    assert "A0 Made-up set gold in pile 1.0 (needs at least 0.6): pass" in text
+    assert "A1 net gain 2 (needs 3 or more) and wrong refusals 1 -> 0 (needs no rise): FAIL" in text
+    assert "A2 questions the law does not answer, refused: 1 of 1 (needs all): PASS" in text
+    # per question: (4000 + 200) in, (100 + 40) out -> $0.00105 + $0.00021 = $1.26 per 1,000;
+    # time 1 s retrieve + 4 s answer + 1 s rewrite without its wait = 6 s
+    assert "A4 with the rewrite call: cost per 1,000 questions $1.26 (needs at most $2) | p50 6.0 s" in text
+    assert "(p50 needs at most 6 s; waits left out): PASS" in text
+    assert "   A:1 (refused -> 45)" in text
+
+
+def test_rewrite_needs_its_saved_rewrites(monkeypatch, tmp_path):
+    # a made-up rewrites file, never the real practice one
+    monkeypatch.setattr(half_a, "PRACTICE_REWRITES", {"labour": str(tmp_path / "none.json")})
+    rows = rows_with_questions()
+    try:
+        half_a.load_practice_rewrites("labour", [dict(rows[0], question="A question with no saved rewrite?")])
+        assert False, "should have stopped"
+    except SystemExit as stop:
+        assert "No saved rewrite" in str(stop)

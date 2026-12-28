@@ -148,3 +148,8 @@ def test_careful_needs_two_more_correct_and_names_it_a1():
     text = "\n".join(lf.blind_reveal_lines(order, labels, "careful"))
     assert "A1 Correct & supported: baseline 0 -> careful 2 (needs 2 more): PASS" in text
     assert "where the baseline was not harmful: 0" in text
+
+
+def test_rewrite_uses_the_partial2_a3_and_no_correct_count():
+    assert lf.A3_RULES["rewrite"] == "baseline_harm"
+    assert "rewrite" not in lf.A4_MORE_CORRECT
