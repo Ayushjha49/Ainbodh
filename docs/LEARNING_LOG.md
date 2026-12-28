@@ -2262,3 +2262,41 @@ The cause was one clause that forced a "this part is not covered" sentence: the 
 **Limit to keep in mind:** 19 questions and the measured label noise make this a small test; +2 is the smallest gain above that noise.
 
 **Built (after the rule was committed):** `prompting.RULES_CAREFUL`, rule set `careful` (Labour filter only; frozen by sha256; a test checks it differs from `RULES` in rule 4 only, and that the defaults are unchanged); `eval_answers.py` refuses `careful` on other filters. `blind_half_a.py ... rules=careful` runs on Labour only (refuses `constitution`); `compare rules=careful` prints A3 (wrong refusals, cited) and the reported words, tokens and cost, and lists every question where either run answered for the relabel; `blindpairs` / `blindreveal` with `careful` print A1 (at least 2 more Correct & supported) and A2. **Dry check:** 19 of 19 prompts identical to the first run apart from the rules; 19 calls; no file written. 258 tests pass.
+
+## Step 65: Fix 3 ("careful") failed A3 (28 Dec 2026)
+
+**What:** the one Stage A run of the careful Labour rules on the 19 Labour practice questions (19 calls, flash-lite, Ayush).
+
+| | Baseline | careful | Rule |
+|---|---|---|---|
+| Wrong refusals | 8 | 8 (the same 8) | A3 ≤ 8: pass |
+| Gold cited | 0.351 | **0.333** | A3 ≥ 0.351: **FAIL** |
+| Gold in pile | 0.500 | 0.500 | reported |
+| Answer words / output tokens | 53 / 68 | 62 / 80 | reported |
+| Cost per 1,000 questions | $0.99 | $1.03 | reported |
+
+- The drop is one question: D:9 no longer cites Section 143. D:9's baseline answer was already labelled harmful (Unsupported claim).
+- **By the rule, `careful` fails at A3**; the hidden relabel (A1, A2) is not needed and Stage B is not run. The careful rules stay as an optional rule set; the defaults are unchanged.
+- It did not touch a single wrong refusal, which is what rule 4 predicted: it changes how an answer is written, not whether the model answers.
+
+**Interview version:** "A stricter 'say only what the section says' prompt had worked on the Constitution, but on real Labour questions it changed nothing that mattered and lost one citation, so it stayed optional."
+
+## Step 66: What the practice set taught us (28 Dec 2026)
+
+Since 27 Dec the 56 real-language questions (37 Constitution + 19 Labour Half A) were a practice set, with every fix measured on them under a rule fixed before building.
+
+| Fix | Side | Result |
+|---|---|---|
+| 1 `partial` (answer the part you can) | answer | failed A3: fewer refusals (19 -> 11), but 4 answers worse, 2 newly harmful |
+| 1 v2 `partial2` (fixed sentence) | answer | failed A3: refusals 19 -> 13, 3 worse, 2 newly harmful |
+| 2 `top15` (15 sections) | answer input | failed A1: more gold in the pile, but net one question fewer citing gold |
+| 3 `careful` (Labour rule 4) | answer | failed A3: cited 0.351 -> 0.333, refusals unchanged |
+| `gemini-3.8-flash`, default and low thinking | model | blocked: free tier overloaded (3 of 19, then 0 of 56) |
+
+**What it means:**
+- Four answer-side fixes failed, and the stronger model could not be tested. With flash-lite and the cautious rules, the answer side has little left to give without making some answers worse.
+- **The main gap is retrieval on real users' phrasing.** Gold in pile is only 0.50 on the Labour practice set (dev 0.97) and 0.736 on the Constitution (dev about 0.95). When the right section is not sent, no prompt can fix the answer; and 7 of the 19 wrong refusals had no gold sent at all.
+- Our dev questions do not look like real questions, so tuning on them overfits (weight 2, Step 45). **Fixing retrieval needs real questions**, which is one reason to deploy with opt-in collection (plan 8.8).
+- The sealed Labour Half B stays untouched for the final test.
+
+**Interview version:** "On questions written by real people, four prompt fixes failed under rules I fixed in advance, and the evidence pointed one way: the right law isn't retrieved for real wording half the time. So the next step was to get real questions, with consent, rather than keep tuning on my own."
