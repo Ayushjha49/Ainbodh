@@ -174,6 +174,14 @@ def run_questions(system, todo, answers, path, run, say, power_state=None, act=A
     return answered
 
 
+def exit_status(rows, answers):
+    # 0 when every question has an answer, 1 when the run stopped on a failure with questions left,
+    # so "run ... && run ... constitution" does not start the second run after the first gave up
+    if len(still_to_run(rows, answers)) > 0:
+        return 1
+    return 0
+
+
 def per_kind_lines(rows, answers):
     # A table per question kind, from the saved answers. Numbers only.
     lines = ["| Kind | Questions | Answerable | Gold in pile | Cited | Wrongly refused | Not in the Act, refused |",
@@ -724,6 +732,10 @@ def main(arguments):
     print("")
     for line in summary_lines(rows, answers, run_name):
         print(line)
+    status = exit_status(rows, answers)
+    if status != 0:
+        print("The run stopped before every question was answered (exit status 1).")
+    sys.exit(status)
 
 
 if __name__ == "__main__":

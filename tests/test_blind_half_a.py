@@ -386,3 +386,62 @@ def test_low_thinking_variant_is_its_own_experiment_with_the_same_price():
     text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "gemini-3.8-flash-low"))
     assert "cost per 1,000 questions $9.75" in text   # priced as gemini-3.8-flash
     assert "Answers that needed a wait and retry (timeout, 503 or 429), reported only: 0" in text
+
+
+def test_a_run_that_stops_on_a_failure_exits_with_status_1(tmp_path):
+    # Labour gave up at its first question on 28 Dec and "&&" still started the Constitution run
+    rows = rows_with_questions()
+    path = str(tmp_path / "answers.json")
+    script = dict(SCRIPT)
+    script["Made-up question 1?"] = "FAIL"
+    answers = {}
+    half_a.run_questions(FakeSystem(script), half_a.still_to_run(rows, answers), answers, path, {}, lambda text: None)
+    assert half_a.exit_status(rows, answers) == 1
+    assert half_a.exit_status(rows, {}) == 1   # nothing answered at all is a failure too
+    answers = {}
+    half_a.run_questions(FakeSystem(SCRIPT), half_a.still_to_run(rows, answers), answers, path, {}, lambda text: None)
+    assert half_a.exit_status(rows, answers) == 0
+
+
+class FakeRunSystem(FakeSystem):
+    # What main() needs from a loaded pipeline
+    rule_set = "standard"
+
+    class retriever:
+        rerank_weight = 1.0
+
+    def warm_up(self, mode, top_k):
+        pass
+
+
+def run_main_with_fakes(monkeypatch, tmp_path, script):
+    # main(["run"]) on made-up labels, a fake pipeline and no git, models or Gemini
+    import sys
+    import types
+    labels = str(tmp_path / "labels.csv")
+    half_a.label_blind.save_rows(labels, rows_with_questions(), half_a.label_blind.COLUMNS)
+    sets = {"labour": {"labels": labels, "answers": str(tmp_path / "answers.json"), "name": "Made-up set"}}
+    monkeypatch.setattr(half_a, "SETS", sets)
+    monkeypatch.setattr(half_a, "git_output", lambda arguments: "")
+    monkeypatch.setattr(half_a.corpus, "load_act_data", lambda act: ([], None, {"45": {}, "29": {}, "31": {}}))
+    monkeypatch.setattr(half_a.blind_weight_check, "check_labels", lambda rows, sections, act: [])
+    fake_pipeline = types.ModuleType("pipeline")
+    fake_pipeline.load_pipeline = lambda *arguments, **options: FakeRunSystem(script)
+    fake_timing = types.ModuleType("time_retrieval")
+    fake_timing.power_state = lambda: "test"
+    monkeypatch.setitem(sys.modules, "pipeline", fake_pipeline)
+    monkeypatch.setitem(sys.modules, "time_retrieval", fake_timing)
+    try:
+        half_a.main(["run"])
+    except SystemExit as stop:
+        return stop.code
+    return "no exit"
+
+
+def test_main_exits_1_when_the_run_stops_and_0_when_it_finishes(monkeypatch, tmp_path):
+    script = dict(SCRIPT)
+    script["Made-up question 0?"] = "FAIL"
+    assert run_main_with_fakes(monkeypatch, tmp_path, script) == 1
+    finished = tmp_path / "finished"
+    finished.mkdir()
+    assert run_main_with_fakes(monkeypatch, finished, SCRIPT) == 0

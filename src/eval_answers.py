@@ -264,6 +264,7 @@ if not dry_run:
     # Warm-up: the first search is slow while the models load into memory. Not timed.
     system.warm_up(mode, top_k)
 
+stopped_on_failure = False   # a failed run exits with status 1 at the end, so "&&" stops the next command
 for row in questions:
     qid = row["id"]
     if dry_run or qid in results:
@@ -280,6 +281,7 @@ for row in questions:
         print("Stopped at question", qid, "because the LLM call failed:")
         print(error)
         print("Run the same command again later, and it will continue from here.")
+        stopped_on_failure = True
         break
 
     results[qid] = {
@@ -407,3 +409,8 @@ if len(timed) > 0:
                                                      config.PRICE_PER_MILLION[llm_model_name])
             print("COST per 1,000 questions at the paid price: $" + str(round(cost, 3)),
                   "(free tier today: $0)")
+
+if stopped_on_failure:
+    print("")
+    print("The run stopped before every question was answered (exit status 1).")
+    sys.exit(1)
