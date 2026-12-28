@@ -364,6 +364,12 @@ def test_model_rule_relabels_every_question_either_run_answered_and_checks_cost(
     # after: 4000 in at $1.50 + 500 out at $7.50 per 1M = $0.00975 per question = $9.75 per 1,000; p50 5 s
     assert "cost per 1,000 questions $9.75 | p50 5.0 s" in text
     assert "A5 cost at most $10 per 1,000 questions and p50 at most 6 s: PASS" in text
+    # waits between retries are left out of the latency: 10 s of Gemini time with 8 s of waiting = 2 s + 1 s retrieval
+    for key in after:
+        after[key]["llm_seconds"] = 10.0
+        after[key]["wait_seconds"] = 8.0
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "gemini-3.8-flash"))
+    assert "cost per 1,000 questions $9.75 | p50 3.0 s" in text
     for key in after:
         after[key]["thinking_tokens"] = 600
     text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "gemini-3.8-flash"))

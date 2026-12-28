@@ -457,7 +457,8 @@ def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
                 usage[which]["input"].append(item["input_tokens"] or 0)
                 usage[which]["output"].append(item["output_tokens"] or 0)
                 usage[which]["thinking"].append(item.get("thinking_tokens") or 0)
-                usage[which]["seconds"].append(item["retrieve_seconds"] + item["llm_seconds"])
+                # llm_seconds includes the waits between retries; the rule leaves waits out
+                usage[which]["seconds"].append(item["retrieve_seconds"] + item["llm_seconds"] - item.get("wait_seconds", 0.0))
     prices = {"before": config.PRICE_PER_MILLION[config.LLM_MODEL_NAME], "after": config.PRICE_PER_MILLION[model_name]}
     cost = {}
     p50 = {}
