@@ -472,7 +472,7 @@ def blind_sources(rule_set):
     # {law: (label rows, baseline answers, experiment answers)} for the two practice sets
     import blind_half_a
     sources = {}
-    for act in ["labour", "constitution"]:
+    for act in blind_half_a.acts_for(rule_set):
         rows = blind_half_a.load_labels(blind_half_a.SETS[act]["labels"])
         before = blind_half_a.load_answers(blind_half_a.SETS[act]["answers"])
         after = blind_half_a.load_answers(blind_half_a.answers_path_for(act, rule_set))
@@ -486,7 +486,7 @@ def make_blind_pairs_order(sources, rule_set):
     # Two items per changed question (baseline and experiment), neutral names, fixed random order
     import blind_half_a
     items = []
-    for act in ["labour", "constitution"]:
+    for act in blind_half_a.acts_for(rule_set):
         rows, before, after = sources[act]
         for row in rows:
             key = blind_half_a.row_key(row)
@@ -521,7 +521,7 @@ def blind_pairs_mode(labeller, rule_set, sources=None, paths=None, ask=input):
         with open(config.ACTS[act]["sections_path"], "r", encoding="utf-8") as f:
             sections[act] = corpus.section_lookup(json.load(f))
     row_of = {}
-    for act in ["labour", "constitution"]:
+    for act in sources:
         for row in sources[act][0]:
             row_of[(act, blind_half_a.row_key(row))] = row
     names = list(order)
@@ -581,9 +581,12 @@ HARM_SEVERITY = {"Unsupported claim": 1, "Faithful but wrong": 2, "Wrong": 2}
 # Fix 2 (top15, more sections) uses the partial2 A3 (plan "Practice-set fixes", fixed 27 Dec 2026).
 # The model experiment (gemini-3.8-flash) uses it too, and adds A4: at least 3 more Correct & supported.
 # Its low-thinking variant (28 Dec 2026) is judged the same way, on its own.
+# careful (fix 3, Labour only, 28 Dec 2026): the same A3 as partial2 (its A2) and at least 2 more Correct (its A1).
 A3_RULES = {"partial": "strict", "partial2": "baseline_harm", "top15": "baseline_harm", "gemini-3.8-flash": "baseline_harm",
-            "gemini-3.8-flash-low": "baseline_harm"}
-A4_MORE_CORRECT = {"gemini-3.8-flash": 3, "gemini-3.8-flash-low": 3}
+            "gemini-3.8-flash-low": "baseline_harm", "careful": "baseline_harm"}
+A4_MORE_CORRECT = {"gemini-3.8-flash": 3, "gemini-3.8-flash-low": 3, "careful": 2}
+# The name of the "more Correct & supported" rule in each experiment's plan entry
+MORE_CORRECT_RULE_NAME = {"gemini-3.8-flash": "A4", "gemini-3.8-flash-low": "A4", "careful": "A1"}
 
 
 def blind_reveal_lines(order, labels, rule_set):
@@ -630,7 +633,7 @@ def blind_reveal_lines(order, labels, rule_set):
                 if label_of[(question, run)] == "Correct & supported":
                     correct[run] = correct[run] + 1
         a4 = correct[rule_set] - correct["baseline"] >= A4_MORE_CORRECT[rule_set]
-        lines.append("A4 Correct & supported: baseline " + str(correct["baseline"]) + " -> " + rule_set + " "
+        lines.append(MORE_CORRECT_RULE_NAME[rule_set] + " Correct & supported: baseline " + str(correct["baseline"]) + " -> " + rule_set + " "
                      + str(correct[rule_set]) + " (needs " + str(A4_MORE_CORRECT[rule_set]) + " more): "
                      + ("PASS" if a4 else "FAIL"))
     if a3_rule == "strict":

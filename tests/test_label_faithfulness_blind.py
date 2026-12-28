@@ -135,3 +135,16 @@ def test_model_experiment_needs_three_more_correct_and_uses_the_partial2_a3():
 def test_low_thinking_variant_uses_the_same_a3_and_a4():
     assert lf.A3_RULES["gemini-3.8-flash-low"] == "baseline_harm"
     assert lf.A4_MORE_CORRECT["gemini-3.8-flash-low"] == 3
+
+
+def test_careful_needs_two_more_correct_and_names_it_a1():
+    changes = [("labour A:1", "Partly correct", "Correct & supported"),
+               ("labour A:3", "Partly correct", "Partly correct")]
+    order, labels = pairs_of(changes, "careful")
+    text = "\n".join(lf.blind_reveal_lines(order, labels, "careful"))
+    assert "A1 Correct & supported: baseline 0 -> careful 1 (needs 2 more): FAIL" in text
+    changes.append(("labour B:3", "Partly correct", "Correct & supported"))
+    order, labels = pairs_of(changes, "careful")
+    text = "\n".join(lf.blind_reveal_lines(order, labels, "careful"))
+    assert "A1 Correct & supported: baseline 0 -> careful 2 (needs 2 more): PASS" in text
+    assert "where the baseline was not harmful: 0" in text

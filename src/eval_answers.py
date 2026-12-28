@@ -98,9 +98,11 @@ if act_id not in config.ACTS or act_filter not in config.ACT_FILTERS:
 if rule_set is None:
     rule_set = prompting.DEFAULT_RULE_SET[act_filter]
 if (rule_set not in prompting.RULE_SETS or (rule_set == "complete" and act_filter != "constitution")
-        or (rule_set in ["partial", "partial2"] and act_filter == "all")):
+        or (rule_set in ["partial", "partial2"] and act_filter == "all")
+        or (rule_set == "careful" and act_filter != "labour")):
     raise SystemExit("rules=" + rule_set + " does not exist for this filter. Rule sets: " + ", ".join(prompting.RULE_SETS)
-                     + " ('complete' is for the Constitution filter only; 'partial' and 'partial2' for the Labour and Constitution filters)")
+                     + " ('complete' is for the Constitution filter only; 'partial' and 'partial2' for the Labour and Constitution filters;"
+                     + " 'careful' for the Labour filter only)")
 if rule_set != prompting.DEFAULT_RULE_SET[act_filter] and tag == "":
     raise SystemExit("rules=" + rule_set + " is not this filter's default: give a tag= so the answers go to a separate file")
 

@@ -445,3 +445,25 @@ def test_main_exits_1_when_the_run_stops_and_0_when_it_finishes(monkeypatch, tmp
     finished = tmp_path / "finished"
     finished.mkdir()
     assert run_main_with_fakes(monkeypatch, finished, SCRIPT) == 0
+
+
+def test_careful_runs_on_labour_only_and_relabels_every_answered_question():
+    assert half_a.acts_for("careful") == ["labour"]
+    assert half_a.acts_for("partial2") == ["labour", "constitution"]
+    try:
+        half_a.main(["dry", "constitution", "rules=careful"])
+        assert False, "should have stopped"
+    except SystemExit as stop:
+        assert "labour practice set only" in str(stop)
+    rows, before, after = model_runs()
+    after["B:4"]["answer"] = "Overtime [Section 29], with its limit [Section 31]."
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "careful"))
+    # B:4 answered in both runs: relabelled although its outcome changed or not; A:1 and C:2 refused in both: not
+    assert "(1): at least 2 more Correct & supported, none worse, none newly harmful." in text
+    assert "   B:4 (29 -> 29, 31)" in text and "A:1 (" not in text
+    assert "A3 wrong refusals 1 -> 1 (needs 8 or fewer) and gold cited 0.25 -> 0.5 (needs at least 0.351): PASS" in text
+    assert "Reported, before: answer words " in text and "Reported, after: answer words " in text
+    after["A:1"]["answer"] = REFUSAL
+    after["B:4"]["answer"] = REFUSAL
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "careful"))
+    assert "gold cited 0.25 -> 0.0 (needs at least 0.351): FAIL" in text

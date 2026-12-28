@@ -94,9 +94,23 @@ Follow these rules:
 5. End with this line: "This is information, not legal advice."
 """
 
+# Practice-set fix 3 (rule fixed 28 Dec 2026, log Step 64): the Labour filter's rules with rule 4 replaced,
+# so the answer says only what the section says and keeps its conditions, provisos and time limits.
+# Rules 1, 2, 3 and 5 are RULES byte for byte. An experiment; RULES stays the default.
+RULES_CAREFUL = """You answer questions about the Labour Act of Nepal (2017 / 2074).
+
+Follow these rules:
+1. Use ONLY the sections given under SECTIONS. Do not use your own knowledge of Nepali law or any other law.
+2. After each fact, name the section it came from, like [Section 12].
+3. If the sections do not contain the answer, reply with exactly this sentence: "The provided sections of the Labour Act do not answer this question." After that sentence you may say in one line what the nearest sections are about.
+4. Say only what the cited section says. Do not add people, offices, conditions or exceptions that it does not name, and keep each condition with the thing it applies to in the section. When you use a sub-section, also give its conditions, provisos ("Provided that ...") and exceptions, and its time limits, each with its citation. If another sub-section of the same section answers part of the question, include it too. Keep the answer in plain English, and leave out sub-sections that do not bear on the question.
+5. End with this line: "This is information, not legal advice."
+"""
+
 # Which rule sets exist: "standard" for every filter, "complete" for the Constitution filter only,
-# "partial" and "partial2" (experiments) for the Labour and Constitution filters, not "All"
-RULE_SETS = ["standard", "complete", "partial", "partial2"]
+# "partial" and "partial2" (experiments) for the Labour and Constitution filters, not "All",
+# "careful" (experiment) for the Labour filter only
+RULE_SETS = ["standard", "complete", "partial", "partial2", "careful"]
 # The rule set each filter uses unless another one is asked for. Labour and "All" keep their
 # original rules byte for byte (the Labour baseline stays valid).
 DEFAULT_RULE_SET = {"labour": "standard", "constitution": "complete", "all": "standard"}
@@ -218,6 +232,10 @@ def rules_for(act_filter, rule_set=None):
         if act_filter == "constitution":
             return RULES_CONSTITUTION_PARTIAL
         raise ValueError("The 'partial' rules are for the Labour and Constitution filters only")
+    if rule_set == "careful":
+        if act_filter != "labour":
+            raise ValueError("The 'careful' rules are for the Labour filter only")
+        return RULES_CAREFUL
     if rule_set == "partial2":
         if act_filter == "labour":
             return RULES_PARTIAL2

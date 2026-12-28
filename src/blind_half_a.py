@@ -36,6 +36,7 @@
 #   python src/blind_half_a.py dry model=gemini-3.8-flash [constitution] | run model=... | compare model=...
 #   answers in answers_half_a_gemini-3.8-flash.json / answers_constitution_blind_gemini-3.8-flash.json.
 #   model=gemini-3.8-flash-low: the same model with thinking_level "low" (a second change, judged on its own).
+# Fix 3 (rule fixed 28 Dec 2026): rules=careful, Labour only (dry / run / compare rules=careful).
 # An experiment changes one thing: rules=, top= and model= are never used together.
 
 import datetime
@@ -357,11 +358,22 @@ def is_model_experiment(experiment):
     return experiment in MODEL_EXPERIMENTS
 
 
+# Experiments that run on one law only; the others run on both practice sets
+ONE_LAW_EXPERIMENTS = {"careful": "labour"}
+
+
+def acts_for(experiment):
+    if experiment in ONE_LAW_EXPERIMENTS:
+        return [ONE_LAW_EXPERIMENTS[experiment]]
+    return ["labour", "constitution"]
+
+
 def needs_relabel(before_item, after_item, experiment):
     # Which practice answers go into the hidden relabel.
     # Model experiment: every question where at least one run answered (nearly every text changes).
     # Other experiments: the outcome (refused or the cited sections) changed.
-    if is_model_experiment(experiment):
+    # careful (fix 3): the same, since its gain shows inside answers with the same citations.
+    if is_model_experiment(experiment) or experiment == "careful":
         return not (metrics.is_clean_refusal(before_item["answer"]) and metrics.is_clean_refusal(after_item["answer"]))
     return outcome(before_item) != outcome(after_item)
 
@@ -434,6 +446,8 @@ def compare_lines(sets, experiment="partial"):
         return lines + top_rule_lines(sets, total_wrong, total_no_answer, changed)
     if is_model_experiment(experiment):
         return lines + model_rule_lines(sets, experiment, total_wrong, total_no_answer, changed)
+    if experiment == "careful":
+        return lines + careful_rule_lines(sets, total_wrong, changed)
     # How often the experiment's answers carry the fixed "rest of this question" sentence (partial2); reported only
     lines.append("Answers with the fixed sentence \"The provided sections do not answer the rest of this question.\""
                  + " (reported, not part of the rule):")
@@ -506,6 +520,42 @@ def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
     lines.append("A5 cost at most $10 per 1,000 questions and p50 at most 6 s: " + ("PASS" if a5 else "FAIL"))
     lines.append("A3 and A4 need the hidden relabel of every question where either run answered (" + str(len(changed))
                  + "): none worse, none newly harmful, at least 3 more Correct & supported.")
+    for one in changed:
+        lines.append("   " + one)
+    return lines
+
+
+def careful_rule_lines(sets, total_wrong, changed):
+    # A3 of fix 3 (Labour only) and the questions for the hidden relabel (A1, A2); rule fixed 28 Dec 2026
+    lines = []
+    name, rows, before, after = sets[0]
+    cited = []
+    words = {"before": [], "after": []}
+    output_tokens = {"before": [], "after": []}
+    for which, answers in [("before", before), ("after", after)]:
+        scores = []
+        for row in rows:
+            key = row_key(row)
+            scores.append((key, metrics.score_answer(answers[key])))
+            words[which].append(len(answers[key]["answer"].split()))
+            output_tokens[which].append(answers[key]["output_tokens"] or 0)
+        cited.append(metrics.summarize_scores(scores)["cited"])
+    price = config.PRICE_PER_MILLION[config.LLM_MODEL_NAME]
+    for which, answers in [("before", before), ("after", after)]:
+        inputs = []
+        thinking = []
+        for row in rows:
+            inputs.append(answers[row_key(row)]["input_tokens"] or 0)
+            thinking.append(answers[row_key(row)].get("thinking_tokens") or 0)
+        cost = metrics.cost_per_thousand_queries(inputs, output_tokens[which], thinking, price)
+        lines.append("Reported, " + which + ": answer words " + str(round(metrics.average(words[which])))
+                     + " | output tokens " + str(round(metrics.average(output_tokens[which])))
+                     + " | cost per 1,000 questions $" + str(round(cost, 2)))
+    a3 = total_wrong[1] <= 8 and round(cited[1], 3) >= 0.351
+    lines.append("A3 wrong refusals " + str(total_wrong[0]) + " -> " + str(total_wrong[1]) + " (needs 8 or fewer) and gold cited "
+                 + str(round(cited[0], 3)) + " -> " + str(round(cited[1], 3)) + " (needs at least 0.351): " + ("PASS" if a3 else "FAIL"))
+    lines.append("A1 and A2 need the hidden relabel of every question where either run answered (" + str(len(changed))
+                 + "): at least 2 more Correct & supported, none worse, none newly harmful.")
     for one in changed:
         lines.append("   " + one)
     return lines
@@ -641,9 +691,11 @@ def main(arguments):
     act = ACT
     if len(arguments) == 2:
         act = "constitution"
+    if experiment in ONE_LAW_EXPERIMENTS and act != ONE_LAW_EXPERIMENTS[experiment]:
+        raise SystemExit(experiment + " runs on the " + ONE_LAW_EXPERIMENTS[experiment] + " practice set only.")
     if words[0] == "compare":
         sets = []
-        for one_act in ["labour", "constitution"]:
+        for one_act in acts_for(experiment):
             rows_one = load_labels(SETS[one_act]["labels"])
             before = load_answers(SETS[one_act]["answers"])
             after = load_answers(answers_path_for(one_act, experiment))

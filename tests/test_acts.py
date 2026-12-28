@@ -2,6 +2,7 @@
 # Toy data only, no models.
 
 import numpy as np
+import pytest
 
 import corpus
 import prompting
@@ -307,3 +308,21 @@ def test_the_partial2_sentence_is_not_a_refusal():
     assert not metrics.is_refusal(answer)
     assert not metrics.is_clean_refusal(answer)
     assert not metrics.has_partial_note("The provided sections of the Labour Act do not answer this question.")
+
+
+def test_careful_rules_are_frozen_differ_from_rules_in_rule_4_only_and_are_labour_only():
+    # Practice-set fix 3 (rule fixed 28 Dec 2026, log Step 64)
+    import hashlib
+    assert hashlib.sha256(prompting.RULES_CAREFUL.encode()).hexdigest() == "120b734de343fdfebf66a0bdd99f6796b5753d266603a7d4e3f14ff7fe679c2e"
+    different = []
+    for old, new in zip(prompting.RULES.split("\n"), prompting.RULES_CAREFUL.split("\n")):
+        if old != new:
+            different.append((old, new))
+    assert len(prompting.RULES.split("\n")) == len(prompting.RULES_CAREFUL.split("\n"))
+    assert different == [("4. Keep the answer short and in plain English.", different[0][1])]
+    assert different[0][1].startswith("4. Say only what the cited section says.")
+    assert prompting.rules_for("labour", "careful") == prompting.RULES_CAREFUL
+    for act_filter in ["constitution", "all"]:
+        with pytest.raises(ValueError):
+            prompting.rules_for(act_filter, "careful")
+    assert prompting.DEFAULT_RULE_SET == {"labour": "standard", "constitution": "complete", "all": "standard"}
