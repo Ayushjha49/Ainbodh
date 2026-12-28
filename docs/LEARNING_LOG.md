@@ -2222,3 +2222,11 @@ The cause was one clause that forced a "this part is not covered" sentence: the 
 **What we learned:** a stronger model's default "thinking" is a hidden cost: here it is about 6 times the visible answer length. Free-tier capacity for a new model is also not guaranteed, which is a deployment risk on its own.
 
 **Interview version:** "When I tried a stronger model, calls timed out. The logs showed the time did not follow the thinking tokens, so it was server overload. But even a fast run would have failed my cost limit, because thinking tokens are billed as output."
+
+## Step 62: Low-thinking variant of the model experiment: rule fixed before building (28 Dec 2026)
+
+**Decision (Ayush):** the default-thinking run of `gemini-3.8-flash` is **left unfinished** at 3 of 19 Labour answers (0 of 37 Constitution). It gives no result: three answers are not a measurement. Its partial answer file is kept untracked.
+
+**The new variant is a second change, labelled as such:** the same model with its thinking turned down to the lowest setting Google documents for it. It is judged on its own, against the same flash-lite first runs, with the same A1-A5. Reported alongside: thinking tokens and how many calls hit a timeout or a 503.
+
+**Stop condition, fixed now:** if this variant also cannot get past repeated timeouts and server-busy errors, we stop and log that 3.8 Flash is not usable on our free tier for now, and go to fix 3 (the Labour `careful` prompt) on flash-lite.
