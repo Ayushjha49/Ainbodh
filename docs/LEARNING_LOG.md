@@ -2300,3 +2300,13 @@ Since 27 Dec the 56 real-language questions (37 Constitution + 19 Labour Half A)
 - The sealed Labour Half B stays untouched for the final test.
 
 **Interview version:** "On questions written by real people, four prompt fixes failed under rules I fixed in advance, and the evidence pointed one way: the right law isn't retrieved for real wording half the time. So the next step was to get real questions, with consent, rather than keep tuning on my own."
+
+## Step 67: Two retrieval experiments on real wording before deploying: rules fixed (28 Dec 2026)
+
+**Decision (Ayush):** Stage 8 waits. The gap on real wording is the pile, so two retrieval ideas get a fair test on the 56 practice questions first: **R1** query rewrite (built in Stage 4, but judged then on dev questions whose pile was already 0.97) and **R2** generated questions (doc2query: for each section, Gemini writes the questions a normal person might ask, from the law text only, and they become extra search entries).
+
+**The rules (in the plan, committed before any call):** Stage 1 is retrieval only: Labour pile 0.50 -> at least 0.60, Constitution 0.736 -> at least 0.80, and the dev pile may not drop more than 0.02. Fail = stop, no answer run. Stage 2 (answers + hidden relabel, the same A-rules as before) and Stage 3 (dev regression) follow only on a pass. Cost and latency are reported for each.
+
+**Why a second sample is built in:** Step 44 showed rewrites change from run to run. R1's Stage 2 makes fresh rewrites and must clear the same pile thresholds again.
+
+**Stage 8 plan updated:** free hosts first, compared with Hugging Face PRO (Docker Spaces now need a paid plan); free Gemini tier at launch; data collection built but switched off.

@@ -425,6 +425,34 @@ If it passes: default changed with a frozen-text test (like option B), README gi
 - *Reported, not part of the rule:* average thinking tokens, and how many calls hit a timeout or a 503.
 - *Stop condition (Ayush; made exact 28 Dec 2026):* **one failed day is enough** (the default-thinking run already failed on two days). A day fails when the runner gives up on its own (the 6th timeout in a row on one question, or its 503 waits run out) before both practice sets are finished. Then stop: no second day, and log that **3.8 Flash is not usable on our free tier for now**; then go to fix 3 (Labour `careful`, restated for the practice set) on flash-lite.
 
+### Retrieval experiments on the practice set (R1, R2) — rules fixed 28 Dec 2026 (Ayush), before running; Stage 8 on hold until they are done
+
+**Why:** on real wording the gap is gold in pile (Labour 0.50, Constitution 0.736; dev about 0.95-0.97), and four answer-side fixes failed (log Step 66). Stage 4 judged the rewrite on dev questions, where the pile was already 0.97, so it never got a fair test on real wording. Both experiments target real users' phrasing. Same model (flash-lite), same rules, 10 sections. The practice questions are never shown to any generation step except R1's rewrite of that same question.
+
+**Pile** = gold groups found in the 10 sections sent, averaged over the answerable questions (the "Gold in pile" of every practice table). Baselines: the first runs (Labour 0.500, Constitution 0.736; reproduced exactly by retrieval alone). Dev pile = the same measure on the dev sets (Labour 126, Constitution 108), question alone vs with the change, computed in the same check.
+
+**R1: query rewrite** (Stage 4's `REWRITE_RULES`, unchanged; the rewrite sees only the question). The question and its rewrite are each searched and fused (RRF), as in `rewrite` / `rewrite_live`.
+- *Stage 1, retrieval only (56 rewrite calls; the check is free).* Passes only if ALL hold:
+  - R1.1 Labour practice pile **0.500 -> at least 0.60**, and Constitution **0.736 -> at least 0.80**.
+  - R1.2 Dev pile does **not drop by more than 0.02** in either law (saved dev rewrites, `eval/rewrites_<act>.json`, made with the same rules).
+  - Reported: questions gaining / losing gold, rank changes, new sections in the top 10 for the 8 not-in-the-law questions, tokens and cost of the rewrite call, rewrite call latency (p50 / p95, waits left out).
+  - If it fails: stop, no answer run.
+- *Stage 2, practice answers (only if Stage 1 passes; `rewrite_live`, 56 x 2 = 112 calls).* Fresh rewrites, so this is a second sample of the stochastic rewrite step (log Step 44). Passes only if ALL hold:
+  - R1.A0 The answer run's own pile still meets R1.1's thresholds.
+  - R1.A1 Net gain: (questions citing more gold) minus (questions citing fewer) at least 3, and wrong refusals not above 19.
+  - R1.A2 The 8 not-in-the-law questions still all refused.
+  - R1.A3 Hidden relabel of every changed answer (outcome or cited sections): none worse (incl. a more severe harmful label), none newly harmful (the `partial2` A3).
+  - R1.A4 Cost at most $2 per 1,000 questions and p50 at most 6 s end to end (both calls, waits left out).
+- *Stage 3, dev regression (only if Stage 2 passes; `rewrite_live` on dev, 2 x 234 = 468 calls, spread over days):* B1-B3 as for fix 1 (25 / 25 and 20 / 20 refused; nothing that worked gets worse, at most 1 per law read by hand and not harmful; every refusal -> answer read by hand, none harmful). Only then can it become the default.
+
+**R2: generated questions (doc2query).** For each section / article / schedule entry, flash-lite writes 3-5 plain-language questions a normal person might ask, **from the law text only** (no blind, practice or dev question is ever in the prompt, not even as an example). Each generated question becomes an extra search entry pointing to its section (a separate index file; the existing pieces and their embeddings are unchanged; a setting switches the extra entries on). One-time cost: about one call per unit (about 500 units for the two laws), spread over days inside the daily limit; the generation prompt and its frozen-text test are committed before any call.
+- *Stage 1, retrieval only (no answer calls):* the same R1.1 and R1.2 thresholds (Labour at least 0.60, Constitution at least 0.80; dev pile not dropping more than 0.02), and the same reported items, plus index size and search time with the extra entries. If it fails: stop.
+- *Stage 2 (only if Stage 1 passes; 56 answer calls):* R2.A0-A3 as R1.A0-A3; R2.A4 p50 at most 6 s (no extra call per question).
+- *Stage 3:* dev regression as for R1 (234 calls).
+- *Risk to watch:* the dev questions were also written from the law text, so generated questions may help the dev set more than real wording; the practice set is the judge.
+
+**Order:** R1 Stage 1 first (already built in Stage 4). R2 is built only after R1's Stage 1 result is known, and each is judged on its own against the same baselines.
+
 ### Question kinds — proposed 27 Dec 2026; part (1) approved and built the same day, part (2) NOT approved, NOT built
 
 **Why:** labelling the blind Constitution questions showed many real questions are opinions, personal situations, or about other countries' laws (log Step 46). Today the system can only answer or refuse, and the dev sets hardly contain such questions.
@@ -600,6 +628,14 @@ llm_calls, retries, stopped_because: "enough" | "answered" | "max retries" | "er
   - *Use:* collected questions become a **new practice set**, labelled by Ayush in samples (read the law, never the system, as for the blind sets). They **never replace the sealed Half B** final test.
   - *Later, not now:* user accounts and chat history.
 
+- **Stage 8 plan (28 Dec 2026, Ayush; ON HOLD until R1 and R2 are done):**
+  - *Hosting:* check free hosts first (e.g. Oracle Cloud's free tier) and compare them with Hugging Face PRO ($9 / month). Finding of 28 Dec: Hugging Face now needs a paid plan to create Docker Spaces ("Gradio and Docker Spaces run on compute and require a paid plan to create"); its free CPU Basic hardware (2 vCPU, 16 GB RAM, 50 GB disk that is NOT persistent) sleeps after 48 hours without visits. Compare RAM (torch + two models need several GB), cold start, sleep, persistence, secrets and setup effort; measure, do not assume. Render free (512 MB) stays ruled out.
+  - *Gemini:* launch on the **free tier**; the privacy note says questions are sent to Google and, on the free tier, may be used by Google to improve its products.
+  - *Hang risk:* a shorter first try (about 15 s) with one immediate retry, then a friendly 504; the page shows "Taking longer than usual" after about 8 s with a Retry button; measure the hang rate, p50 and p95 (with and without hung calls) on the host against the 10 s target.
+  - *Limits:* keep the whole-app daily cap (below the AI Studio daily limit) and the 500-character cap; add a small per-visitor limit counted in memory only, never saved.
+  - *8.8 collection:* built but **switched off at launch** by a setting; switched on only after the Privacy Act, 2075 is read, storage outside the host is chosen (it must survive restarts) and Ayush approves.
+  - *Order:* host comparison and choice -> Dockerfile and secrets -> hang handling and limits (tests) -> deploy with collection off -> measure cold start, latency and hangs -> CI -> prompt-injection checks -> Privacy Act reading -> collection on (Ayush) -> 8.C.
+
 **Latency target (set 23 Dec 2026):** p95 **under 10 s end to end** (retrieval + Gemini), measured on the deployment hardware, from fresh calls only.
 **Exit:** public URL works; CI green; load-test numbers recorded; p95 measured against the target.
 **Decision:** if p95 on the deployment hardware is 10 s or more, try (as measured experiments, one at a time) a lower rerank depth (20/30/40 candidate pieces: recall checked for free first; note the rescued sections were at piece ranks 16, 20 and 32), then a smaller or quantised reranker. Keep the cheapest setup that adds no harmful answers and meets the target.
@@ -748,3 +784,4 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-28 | **Fix 3 (`careful`) restated for the practice set and fixed before building (Ayush):** Labour only, flash-lite, rule 4 replaced by the final text; Stage A 19 calls (A1 at least 2 more Correct & supported in a hidden relabel of every answered question, A2 none worse or newly harmful, A3 wrong refusals 8 or fewer and cited at least 0.351); Stage B = the 26 Dec rule. Log Step 64. |
 | 2026-12-28 | **Fix 3 (`careful`) built and dry-checked.** Labour only; 19 of 19 prompts identical to the first run apart from the rules. Stage A = 19 calls (`blind_half_a.py run rules=careful`), then `compare rules=careful` (A3) and `label_faithfulness.py blindpairs` / `blindreveal ayush careful` (A1, A2). Stage B (126 calls) only if A passes. |
 | 2026-12-28 | **Fix 3 (`careful`) FAILED A3** (wrong refusals 8 -> 8, cited 0.351 -> 0.333: D:9 lost Section 143); no relabel, no Stage B; `careful` stays optional, defaults unchanged. **Practice-set summary:** four answer-side fixes failed and the 3.8 Flash test was blocked; gold in pile on real wording is only 0.50 (Labour) / 0.736 (Constitution), so the main gap is retrieval on real phrasing, which needs real questions. **Next (Ayush): Stage 8, deployment**, plan first. Log Steps 65-66. |
+| 2026-12-28 | **Stage 8 on hold; two retrieval experiments on the practice set first (Ayush): R1 query rewrite, R2 generated questions (doc2query).** Rules fixed before running: Stage 1 retrieval only, pile Labour 0.50 -> at least 0.60 and Constitution 0.736 -> at least 0.80, dev pile not dropping more than 0.02; Stage 2 answers + hidden relabel only if Stage 1 passes; Stage 3 dev regression. Stage 8 plan written (free hosts first vs HF PRO, which Docker Spaces now need; free Gemini tier; collection off at launch). Log Step 67. |
