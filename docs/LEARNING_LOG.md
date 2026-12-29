@@ -2411,3 +2411,24 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **Interview version:** "To test whether a stronger model reads the law better, I kept the search exactly as in the last experiment, checking that every prompt was byte-for-byte the same, so the only thing that could change the answers was the model."
 
+## Step 72: Gemini 3.5 Flash-Lite + saved rewrites failed A1 and A5; built the 3 Flash preview learning check (29 Dec 2026)
+
+**What:** the 56-call run (Ayush) finished with no retries (0 answers needed a wait). The free `compare`:
+
+| | Flash-Lite 3.1 first runs | R1 (3.1 + rewrite) | 3.5 Flash-Lite + rewrite | Rule |
+|---|---|---|---|---|
+| Gold in pile, Labour / Constitution | 0.500 / 0.736 | 0.637 / 0.853 | 0.637 / 0.853 | A0: PASS (56 of 56 prompts identical to R1) |
+| Gold cited, Labour / Constitution | 0.351 / 0.543 | 0.405 / 0.566 | **0.291 / 0.434** | reported |
+| Wrong refusals (48 answerable) | 19 | 13 | **23** | A1 (15 or fewer): **FAIL** |
+| Not in the law, refused | 8 / 8 | 8 / 8 | 8 / 8 | A2: PASS |
+| Cost per 1,000 (rewrite call included) / p50 | $1.19 / 2.9 s | $1.35 / 5.7 s | $1.60 / **6.1 s** | A5 (at most $10, 6 s): **FAIL** |
+
+- **By the rule, it fails.** Every part must hold, so the hidden relabel (A3, A4) is not done.
+- **A1 is the real failure.** Against R1 (same prompts, so the model is the only difference), 11 questions that R1 answered are now refused: Labour B:2, B:8, B:12, D:9, D:21; Constitution A:7, A:16, B:15, D:25, D:27, D:31. 8 of the 11 had all their gold in the prompt. The model cited more gold on only 1 question and less on 11.
+- **A5 is a near miss.** The model's own time is fast (2.3-2.7 s on average, vs R1's 11-14 s, which included hangs). The p50 crosses 6 s because of the saved rewrite calls (7.6 s on average on the Constitution set), which R1 had too.
+- **What it means:** the newer Flash-Lite is not a better reader for us. It is more cautious, and it refuses questions whose answer is in front of it. The gap is not "more model" within the Lite family.
+
+**Next (Ayush's rule):** `gemini-3-flash-preview` once, as a learning check only (the same rule and the same saved rewrites; it can never become the default). Price checked: $0.50 / $3.00 per 1M tokens, no dated change; thinking "high" by default (thinking tokens billed as output). Built as `model=gemini-3-flash-preview-rewrite`; the dry check shows 56 of 56 prompts identical to the R1 run. Then Stage 8 regardless.
+
+**Interview version:** "I swapped in a newer Flash-Lite model with the search held exactly fixed, and it got worse: it refused 11 questions whose answer was in its prompt. A newer model isn't automatically a better reader for your task, so you measure."
+

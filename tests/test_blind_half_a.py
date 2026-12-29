@@ -566,3 +566,19 @@ def test_r1_reference_lines_check_identical_prompts_and_report_the_model_alone()
     text = "\n".join(half_a.r1_reference_lines([("Made-up set", rows, before, after)]))
     assert "prompts identical 2 of 3" in text
     assert "A0 sections and prompts identical to the R1 answer run: FAIL" in text
+
+
+def test_flash_preview_learning_check_has_the_same_two_changes_and_its_own_file():
+    name = "gemini-3-flash-preview-rewrite"
+    assert half_a.uses_saved_rewrites(name)
+    assert half_a.MODEL_EXPERIMENTS[name]["model"] == "gemini-3-flash-preview"
+    assert half_a.MODEL_EXPERIMENTS[name]["learning_check_only"] is True
+    assert half_a.answers_path_for("constitution", name).endswith("answers_constitution_blind_gemini-3-flash-preview-rewrite.json")
+    rows, before, after = model_runs()
+    for key in after:
+        after[key]["thinking_tokens"] = 0
+        after[key]["wait_seconds"] = 0.0
+        after[key]["rewrite"] = {"query": "x", "input_tokens": 0, "output_tokens": 0, "llm_seconds": 0.0, "wait_seconds": 0.0}
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], name))
+    # 4000 in at $0.50 + 100 out at $3.00 per 1M = $0.0023 per question
+    assert "cost per 1,000 questions $2.3" in text

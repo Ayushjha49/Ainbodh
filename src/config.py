@@ -125,6 +125,8 @@ PRICE_PER_MILLION = {
     "gemini-3.8-flash": {"input": 1.50, "output": 7.50},
     # Stronger model + saved rewrites (plan, 29 Dec 2026): no dated change on the pricing page, checked 29 Dec 2026
     "gemini-3.5-flash-lite": {"input": 0.30, "output": 2.50},
+    # Learning check after 3.5 Flash-Lite failed (plan, 29 Dec 2026): no dated change, checked 29 Dec 2026
+    "gemini-3-flash-preview": {"input": 0.50, "output": 3.00},
 }
 
 # ---------- Web demo (src/app.py) ----------

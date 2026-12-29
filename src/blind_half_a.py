@@ -394,6 +394,10 @@ MODEL_EXPERIMENTS = {
     "gemini-3.8-flash-low": {"model": "gemini-3.8-flash", "thinking_level": "low"},
     # Two changes on purpose (plan, 29 Dec 2026): this model AND the saved R1 rewrites; default thinking (minimal)
     "gemini-3.5-flash-lite-rewrite": {"model": "gemini-3.5-flash-lite", "thinking_level": None, "rewrite": True},
+    # Learning check only (plan, 29 Dec 2026): the same two changes with gemini-3-flash-preview (default thinking: high).
+    # It can never become the default, whatever its result.
+    "gemini-3-flash-preview-rewrite": {"model": "gemini-3-flash-preview", "thinking_level": None, "rewrite": True,
+                                       "learning_check_only": True},
 }
 
 
@@ -902,6 +906,9 @@ def main(arguments):
             sets.append((SETS[one_act]["name"], rows_one, before, after))
         for line in compare_lines(sets, experiment):
             print(line)
+        if is_model_experiment(experiment) and MODEL_EXPERIMENTS[experiment].get("learning_check_only", False):
+            print("")
+            print("LEARNING CHECK ONLY: this model cannot become the default, whatever the result (plan, 29 Dec 2026).")
         if is_model_experiment(experiment) and uses_saved_rewrites(experiment):
             r1_sets = []
             for name, rows_one, before, after in sets:

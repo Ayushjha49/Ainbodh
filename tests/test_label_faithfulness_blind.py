@@ -159,3 +159,8 @@ def test_stronger_model_with_rewrites_uses_the_model_experiment_a3_and_a4():
     name = "gemini-3.5-flash-lite-rewrite"
     assert lf.A3_RULES[name] == "baseline_harm"
     assert lf.A4_MORE_CORRECT[name] == 3 and lf.MORE_CORRECT_RULE_NAME[name] == "A4"
+
+
+def test_flash_preview_learning_check_uses_the_same_a3_and_a4():
+    name = "gemini-3-flash-preview-rewrite"
+    assert lf.A3_RULES[name] == "baseline_harm" and lf.A4_MORE_CORRECT[name] == 3

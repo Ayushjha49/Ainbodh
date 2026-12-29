@@ -584,12 +584,13 @@ HARM_SEVERITY = {"Unsupported claim": 1, "Faithful but wrong": 2, "Wrong": 2}
 # careful (fix 3, Labour only, 28 Dec 2026): the same A3 as partial2 (its A2) and at least 2 more Correct (its A1).
 A3_RULES = {"partial": "strict", "partial2": "baseline_harm", "top15": "baseline_harm", "gemini-3.8-flash": "baseline_harm",
             "gemini-3.8-flash-low": "baseline_harm", "careful": "baseline_harm", "rewrite": "baseline_harm",
-            "gemini-3.5-flash-lite-rewrite": "baseline_harm"}
+            "gemini-3.5-flash-lite-rewrite": "baseline_harm", "gemini-3-flash-preview-rewrite": "baseline_harm"}
 # R1 Stage 2 (query rewrite with the saved rewrites, 29 Dec 2026): the same A3, changed answers only
-A4_MORE_CORRECT = {"gemini-3.8-flash": 3, "gemini-3.8-flash-low": 3, "careful": 2, "gemini-3.5-flash-lite-rewrite": 3}
+A4_MORE_CORRECT = {"gemini-3.8-flash": 3, "gemini-3.8-flash-low": 3, "careful": 2, "gemini-3.5-flash-lite-rewrite": 3,
+                   "gemini-3-flash-preview-rewrite": 3}
 # The name of the "more Correct & supported" rule in each experiment's plan entry
 MORE_CORRECT_RULE_NAME = {"gemini-3.8-flash": "A4", "gemini-3.8-flash-low": "A4", "careful": "A1",
-                          "gemini-3.5-flash-lite-rewrite": "A4"}
+                          "gemini-3.5-flash-lite-rewrite": "A4", "gemini-3-flash-preview-rewrite": "A4"}
 
 
 def blind_reveal_lines(order, labels, rule_set):
