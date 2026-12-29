@@ -2432,3 +2432,22 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **Interview version:** "I swapped in a newer Flash-Lite model with the search held exactly fixed, and it got worse: it refused 11 questions whose answer was in its prompt. A newer model isn't automatically a better reader for your task, so you measure."
 
+## Step 73: Gemini 3 Flash preview learning check stopped on the free daily limit; partial, Labour only, not judged (29 Dec 2026)
+
+**What happened:** the run hit the free-tier daily limit for `gemini-3-flash`: **20 requests per day** (429, quota 20). Labour finished 19 of 19; Constitution 0 of 37. By Ayush's decision it is **not finished**: a partial learning check, Labour only, **not judged** against the rule.
+
+| Labour Half A (19) | First run (3.1) | R1 (3.1 + rewrite) | 3 Flash preview + rewrite |
+|---|---|---|---|
+| Wrong refusals | 8 | 4 | 4 (the same four: B:11, B:14, C:2, C:6) |
+| Gold cited | 0.351 | 0.405 | **0.475** |
+| p50 without / with the saved rewrite call | | | 9.4 s / 10.4 s (A5 limit 6 s) |
+| Thinking tokens per answer (average) | 0 | 0 | 913 |
+
+- It needed a wait and retry on 2 of the 19 answers.
+- **What it suggests (one law, 19 questions, no relabel, so a hint, not a result):** a thinking Flash model cites more of the right law than either Lite model, without more refusals. But it is slow (thinking adds several seconds), and its quality was not hand-checked.
+- **For the app:** 20 requests a day makes it **unusable for a free public app**.
+- **First thing to retest if we move to a paid key: "thinking model + rewrite"**, with the full rule (both laws, hidden relabel).
+- **Defaults unchanged:** 3.1 Flash-Lite, no rewrite. Next: Stage 8.
+
+**Interview version:** "The one model that looked better, a thinking Flash model, cited the right law more often, but the free tier allowed 20 requests a day and it took about 10 seconds. So I shipped on the cheaper model and noted it as the first retest with a paid key."
+
