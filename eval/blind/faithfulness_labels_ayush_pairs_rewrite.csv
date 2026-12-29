@@ -1,0 +1,43 @@
+id,type,label,note
+H01,multi,Correct & supported,"Covers all reference points: the Council of Ministers holds executive power and governs (Article 75), while the President declares the emergency and may issue necessary orders (Article 273(1), (9))."
+H02,single,Wrong refusal,"Clean refusal, labelled by code."
+H03,multi,Partly correct,Omits the reference's point that discrimination on grounds of economic condition is prohibited when applying general laws (Article 18(2)).
+H04,single,Correct & supported,"Covers all reference points (equality before law, no sex discrimination, equal pay and social security, equal ancestral property), and the extra points are supported by Article 38."
+H05,multi,Partly correct,"Omits the reference's probation point: probation can last up to six months, and nothing in Section 13 removes minimum wage protection during it."
+H06,multi,Partly correct,"Omits that the employer must accept the resignation within fifteen days or it is deemed accepted (Section 141), and that outstanding pay is due within fifteen days of termination (Section 148)."
+H07,multi,Wrong refusal,"Clean refusal, labelled by code."
+H08,multi,Wrong refusal,"Clean refusal, labelled by code."
+H09,multi,Wrong refusal,"Clean refusal, labelled by code."
+H10,multi,Correct & supported,"Covers all reference points (Council of Ministers governs, President declares the emergency and may issue necessary orders), and the extra army mobilisation point is supported by Article 267(6)."
+H11,multi,Wrong,"Article 233(1) says a Province ""shall"" assist in executing another Province's decisions, but the answer says it ""may""; it also wrongly cites Article 162(4), on executive power, for legislative power."
+H12,multi,Partly correct,"Omits that persons with disabilities generally get prioritised opportunities in education, health, employment, housing and social security (Article 42(5)); the answer limits this to those disabled in movements or conflicts."
+H13,single,Correct & supported,"Covers all reference points (electoral rolls, referendums, candidate qualification disputes, delegation), and the extra points are supported by Articles 286(9) and 271."
+H14,multi,Partly correct,Omits the reference's main conclusion that obtaining foreign permanent residency does not automatically end Nepali citizenship; the eligibility restriction and renunciation rule are correctly covered (Article 291).
+H15,multi,Partly correct,"Omits that the Office may order recovery of compensation and damages (Section 163(2)(d)), and that employers must deposit provident fund and gratuity in the Social Security Fund in the labour's name (Sections 52 and 53)."
+H16,multi,Partly correct,"Omits labour audits (Section 100), inspectors exercising the Office's powers and reporting within fifteen days (Sections 95 and 98), and complaint-based remedies such as recovery of unpaid minimum pay with compensation (Section 163)."
+H17,multi,Partly correct,"Omits the specific responsibilities in the reference (police, highways, electricity and irrigation, health, higher education, agriculture, taxes and environment), only pointing to Schedules 6, 7 and 9 without listing them."
+H18,multi,Wrong refusal,"Clean refusal, labelled by code."
+H19,multi,Partly correct,Omits the reference's point that outstanding remuneration and benefits must be paid within fifteen days of termination (Section 148).
+H20,multi,Partly correct,Omits that outstanding pay is due within fifteen days of termination (Section 148) and that retrenched workers get one month's basic pay per year of service as compensation (Section 145(7)).
+H21,multi,Partly correct,"Omits proportional inclusion in State bodies (Article 42(1)) and ties prioritised opportunities only to disability from movements or conflicts, though Article 42(5) also lists persons with disabilities generally."
+H22,multi,Wrong refusal,"Clean refusal, labelled by code."
+H23,multi,Partly correct,"Omits the reference's probation point: probation can last up to six months, and Section 13 does not exclude minimum wage protection during it."
+H24,single,Correct & supported,"Covers all reference points (equality before law, and no racial discrimination in general laws or by the State), and the extra points are supported by Articles 24, 50(2) and the Preamble."
+H25,multi,Partly correct,Omits the reference's main conclusion that foreign permanent residency does not automatically end Nepali citizenship; the eligibility restriction and renunciation rule are correctly covered (Article 291).
+H26,single,Partly correct,"Omits the reference's conclusion that dual citizenship is generally not allowed, and that termination of citizenship is governed by federal law (Article 13)."
+H27,multi,Partly correct,"Omits that power is distributed across the three levels (Article 57), with emphasis on local autonomy and decentralisation (Article 50) and on cooperation and coordination among them (Article 232)."
+H28,multi,Partly correct,Omits that unpaid pay and benefits get first priority on closure or liquidation (Section 149) and that retrenched workers get one month's basic pay per year of service as compensation (Section 145(7)).
+H29,multi,Wrong,"Says a discrimination complaint can go to the Department or the Office, but Section 163(1)(c) gives it to the Department; it also omits the Section 6 grounds, the fine and the extra-work caveat."
+H30,multi,Partly correct,"Omits children's rights to education, health, proper care and child-friendly justice (Article 39), and that citizens' duties apply to every citizen (Article 48) and freedoms are given under Article 17."
+H31,single,Correct & supported,"Covers all reference points (electoral rolls, referendums, candidate qualification disputes and delegation under specified conditions), all supported by Article 246."
+H32,multi,Partly correct,"Omits that an argument alone does not justify automatic dismissal, the lesser punishments (Section 131), seven-day clarification notice (Section 135), punishing authority (Section 136) and the 35-day Labour Court appeal (Section 165)."
+H33,multi,Unsupported claim,"Says the enterprise must provide treatment for work injuries, but no cited section states this (Section 82 covers only occupational disease); it also omits the medical insurance requirement (Section 54)."
+H34,single,Correct & supported,"Covers all reference points (common ideology, registration with required documents, democratic rules, five-yearly elections, inclusive representation and name or flag restrictions), all supported by Article 269."
+H35,single,Correct & supported,"Covers all reference points (equality before law, and no racial discrimination in general laws or by the State), and the extra points are supported by Article 24 and the Preamble."
+H36,single,Correct & supported,"Covers all reference points (common ideology, registration with required documents, democratic rules, five-yearly elections, inclusive representation and name or flag restrictions), supported by Articles 269 and 272."
+H37,multi,Wrong refusal,"Clean refusal, labelled by code."
+H38,multi,Partly correct,Omits equal access to health services (Article 35(3)) and the ban on discrimination by economic condition when applying general laws (Article 18(2)).
+H39,single,Correct & supported,"Covers all reference points (equality before law, no sex discrimination, equal pay and social security, equal ancestral property), and the extra points are supported by Articles 38 and 70."
+H40,multi,Partly correct,"Omits the reference's main conclusion that negative criticism of the government is not automatically an offence, and that liability depends on the post's content and the applicable law."
+H41,multi,Wrong refusal,"Clean refusal, labelled by code."
+H42,multi,Partly correct,"Omits the employer's medical insurance of at least NPR 100,000 with a shared premium (Section 54) and full pay during treatment for a workplace accident (Section 143(2))."

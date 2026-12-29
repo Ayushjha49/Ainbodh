@@ -2332,3 +2332,37 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 **For Stage 8:** in the live app the rewrite call needs a short timeout of its own, and on a timeout or error the app falls back to the original question, so a hung rewrite never costs the user an answer.
 
 **R1 Stage 2 built:** `blind_half_a.py ... rewrite=saved` searches each practice question with its saved, committed Stage 1 rewrite (pipeline mode `rewrite`, no rewrite call) and stores the rewrite's tokens and time with each answer; `compare rewrite=saved` prints A0 (the answer run's piles), A1 (net gain), A2 (all not-in-the-law questions refused), A4 (cost and p50 including the rewrite call) and the changed answers; `blindpairs` / `blindreveal` with `rewrite` use the `partial2` A3. The 56 practice rewrites are committed (023cada). **Dry check:** piles 0.637 (Labour) and 0.853 (Constitution), the same as Stage 1; 19 + 37 = 56 answer calls. 267 tests pass.
+
+## Step 69: R1 Stage 2 (query rewrite) failed A3; free diagnosis of the 3 worse answers (29 Dec 2026)
+
+**What:** the answer run on the 56 practice questions with the saved Stage 1 rewrites (56 calls, Ayush), then the hidden relabel of the 21 changed answers.
+
+| | Baseline | With rewrite | Rule |
+|---|---|---|---|
+| Gold in pile, Labour / Constitution | 0.500 / 0.736 | 0.637 / 0.853 | A0: pass |
+| Gold cited, Labour / Constitution | 0.351 / 0.543 | 0.405 / 0.566 | reported |
+| Questions citing more / fewer gold | | 6 / 3 (net +3) | A1: pass |
+| Wrong refusals | 19 | 13 | A1: pass |
+| Not in the law, refused | 8 / 8 | 8 / 8 | A2: pass |
+| Cost per 1,000 / p50 / p95 (with the rewrite call) | | $1.35 / 5.7 s / 125.6 s | A4: pass |
+| Hidden relabel of 21 changed | | better 7, same 11, **worse 3** | A3: **FAIL** |
+| Newly harmful | | **2** (Constitution A:12, Labour D:11, both Wrong) | A3: FAIL |
+
+- Better (7): 6 wrong refusals became partly correct answers (Constitution A:7, D:25, D:27; Labour B:2, C:1, D:21), and Labour D:9 went from Unsupported claim to partly correct.
+- Worse (3): Constitution A:12 (partly correct -> Wrong), Constitution C:9 (partly correct -> wrong refusal), Labour D:11 (wrong refusal -> Wrong).
+- Correct & supported among the 21: 5 before, 5 after. C:7 and C:10, which broke under both `partial` versions, stayed correct.
+- **By the rule, R1 fails; no Stage 3.** Rewrite stays an optional mode (`rewrite`, `rewrite_live`); the defaults are unchanged.
+
+**Free diagnosis (law text read for each claim):**
+
+| | What the rewrite did | Search, with vs without | What the answer got wrong | Side |
+|---|---|---|---|---|
+| Constitution A:12 | A faithful restatement in the law's words ("powers and functions ... provincial level ... distribution of state power") | Gold 162 sent both times; **Schedule 6 newly sent** (all gold now in the pile). Also new: Articles 231, 233, 235 (relations between governments), not asked about | **Misread sections it was given:** Article 233(1) says a Province "shall render assistance", the answer says "may"; it cites 162(4) for legislative power, but 162(4) is about executive power. The 233 error is in a section the rewrite brought in | answering (search widened the topic) |
+| Constitution C:9 | Restated faithfully, more abstractly ("persons who have not attained the age of majority") | The same gold sent both times (39 and 17; 48 missing both times). Articles 11, 51, 52 replaced by 18, 38, 42, 43 (broader rights articles) | **Refused although the same gold was in the pile.** The baseline answer was already unstable: it answered, then added the refusal sentence | answering |
+| Labour D:11 | A faithful restatement ("discriminatory treatment ... excessive work duties") | Gold 163 sent both times; **162 newly sent** (2 of 3 gold; 6 missing both times) | **Misread a gold section:** Section 163(1)(c) gives the discrimination complaint to the Department; the answer says "the Department or the Office" (the section title names both). It also leaves out the fine and that extra work alone is not discrimination | answering |
+
+**The plain conclusion:** search did what it should. In all three, the rewrite was faithful and the gold stayed in the pile or grew. All three failures happened when the model answered: two misread sections they were given, and one refused although its gold was there. The rewrite helped indirectly in one case (A:12) by widening the pile to neighbouring topics, which gave the model more text to misread.
+
+**The general pattern across five experiments:** flash-lite's weak point is reading. It confuses "shall" and "may", which body a sub-section names, and which clause covers which power, and it refuses or answers unpredictably on multi-part questions. Any change that turns refusals into answers, or gives the model more text, turns some refusals into partly correct answers and a few into misreadings. Under "none worse, none newly harmful", 7 better against 3 worse is a fail, and the same is likely for any retrieval fix while the answer model stays the same.
+
+**Interview version:** "Query rewriting finally fixed retrieval on real wording: the right law in the prompt went from 50% to 64% on Labour and 74% to 85% on the Constitution. But the answers failed my no-regressions rule, and every failure traced back to the model misreading text it had been given. So the bottleneck moved from search to reading."
