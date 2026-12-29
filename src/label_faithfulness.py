@@ -41,6 +41,11 @@
 #       judged against the RE-CHECKED labels (eval/blind/labour_half_a_labels_rechecked.csv), which
 #       must be finished first. Same screen and rubric; clean refusals are labelled by code from the
 #       re-checked type. Saves to eval/blind/faithfulness_labels_<labeller>_half_a.csv; resumes.
+#   python src/label_faithfulness.py blindb <labeller>
+#       Stage 9 final test: hand-labels every answer of the one Labour Half B run
+#       (eval/blind/answers_half_b.json) against the frozen Half B labels, in a fixed shuffled order.
+#       Clean refusals are labelled by code. No score is shown. Saves to
+#       eval/blind/faithfulness_labels_<labeller>_half_b.csv; resumes. Commit it, then: blind_half_b.py score
 #   python src/label_faithfulness.py blindpairs <labeller> <rule set or top15>
 #       Rule A3 of a practice-set experiment (plan "Practice-set fixes"): every practice answer whose
 #       outcome or cited sections changed between the baseline run and the run with <rule set>, both
@@ -74,6 +79,7 @@ PICK_COUNT = 15
 PICK_SEED = 20261224   # Stage 3: Constitution answers
 HIDDEN_SEED = 20261225   # the order of the hidden relabel (Stage 3 prompt experiment)
 BLIND_PAIRS_SEED = 20261227   # the order of the practice-set hidden relabels
+HALF_B_SEED = 20261229   # the order of the Half B faithfulness labelling (Stage 9)
 
 LABELS = {
     "1": "Correct & supported",
@@ -418,7 +424,7 @@ def blind_items():
     return pairs
 
 
-def blind_mode(labeller, pairs=None, path=None, ask=input):
+def blind_mode(labeller, pairs=None, path=None, ask=input, show_summary=True):
     # pairs and path can be given by tests; by default the real Half A answers and labels file
     if pairs is None:
         pairs = blind_items()
@@ -457,9 +463,39 @@ def blind_mode(labeller, pairs=None, path=None, ask=input):
         save_labels(labeller, labels, order, path)
     print("")
     print("Saved", len(labels), "of", len(order), "labels to", path)
-    if len(labels) == len(order):
+    if len(labels) == len(order) and show_summary:
         print_label_summary(labels)
+    if len(labels) == len(order) and not show_summary:
+        print("All labelled. Commit the file, then: python src/blind_half_b.py score")
     return labels
+
+
+def half_b_labels_path(labeller):
+    return os.path.join(config.EVAL_DIR, "blind", "faithfulness_labels_" + labeller + "_half_b.csv")
+
+
+def half_b_items(rows, answers):
+    # [(row, item)] for every Half B answer, judged against the frozen Half B labels, in a fixed shuffled order
+    import blind_half_a
+    labelled = blind_half_a.with_labels(rows, answers)
+    pairs = []
+    for row in rows:
+        key = blind_half_a.row_key(row)
+        shown = {"id": key, "type": row["type"].strip(), "question": row["question"],
+                 "gold_sections": row["gold_sections"].strip(), "reference_answer": row["reference_answer"]}
+        pairs.append((shown, labelled[key]))
+    random.Random(HALF_B_SEED).shuffle(pairs)
+    return pairs
+
+
+def half_b_mode(labeller):
+    import blind_half_a
+    import blind_half_b
+    rows = blind_half_a.load_labels(blind_half_b.LABELS_PATH)
+    answers = blind_half_a.load_answers(blind_half_b.ANSWERS_PATH)
+    if len(rows) == 0 or len(answers) != len(rows):
+        raise SystemExit("The Half B run is not complete: " + str(len(answers)) + " of " + str(len(rows)) + " answered.")
+    return blind_mode(labeller, half_b_items(rows, answers), half_b_labels_path(labeller), show_summary=False)
 
 
 def blind_pairs_paths(labeller, rule_set):
@@ -975,6 +1011,8 @@ def main():
         hand_mode(name)
     elif len(sys.argv) >= 3 and sys.argv[1] == "blind":
         blind_mode(sys.argv[2])
+    elif len(sys.argv) >= 3 and sys.argv[1] == "blindb":
+        half_b_mode(sys.argv[2])
     elif len(sys.argv) >= 4 and sys.argv[1] == "blindpairs":
         blind_pairs_mode(sys.argv[2], sys.argv[3])
     elif len(sys.argv) >= 4 and sys.argv[1] == "blindreveal":
@@ -993,6 +1031,7 @@ def main():
         print("       python src/label_faithfulness.py pairs <labeller> <run A> <run B> <ids> act=constitution")
         print("       python src/label_faithfulness.py reveal <labeller>")
         print("       python src/label_faithfulness.py blind <labeller>")
+        print("       python src/label_faithfulness.py blindb <labeller>")
         print("       python src/label_faithfulness.py blindpairs <labeller> <rule set>")
         print("       python src/label_faithfulness.py blindreveal <labeller> <rule set>")
 

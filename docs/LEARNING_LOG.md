@@ -2451,3 +2451,19 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **Interview version:** "The one model that looked better, a thinking Flash model, cited the right law more often, but the free tier allowed 20 requests a day and it took about 10 seconds. So I shipped on the cheaper model and noted it as the first retest with a paid key."
 
+## Step 74: Froze the system and built the tools for the final sealed test (Labour Half B) (29 Dec 2026)
+
+**What:** Stage 8 is on hold. The final test's rule was written into the plan before anyone reads Half B. Then the system was frozen and checked, and the Half B tools were built without opening any Half B question.
+
+- **Frozen system:** `gemini-3.1-flash-lite`, no rewrite, default rules (Labour `standard`, Constitution `complete`), `RERANK_WEIGHT` 1, top 10, cache off. Checks: 279 tests pass; the free dry check rebuilds every dev prompt identically (Labour 126 of 126, Constitution 108 of 108). Git tag `final-system` on the commit with these tools.
+- **`label_blind.py labourb`:** makes `eval/blind/labour_half_b_labels.csv` from the half-B rows of the split (once, labels empty), then the usual labelling screen.
+- **`blind_half_b.py`:**
+  - `check`: are the labels finished and committed; is the system frozen.
+  - `run`: the one run of 19 calls. It refuses unless the labels are complete and committed, and unless `src/` and `data/` equal the tag. It prints progress only, never a score.
+  - `score`: refuses until every answer has a faithfulness label and that file is committed. Then it prints Half B next to Half A's first run and the Labour dev set, plus cost and latency.
+- **`label_faithfulness.py blindb ayush`:** every Half B answer in a fixed shuffled order (seed 20261229), clean refusals by code, and no counts printed at the end.
+
+**Why keep the scores hidden:** if the labeller sees "cited 0.4" first, borderline answers drift towards the number. Labels committed before any score cannot.
+
+**Interview version:** "For the final test I froze the system with a git tag that the runner checks, committed the labels before the run, and hid every score until my answer-quality labels were committed too, so nothing could be tuned or nudged after seeing results."
+

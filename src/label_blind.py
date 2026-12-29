@@ -3,6 +3,10 @@
 # Usage:
 #   python src/label_blind.py           the 37 Constitution questions (eval/blind/constitution_labels.csv)
 #   python src/label_blind.py labour    the 19 Labour Half A questions (eval/blind/labour_half_a_labels.csv)
+#   python src/label_blind.py labourb   the 19 Labour Half B questions, the final sealed test
+#                                       (eval/blind/labour_half_b_labels.csv). The first time, the file is
+#                                       made from the half-B rows of eval/blind/labour_split.csv with empty
+#                                       labels. Label by reading the law only; commit the file before the run.
 #   python src/label_blind.py kinds     quick pass over the Constitution file: ONLY the kind can change
 #                                       (type, gold, answer and note are locked); skips rows with a kind
 #   python src/label_blind.py recheck   re-check the 19 Labour Half A labels AFTER the one run, into a
@@ -42,6 +46,9 @@ import corpus
 
 LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "constitution_labels.csv")
 LABOUR_LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "labour_half_a_labels.csv")
+# Stage 9 final sealed test (plan, 29 Dec 2026)
+SPLIT_PATH = os.path.join(config.EVAL_DIR, "blind", "labour_split.csv")
+HALF_B_LABELS_PATH = os.path.join(config.EVAL_DIR, "blind", "labour_half_b_labels.csv")
 LAW_NAMES = {"constitution": "the Constitution", "labour": "the Labour Act"}
 COLUMNS = ["writer", "line", "question", "type", "kind", "gold_sections", "reference_answer", "notes"]
 TYPES = ["single", "multi", "not_in_act"]
@@ -97,6 +104,22 @@ def save_rows(path, rows, columns=COLUMNS):
         for row in rows:
             writer.writerow(row)
     os.replace(temporary, path)
+
+
+def make_half_b_file(split_path=SPLIT_PATH, labels_path=HALF_B_LABELS_PATH):
+    # Makes the empty Half B labels file from the split, only if it does not exist yet.
+    # Returns how many questions it wrote (0 if the file already existed). Never prints a question.
+    if os.path.exists(labels_path):
+        return 0
+    with open(split_path, "r", encoding="utf-8", newline="") as f:
+        split_rows = list(csv.DictReader(f))
+    rows = []
+    for split_row in split_rows:
+        if split_row["half"].strip() == "B":
+            rows.append({"writer": split_row["writer"], "line": split_row["line"], "question": split_row["question"],
+                         "type": "", "kind": "", "gold_sections": "", "reference_answer": "", "notes": ""})
+    save_rows(labels_path, rows)
+    return len(rows)
 
 
 def has_kind(row):
@@ -399,11 +422,16 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "labour":
         run(LABOUR_LABELS_PATH, act_id="labour")
+    elif len(sys.argv) > 1 and sys.argv[1] == "labourb":
+        made = make_half_b_file()
+        if made > 0:
+            print("Made " + HALF_B_LABELS_PATH + " with " + str(made) + " questions (labels empty).")
+        run(HALF_B_LABELS_PATH, act_id="labour")
     elif len(sys.argv) > 1 and sys.argv[1] == "kinds":
         run(kinds_only=True)
     elif len(sys.argv) > 1 and sys.argv[1] == "recheck":
         run(RECHECK_PATH, act_id="labour", frozen_path=LABOUR_LABELS_PATH)
     elif len(sys.argv) > 1:
-        raise SystemExit("Usage: python src/label_blind.py [labour | kinds | recheck]")
+        raise SystemExit("Usage: python src/label_blind.py [labour | labourb | kinds | recheck]")
     else:
         run()
