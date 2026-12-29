@@ -2365,4 +2365,31 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **The general pattern across five experiments:** flash-lite's weak point is reading. It confuses "shall" and "may", which body a sub-section names, and which clause covers which power, and it refuses or answers unpredictably on multi-part questions. Any change that turns refusals into answers, or gives the model more text, turns some refusals into partly correct answers and a few into misreadings. Under "none worse, none newly harmful", 7 better against 3 worse is a fail, and the same is likely for any retrieval fix while the answer model stays the same.
 
+**Decision (29 Dec 2026, Ayush):** the rule stays "none worse, none newly harmful" for R1, with no change after the fact. R1 would also fail a looser "harmful must not rise" rule: harmful answers among the 21 went from 1 (Labour D:9, Unsupported claim) to 2 (Constitution A:12 and Labour D:11, both Wrong). R2 (generated questions) is skipped for now, because the bottleneck is the answering model, not search.
+
 **Interview version:** "Query rewriting finally fixed retrieval on real wording: the right law in the prompt went from 50% to 64% on Labour and 74% to 85% on the Constitution. But the answers failed my no-regressions rule, and every failure traced back to the model misreading text it had been given. So the bottleneck moved from search to reading."
+
+## Step 70: Which stronger Gemini models can we use on the free tier? (29 Dec 2026)
+
+**What:** a free check before any model experiment. I read Google's models, rate-limits, pricing and thinking pages, listed the models our key can see (a free call), and made at most 3 one-word test calls per candidate ("Reply with the single word OK.", default thinking, 90 s timeout).
+
+| Model | Test calls | Free tier | Price in / out per 1M tokens | Thinks by default |
+|---|---|---|---|---|
+| `gemini-3-flash-preview` | **2 of 2 OK** (1.7 s, 3.0 s) | yes | $0.50 / $3.00 | yes (high); "minimal" possible |
+| `gemini-3.5-flash-lite` | **2 of 2 OK** (1.5 s, 1.2 s) | yes | $0.30 / $2.50 | minimal (like 3.1 Flash-Lite) |
+| `gemini-4-hydrogen` | 2 of 3 OK (1 timeout at 90 s, then 4.8 s, 1.9 s) | yes | $1.50 / $7.50 | yes (high); lowest "low" |
+| `gemini-helium` | 2 of 3 OK (one 503) | yes (data used to improve products) | $1.50 / $7.50 | yes (high); "minimal" possible |
+| `gemini-4-helium` | 1 of 3 OK (two 503s) | not on the docs pages | not on the docs pages | - |
+| `gemini-3.5-flash`, `gemini-3.6-flash`, `gemini-3.7-flash` | 0 of 3 (503 "high demand", one 504) | 3.6: yes; 3.5 and 3.7 not on the docs pages | 3.6: $0.75 / $3.75, $1.50 / $7.50 from 1 Jan 2027 | 3.6: yes (medium) |
+| `gemini-3.8-flash` | 0 of 3 (429, free-tier quota exceeded) | yes | $1.50 / $7.50 from 1 Jan 2027 | yes (medium) |
+| `gemini-3.1-pro-preview`, `gemini-4-neon`, `gemini-4-carbon` | 0 of 1 (429, **free-tier limit 0**) | **no** | $2.00 / $12.00; $3.00 / $15.00; $4.00 / $20.00 | yes |
+
+- The rate-limits page gives no free-tier requests-per-minute or requests-per-day numbers for any Gemini text model; it points to the AI Studio dashboard. Not guessed.
+- The 3.8 Flash 429 text was cut off before the limit number, so I cannot say which free limit was hit. No more calls were made (3 was the cap).
+- Gemini 4 Hydrogen and Helium thinking tokens on a one-word reply were 18-27; on our real prompts they will be far higher (3.8 Flash used 527-1,308).
+- `gemini-3-flash-preview` is a preview, which the pricing page calls a "legacy Flash model". Google promises at least 2 weeks' notice before shutting down a preview.
+
+**What it means:** four candidates worked today: 3 Flash preview, 3.5 Flash-Lite, 4 Hydrogen and Helium. Only the first two answered every call. Whether any of them reads the law better than 3.1 Flash-Lite is exactly what an experiment would measure; the docs do not say.
+
+**Interview version:** "Before testing a stronger model, I checked what was actually usable: half the stronger models had no free tier or were overloaded that day. Three tiny calls per model told me more than the docs, which listed no free limits at all."
+
