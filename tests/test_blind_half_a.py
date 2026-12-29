@@ -523,3 +523,46 @@ def test_rewrite_needs_its_saved_rewrites(monkeypatch, tmp_path):
         assert False, "should have stopped"
     except SystemExit as stop:
         assert "No saved rewrite" in str(stop)
+
+
+def test_stronger_model_with_saved_rewrites_is_one_experiment_with_two_changes():
+    name = "gemini-3.5-flash-lite-rewrite"
+    assert half_a.is_model_experiment(name) and half_a.uses_saved_rewrites(name)
+    assert half_a.uses_saved_rewrites("rewrite") and not half_a.uses_saved_rewrites("gemini-3.8-flash")
+    assert half_a.MODEL_EXPERIMENTS[name] == {"model": "gemini-3.5-flash-lite", "thinking_level": None, "rewrite": True}
+    assert half_a.answers_path_for("labour", name).endswith("answers_half_a_gemini-3.5-flash-lite-rewrite.json")
+    # rewrite=saved on top of it is still two experiments at once
+    try:
+        half_a.main(["dry", "model=" + name, "rewrite=saved"])
+        assert False, "should have stopped"
+    except SystemExit as stop:
+        assert "Usage" in str(stop)
+
+
+def test_model_with_rewrite_adds_the_saved_rewrite_call_to_cost_and_time():
+    rows, before, after = model_runs()
+    for key in after:
+        after[key]["thinking_tokens"] = None
+        after[key]["wait_seconds"] = 0.0
+        after[key]["rewrite"] = {"query": "x", "input_tokens": 200, "output_tokens": 40, "llm_seconds": 1.5, "wait_seconds": 0.5}
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "gemini-3.5-flash-lite-rewrite"))
+    # answer: 4000 in at $0.30 + 100 out at $2.50 per 1M = $0.00145; rewrite (flash-lite 3.1 prices):
+    # 200 in at $0.25 + 40 out at $1.50 = $0.00011 -> $1.56 per 1,000; time 1 + 4 + (1.5 - 0.5) = 6 s
+    assert "Saved rewrite call, added to the experiment: cost per 1,000 questions $0.11" in text
+    assert "Tokens per question, after: input 4000 | output 100 | thinking 0 | cost per 1,000 questions $1.56 | p50 6.0 s" in text
+    assert "A5 cost at most $10 per 1,000 questions and p50 at most 6 s (saved rewrite call included): PASS" in text
+
+
+def test_r1_reference_lines_check_identical_prompts_and_report_the_model_alone():
+    rows, before, after = model_runs()
+    for key in before:
+        before[key]["prompt_words"] = 2000
+        after[key]["prompt_words"] = 2000
+    after["A:1"]["answer"] = "Paid leave [Section 45]."
+    text = "\n".join(half_a.r1_reference_lines([("Made-up set", rows, before, after)]))
+    assert "prompts identical 3 of 3" in text and "wrongly refused 1 -> 0" in text and "citing more gold 1, fewer 0" in text
+    assert "A0 sections and prompts identical to the R1 answer run: PASS" in text
+    after["B:4"]["retrieved"] = ["29", "31"]
+    text = "\n".join(half_a.r1_reference_lines([("Made-up set", rows, before, after)]))
+    assert "prompts identical 2 of 3" in text
+    assert "A0 sections and prompts identical to the R1 answer run: FAIL" in text

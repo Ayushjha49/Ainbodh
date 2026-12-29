@@ -2393,3 +2393,21 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **Interview version:** "Before testing a stronger model, I checked what was actually usable: half the stronger models had no free tier or were overloaded that day. Three tiny calls per model told me more than the docs, which listed no free limits at all."
 
+## Step 71: Built the stronger-model experiment (gemini-3.5-flash-lite + saved R1 rewrites) (29 Dec 2026)
+
+**What:** Ayush chose `gemini-3.5-flash-lite` over `gemini-3-flash-preview`. It is stable, and it thinks at "minimal" by default like our model, so the test isolates reading ability. The rule was committed in the plan before building. The experiment makes **two changes, labelled as such**: the model, and search with the saved R1 rewrites.
+
+- Price checked on the pricing page: $0.30 / $2.50 per 1M tokens, no dated change.
+- One experiment entry, `model=gemini-3.5-flash-lite-rewrite`, carries both changes. `rewrite=saved` on top of it is refused as a second experiment.
+- **compare** reuses the model experiment's A1, A2 and A5. A5 adds the saved rewrite call: its tokens priced at 3.1 Flash-Lite prices (the model that made it), and its time without waits. A new block compares against R1's flash-lite answers: A0 (identical prompts), plus a reported "model alone" view.
+- The hidden relabel uses the model experiment's A3 and A4: every question where either run answered; none worse, none newly harmful, at least 3 more Correct & supported.
+- Free-tier requests per day for this model: not recorded yet. The figure Ayush sent was still the placeholder.
+
+| Dry check (free) | Labour Half A | Constitution practice |
+|---|---|---|
+| Prompts identical to the R1 answer run | 19 of 19 | 37 of 37 |
+| Gold in pile | 0.637 | 0.853 |
+| Gemini calls a run would make | 19 | 37 |
+
+**Interview version:** "To test whether a stronger model reads the law better, I kept the search exactly as in the last experiment, checking that every prompt was byte-for-byte the same, so the only thing that could change the answers was the model."
+

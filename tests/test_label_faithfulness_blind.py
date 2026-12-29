@@ -153,3 +153,9 @@ def test_careful_needs_two_more_correct_and_names_it_a1():
 def test_rewrite_uses_the_partial2_a3_and_no_correct_count():
     assert lf.A3_RULES["rewrite"] == "baseline_harm"
     assert "rewrite" not in lf.A4_MORE_CORRECT
+
+
+def test_stronger_model_with_rewrites_uses_the_model_experiment_a3_and_a4():
+    name = "gemini-3.5-flash-lite-rewrite"
+    assert lf.A3_RULES[name] == "baseline_harm"
+    assert lf.A4_MORE_CORRECT[name] == 3 and lf.MORE_CORRECT_RULE_NAME[name] == "A4"

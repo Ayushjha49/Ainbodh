@@ -41,7 +41,12 @@
 #   The question and its SAVED Stage 1 rewrite (eval/blind/rewrites_*.json, practice_retrieval.py) are
 #   searched and fused (pipeline mode "rewrite"); no rewrite call is made here.
 #   dry / run / compare rewrite=saved; answers in answers_half_a_rewrite.json / answers_constitution_blind_rewrite.json.
-# An experiment changes one thing: rules=, top= and model= are never used together.
+# Stronger model + saved R1 rewrites (plan, rule fixed 29 Dec 2026; TWO changes, labelled as such):
+#   model=gemini-3.5-flash-lite-rewrite = gemini-3.5-flash-lite answering, searched with the saved R1 rewrites.
+#   dry checks that every prompt equals the R1 answer run's (sections and words); compare adds A0 and the
+#   reported comparison with the R1 answers. Answers in answers_half_a_gemini-3.5-flash-lite-rewrite.json etc.
+# An experiment changes one thing: rules=, top=, model= and rewrite=saved are never used together
+# (the one planned exception is the model entry above that carries "rewrite": True).
 
 import datetime
 import json
@@ -387,7 +392,16 @@ def is_top_experiment(experiment):
 MODEL_EXPERIMENTS = {
     "gemini-3.8-flash": {"model": "gemini-3.8-flash", "thinking_level": None},
     "gemini-3.8-flash-low": {"model": "gemini-3.8-flash", "thinking_level": "low"},
+    # Two changes on purpose (plan, 29 Dec 2026): this model AND the saved R1 rewrites; default thinking (minimal)
+    "gemini-3.5-flash-lite-rewrite": {"model": "gemini-3.5-flash-lite", "thinking_level": None, "rewrite": True},
 }
+
+
+def uses_saved_rewrites(experiment):
+    # True for R1 ("rewrite") and for a model experiment that also searches with the saved rewrites
+    if experiment == "rewrite":
+        return True
+    return is_model_experiment(experiment) and MODEL_EXPERIMENTS[experiment].get("rewrite", False)
 
 
 def is_model_experiment(experiment):
@@ -516,6 +530,8 @@ def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
     # A1, A2, A5 and the answers for the hidden relabel (A3, A4) of the model experiment (rule fixed 27 Dec 2026)
     lines = []
     usage = {}
+    rewrite_input = []
+    rewrite_output = []
     for which in ["before", "after"]:
         usage[which] = {"input": [], "output": [], "thinking": [], "seconds": []}
     for name, rows, before, after in sets:
@@ -527,7 +543,13 @@ def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
                 usage[which]["output"].append(item["output_tokens"] or 0)
                 usage[which]["thinking"].append(item.get("thinking_tokens") or 0)
                 # llm_seconds includes the waits between retries; the rule leaves waits out
-                usage[which]["seconds"].append(item["retrieve_seconds"] + item["llm_seconds"] - item.get("wait_seconds", 0.0))
+                seconds = item["retrieve_seconds"] + item["llm_seconds"] - item.get("wait_seconds", 0.0)
+                if which == "after" and "rewrite" in item:
+                    # the saved rewrite call this answer's search used: its time without waits
+                    seconds = seconds + item["rewrite"]["llm_seconds"] - item["rewrite"]["wait_seconds"]
+                    rewrite_input.append(item["rewrite"]["input_tokens"] or 0)
+                    rewrite_output.append(item["rewrite"]["output_tokens"] or 0)
+                usage[which]["seconds"].append(seconds)
     prices = {"before": config.PRICE_PER_MILLION[config.LLM_MODEL_NAME],
               "after": config.PRICE_PER_MILLION[MODEL_EXPERIMENTS[model_name]["model"]]}
     cost = {}
@@ -535,6 +557,12 @@ def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
     for which in ["before", "after"]:
         cost[which] = metrics.cost_per_thousand_queries(usage[which]["input"], usage[which]["output"],
                                                         usage[which]["thinking"], prices[which])
+        if which == "after" and len(rewrite_input) > 0:
+            # the rewrites were made by the current model (flash-lite 3.1), so they are priced as that model
+            rewrite_cost = metrics.cost_per_thousand_queries(rewrite_input, rewrite_output, [0] * len(rewrite_input),
+                                                             config.PRICE_PER_MILLION[config.LLM_MODEL_NAME])
+            lines.append("Saved rewrite call, added to the experiment: cost per 1,000 questions $" + str(round(rewrite_cost, 2)))
+            cost[which] = cost[which] + rewrite_cost
         p50[which] = metrics.percentile(usage[which]["seconds"], 50)
         lines.append("Tokens per question, " + which + ": input " + str(round(metrics.average(usage[which]["input"])))
                      + " | output " + str(round(metrics.average(usage[which]["output"])))
@@ -555,11 +583,43 @@ def model_rule_lines(sets, model_name, total_wrong, total_no_answer, changed):
                  + " (needs 15 or fewer): " + ("PASS" if a1 else "FAIL"))
     lines.append("A2 questions the law does not answer, refused: " + str(total_no_answer[1]) + " of " + str(total_no_answer[2])
                  + " (needs all): " + ("PASS" if a2 else "FAIL"))
-    lines.append("A5 cost at most $10 per 1,000 questions and p50 at most 6 s: " + ("PASS" if a5 else "FAIL"))
+    with_rewrite = ""
+    if len(rewrite_input) > 0:
+        with_rewrite = " (saved rewrite call included)"
+    lines.append("A5 cost at most $10 per 1,000 questions and p50 at most 6 s" + with_rewrite + ": " + ("PASS" if a5 else "FAIL"))
     lines.append("A3 and A4 need the hidden relabel of every question where either run answered (" + str(len(changed))
                  + "): none worse, none newly harmful, at least 3 more Correct & supported.")
     for one in changed:
         lines.append("   " + one)
+    return lines
+
+
+def r1_reference_lines(sets):
+    # sets = [(name, rows, R1 rewrite answers, experiment answers)]: the model + rewrite experiment against
+    # R1's flash-lite answers with the same searches. A0 = the sections sent are identical; the rest is reported only.
+    lines = ["Against R1's flash-lite rewrite answers (A0, then reported only: how much is the model alone):"]
+    a0 = True
+    for name, rows, r1, after in sets:
+        same = 0
+        summaries = []
+        for answers in [r1, after]:
+            scores = []
+            for row in rows:
+                scores.append((row_key(row), metrics.score_answer(answers[row_key(row)])))
+            summaries.append(metrics.summarize_scores(scores))
+        for row in rows:
+            key = row_key(row)
+            if r1[key]["retrieved"] == after[key]["retrieved"] and r1[key]["prompt_words"] == after[key]["prompt_words"]:
+                same = same + 1
+        if same != len(rows):
+            a0 = False
+        more, fewer = gold_cited_change(rows, r1, after)
+        lines.append("   " + name + ": prompts identical " + str(same) + " of " + str(len(rows))
+                     + " | gold in pile " + str(round(summaries[0]["in_pile"], 3)) + " -> " + str(round(summaries[1]["in_pile"], 3))
+                     + " | gold cited " + str(round(summaries[0]["cited"], 3)) + " -> " + str(round(summaries[1]["cited"], 3))
+                     + " | wrongly refused " + str(len(summaries[0]["wrong_refusals"])) + " -> " + str(len(summaries[1]["wrong_refusals"]))
+                     + " | citing more gold " + str(len(more)) + ", fewer " + str(len(fewer)))
+    lines.append("A0 sections and prompts identical to the R1 answer run: " + ("PASS" if a0 else "FAIL"))
     return lines
 
 
@@ -685,27 +745,40 @@ def top_rule_lines(sets, total_wrong, total_no_answer, changed):
     return lines
 
 
-def dry_check_rewrite(act, rows):
-    # R1 Stage 2 dry run: rebuild every search with the saved rewrite, no Gemini; prints the piles
+def dry_check_rewrite(act, rows, experiment="rewrite"):
+    # Dry run with the saved rewrites, no Gemini; prints the piles.
+    # For the model + rewrite experiment it also checks every prompt equals the R1 answer run's (A0).
     import pipeline
     rewrites = load_practice_rewrites(act, rows)
     system = pipeline.load_pipeline("rewrite", config.LLM_MODEL_NAME, dry_run=True, act_filter=act)
     piles = []
     changed = 0
+    same_as_r1 = 0
     baseline = load_answers(SETS[act]["answers"])
+    r1 = None
+    if experiment != "rewrite":
+        r1 = load_answers(answers_path_for(act, "rewrite"))
     for row in rows:
         key = row_key(row)
         output = system.answer_question(row["question"], "rewrite", config.TOP_K, dry_run=True,
                                         rewrite_query=rewrites[key]["rewrite"]["query"])
         if output["retrieved"] != baseline[key]["retrieved"]:
             changed = changed + 1
+        if r1 is not None:
+            if key in r1 and output["retrieved"] == r1[key]["retrieved"] and output["prompt_words"] == r1[key]["prompt_words"]:
+                same_as_r1 = same_as_r1 + 1
+            else:
+                print("DIFF", key, "| the sections or prompt differ from the R1 answer run")
         if row["type"].strip() != "not_in_act":
             groups = metrics.gold_groups(baseline[key]["gold"])
             piles.append(metrics.group_recall_at_k(groups, output["retrieved"], len(output["retrieved"])))
     print("DRY RUN | " + SETS[act]["name"] + " | question + saved rewrite | gold in pile "
           + str(round(metrics.average(piles), 3)) + " | sections sent differ from the first run on " + str(changed)
           + " of " + str(len(rows)))
-    print("A real run would make", len(still_to_run(rows, load_answers(answers_path_for(act, "rewrite")))),
+    if r1 is not None:
+        print("Model " + MODEL_EXPERIMENTS[experiment]["model"] + " | prompts identical to the R1 answer run (sections and words): "
+              + str(same_as_r1) + " of " + str(len(rows)))
+    print("A real run would make", len(still_to_run(rows, load_answers(answers_path_for(act, experiment)))),
           "Gemini calls (answers only; the rewrites are saved).")
 
 
@@ -797,6 +870,8 @@ def main(arguments):
         if experiment is not None:
             raise SystemExit(usage)
         experiment = "rewrite"
+    if uses_saved_rewrites(experiment):
+        use_rewrite = True
     if len(words) not in [1, 2] or words[0] not in ["check", "run", "rescore", "dry", "compare"]:
         raise SystemExit(usage)
     if len(words) == 2 and (words[1] != "constitution" or words[0] in ["rescore", "compare"]):
@@ -827,6 +902,14 @@ def main(arguments):
             sets.append((SETS[one_act]["name"], rows_one, before, after))
         for line in compare_lines(sets, experiment):
             print(line)
+        if is_model_experiment(experiment) and uses_saved_rewrites(experiment):
+            r1_sets = []
+            for name, rows_one, before, after in sets:
+                act_one = after[row_key(rows_one[0])]["act_filter"]
+                r1_sets.append((name, rows_one, load_answers(answers_path_for(act_one, "rewrite")), after))
+            print("")
+            for line in r1_reference_lines(r1_sets):
+                print(line)
         return
     labels_path = SETS[act]["labels"]
     answers_path = answers_path_for(act, experiment)
@@ -843,7 +926,7 @@ def main(arguments):
     if model_name != config.LLM_MODEL_NAME:
         run_name = run_name + ", model " + model_name
     if arguments[0] == "dry" and use_rewrite:
-        dry_check_rewrite(act, rows)
+        dry_check_rewrite(act, rows, experiment)
         return
     if arguments[0] == "dry":
         dry_check(act, rule_set, rows, top_k, model_name)
@@ -912,6 +995,8 @@ def main(arguments):
             raise SystemExit("Commit " + PRACTICE_REWRITES[act] + " first, so the rewrites are fixed before any answer.")
         warm_mode = "rewrite"
         info["search"] = "question + saved Stage 1 rewrite (mode rewrite)"
+        if is_model_experiment(experiment):
+            info["experiment"] = experiment + " (two changes: model + saved R1 rewrites)"
     system.warm_up(warm_mode, top_k)
     run_questions(system, todo, answers, answers_path, info, print, time_retrieval.power_state, act, top_k, rewrites)
     print("")

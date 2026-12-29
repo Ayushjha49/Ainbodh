@@ -123,6 +123,8 @@ PRICE_PER_MILLION = {
     # Model experiment (plan, 27 Dec 2026): the price from 1 Jan 2027 ($0.75 / $3.75 through 31 Dec 2026),
     # from aistudio.google.com/docs/pricing, checked 27 Dec 2026.
     "gemini-3.8-flash": {"input": 1.50, "output": 7.50},
+    # Stronger model + saved rewrites (plan, 29 Dec 2026): no dated change on the pricing page, checked 29 Dec 2026
+    "gemini-3.5-flash-lite": {"input": 0.30, "output": 2.50},
 }
 
 # ---------- Web demo (src/app.py) ----------
