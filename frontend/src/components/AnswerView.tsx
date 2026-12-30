@@ -394,8 +394,7 @@ function SourceCard({ source, labels, active, unitOfAct, onOpen }: { source: Sou
 
 function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openSource: Props["openSource"]; askBothLaws: () => void }) {
   const explanation = refusalExplanation(result.answer).replace(/\[([^\]]*)\]/g, "$1");
-  const chips = refusalChips(result.refusal_pointers, result.sections_given);
-  const related = chips.sections;
+  const related = refusalChips(result.refusal_pointers, result.sections_given);
   const notGiven = pointersNotGiven(result.refusal_pointers);
   return (
     <div className="rounded-2xl border border-navy-100 bg-navy-50/70 p-5 sm:p-6 dark:border-navy-800 dark:bg-navy-900">
@@ -415,7 +414,7 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
       {related.length > 0 && (
         <div className="mt-5">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">
-            {chips.named ? "Sections named above" : "Closest sections we found"}
+            Closest sections we found
           </p>
           <div className="flex flex-wrap gap-2">
             {related.map((section) => (

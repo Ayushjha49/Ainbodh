@@ -188,20 +188,18 @@ test("the Open to read words match the kind of unit", () => {
   assert.equal(openToRead(section("constitution", "Preamble"), UNITS), "Open to read the Preamble");
 });
 
-test("refusal chips: the sections the explanation names that were sent, else the top 3 by search", () => {
-  const given = [section("constitution", "64"), section("constitution", "164"), section("constitution", "78"), section("constitution", "87")];
+test("refusal chips: the sections the explanation names (if sent) first, then search order, no repeats, at most 5", () => {
+  const given = ["64", "164", "78", "170", "87", "84", "76"].map((n) => section("constitution", n));
   const named76 = { ...section("constitution", "76"), was_given: true };
   const named87 = { ...section("constitution", "87"), was_given: true };
   const notSent = { ...section("constitution", "99"), was_given: false };
-  const withNames = refusalChips([named87, named76, notSent], given);
-  assert.equal(withNames.named, true);
-  assert.deepEqual(withNames.sections.map((s) => s.number), ["87", "76"]);
+  assert.deepEqual(refusalChips([named87, named76, notSent], given).map((s) => s.number), ["87", "76", "64", "164", "78"]);
   assert.deepEqual(pointersNotGiven([named87, named76, notSent]).map((s) => s.number), ["99"]);
-  // nothing named, only unsent ones, or an older response without the field: top 3 by search
+  // a named section already in the search's top ones is not shown twice
+  assert.deepEqual(refusalChips([{ ...section("constitution", "164"), was_given: true }], given).map((s) => s.number), ["164", "64", "78", "170", "87"]);
+  // nothing named, only unsent ones, or an older response without the field: search order
   for (const pointers of [[], [notSent], undefined]) {
-    const fallback = refusalChips(pointers, given);
-    assert.equal(fallback.named, false);
-    assert.deepEqual(fallback.sections.map((s) => s.number), ["64", "164", "78"]);
+    assert.deepEqual(refusalChips(pointers, given).map((s) => s.number), ["64", "164", "78", "170", "87"]);
   }
+  assert.equal(refusalChips(undefined, given.slice(0, 2)).length, 2);
 });
-

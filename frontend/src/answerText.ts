@@ -18,19 +18,32 @@ export function refusalExplanation(answer: string): string {
   return paragraphs.slice(1).join("\n\n").trim();
 }
 
-// The chips under a refusal (v2): the sections the refusal's "nearest" line names, when those were
-// sent to the model; otherwise the top 3 sections by search. "named" says which one it is.
-export function refusalChips(pointers: Section[] | undefined, sectionsGiven: Section[]): { sections: Section[]; named: boolean } {
-  const named: Section[] = [];
+// The chips under a refusal (v2): up to 5. First the sections the refusal's "nearest" line names,
+// when those were sent to the model; then the sections in search order. No section twice.
+export const REFUSAL_CHIPS = 5;
+
+export function refusalChips(pointers: Section[] | undefined, sectionsGiven: Section[]): Section[] {
+  const chips: Section[] = [];
+  const labels: string[] = [];
+  const candidates: Section[] = [];
   for (const section of pointers ?? []) {
     if (section.was_given) {
-      named.push(section);
+      candidates.push(section);
     }
   }
-  if (named.length > 0) {
-    return { sections: named, named: true };
+  for (const section of sectionsGiven) {
+    candidates.push(section);
   }
-  return { sections: sectionsGiven.slice(0, 3), named: false };
+  for (const section of candidates) {
+    if (chips.length === REFUSAL_CHIPS) {
+      break;
+    }
+    if (!labels.includes(section.label)) {
+      labels.push(section.label);
+      chips.push(section);
+    }
+  }
+  return chips;
 }
 
 // Sections the refusal's "nearest" line names that were NOT sent to the model

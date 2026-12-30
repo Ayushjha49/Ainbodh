@@ -2521,3 +2521,5 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **Interview version:** "The refusal card said 'see Articles 76 and 87' but showed buttons for other articles, because the buttons were just the search's top 3. Now the buttons follow what the model actually named, and the page checks that those sections exist and were really given to the model."
 
+**Change (Ayush, same day):** the model's picks are added in front of the search's top sections, not instead of them. The page shows up to 5 chips: first the sections the refusal's line names (only if they were sent), then sections in search order, with no section twice. The heading stays "Closest sections we found".
+
