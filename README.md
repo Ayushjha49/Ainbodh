@@ -2,7 +2,9 @@
 
 **Ainbodh** (ऐन *ain*, "Act" + बोध *bodh*, "understanding") lets you ask a plain-English question about two of Nepal's laws: the **Labour Act 2074 (2017)** and the **Constitution of Nepal 2072 (2015)**. It finds the relevant sections or Articles, and Gemini answers **only from that text**, with a citation after each fact. If the law does not answer the question, it says so instead of guessing.
 
-![Ainbodh: an answer about who counts as the employer, with the cited definition, Section 2(m), highlighted in the law panel beside the answer](docs/screenshot.png)
+![Ainbodh start screen: a search box with a law picker (Labour Act, Constitution, Both laws) and four example questions](docs/screenshot.png)
+
+![Ainbodh answer: a question about lighter work during pregnancy, answered with citations to Sections 81 and 6, and Section 81 open in the law panel beside the answer](docs/screenshot-answer.png)
 
 Built from scratch in plain Python (no RAG framework), with a FastAPI backend and a React page. Every design choice below was measured.
 
