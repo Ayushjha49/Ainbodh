@@ -287,7 +287,7 @@ export default function App() {
 
 function Footer() {
   return (
-    <footer className="mx-auto w-full max-w-3xl px-4 pb-8 text-center text-xs leading-relaxed text-navy-500 dark:text-navy-300">
+    <footer className="mx-auto w-full max-w-3xl px-4 pb-8 text-center text-xs leading-relaxed text-navy-600 dark:text-navy-300">
       <p className="font-medium text-navy-600 dark:text-navy-200">Ainbodh gives information, not legal advice.</p>
       <p className="mt-1">
         Not an official government service. Labour Act 2074: unofficial English translation. Constitution of Nepal 2072:

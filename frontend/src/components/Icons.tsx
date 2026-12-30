@@ -39,3 +39,14 @@ export function CompassIcon(props: IconProps) {
 export function AlertIcon(props: IconProps) {
   return <Svg {...props}><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></Svg>;
 }
+// A ring with one solid quarter; the caller makes it spin. Thicker lines than the other
+// icons so it stays clear at small size.
+export function SpinnerIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round"
+      aria-hidden="true" className={props.className ?? "h-5 w-5"}>
+      <circle cx="12" cy="12" r="8" opacity="0.25" />
+      <path d="M20 12a8 8 0 0 0-8-8" />
+    </svg>
+  );
+}

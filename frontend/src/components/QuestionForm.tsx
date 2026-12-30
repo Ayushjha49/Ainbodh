@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ActFilter, ActFilterId } from "../api.ts";
 import ActPicker from "./ActPicker.tsx";
-import { ArrowUpIcon } from "./Icons.tsx";
+import { ArrowUpIcon, SpinnerIcon } from "./Icons.tsx";
 
 interface Props {
   question: string;
@@ -31,6 +31,11 @@ function useNarrowScreen(): boolean {
     return () => query.removeEventListener("change", onChange);
   }, []);
   return narrow;
+}
+
+// Shown in the send button while an answer is being written. With reduced motion it stays still.
+function BusyIcon() {
+  return <SpinnerIcon className="h-[18px] w-[18px] animate-spin motion-reduce:animate-none" />;
 }
 
 // The search box: a growing text area, the Act picker inside it, and a send button
@@ -121,8 +126,16 @@ export default function SearchBox(props: Props) {
           <span className="shrink-0 rounded-full bg-navy-900 px-3 py-1 text-[13px] font-medium text-white dark:bg-white dark:text-navy-950">
             {chosenLabel}
           </span>
-          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-400 dark:bg-navy-800 dark:text-navy-500">
-            <ArrowUpIcon className="h-[18px] w-[18px]" />
+          <span
+            aria-hidden="true"
+            className={
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full " +
+              (busy
+                ? "bg-crimson-100 text-crimson-800 dark:bg-navy-800 dark:text-crimson-200"
+                : "bg-stone-100 text-stone-400 dark:bg-navy-800 dark:text-navy-500")
+            }
+          >
+            {busy ? <BusyIcon /> : <ArrowUpIcon className="h-[18px] w-[18px]" />}
           </span>
         </button>
       </div>
@@ -173,15 +186,18 @@ export default function SearchBox(props: Props) {
           <button
             type="submit"
             disabled={!canAsk}
-            aria-label="Ask"
+            aria-label={busy ? "Answering…" : "Ask"}
+            aria-busy={busy}
             className={
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors " +
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors motion-reduce:transition-none " +
               (canAsk
                 ? "bg-crimson-700 text-white hover:bg-crimson-800"
-                : "bg-stone-100 text-stone-400 dark:bg-navy-800 dark:text-navy-500")
+                : busy
+                  ? "bg-crimson-100 text-crimson-800 dark:bg-navy-800 dark:text-crimson-200"
+                  : "bg-stone-100 text-stone-400 dark:bg-navy-800 dark:text-navy-500")
             }
           >
-            <ArrowUpIcon className="h-[18px] w-[18px]" />
+            {busy ? <BusyIcon /> : <ArrowUpIcon className="h-[18px] w-[18px]" />}
           </button>
         </div>
       </div>

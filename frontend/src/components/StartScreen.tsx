@@ -42,6 +42,9 @@ export default function StartScreen(props: Props) {
           size="hero"
           placeholder={PLACEHOLDER[props.actFilter]}
         />
+        <p className="mt-2 text-center text-sm text-navy-600 dark:text-navy-200">
+          Answers cite sections of the Labour Act and the Constitution of Nepal.
+        </p>
       </div>
 
       <div className="mt-6 grid w-full gap-3 sm:grid-cols-3">
@@ -50,17 +53,14 @@ export default function StartScreen(props: Props) {
             key={example}
             type="button"
             onClick={() => props.ask(example)}
-            className="group flex items-start justify-between gap-3 rounded-xl sm:flex-col border border-stone-200 bg-white/70 p-4 text-left text-sm leading-snug text-navy-800 transition hover:border-navy-300 hover:bg-white hover:shadow-sm dark:border-navy-800 dark:bg-navy-900/60 dark:text-navy-100 dark:hover:border-navy-600"
+            className="group flex items-start justify-between gap-3 rounded-xl sm:flex-col border border-stone-200 bg-white/70 p-4 text-left text-sm leading-snug text-navy-800 transition motion-reduce:transition-none hover:border-navy-300 hover:bg-white hover:shadow-sm dark:border-navy-800 dark:bg-navy-900/60 dark:text-navy-100 dark:hover:border-navy-600"
           >
             <span>{example}</span>
-            <ArrowUpIcon className="mt-0.5 h-4 w-4 shrink-0 rotate-45 text-navy-300 sm:self-end transition group-hover:text-crimson-700 dark:text-navy-500 dark:group-hover:text-crimson-300" />
+            <ArrowUpIcon className="mt-0.5 h-4 w-4 shrink-0 rotate-45 text-navy-300 sm:self-end transition motion-reduce:transition-none group-hover:text-crimson-700 dark:text-navy-500 dark:group-hover:text-crimson-300" />
           </button>
         ))}
       </div>
 
-      <p className="mt-8 max-w-md text-center text-sm text-navy-500 dark:text-navy-300">
-        Every answer comes only from the text of the law, with each claim linked to the section it is based on.
-      </p>
     </div>
   );
 }
