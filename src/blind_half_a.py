@@ -504,6 +504,8 @@ def compare_lines(sets, experiment="partial"):
         return lines + careful_rule_lines(sets, total_wrong, changed)
     if experiment == "rewrite":
         return lines + rewrite_rule_lines(sets, total_wrong, total_no_answer, changed)
+    if experiment == "combine":
+        return lines + combine_rule_lines(sets, total_wrong, total_no_answer, changed)
     # How often the experiment's answers carry the fixed "rest of this question" sentence (partial2); reported only
     lines.append("Answers with the fixed sentence \"The provided sections do not answer the rest of this question.\""
                  + " (reported, not part of the rule):")
@@ -711,6 +713,31 @@ def careful_rule_lines(sets, total_wrong, changed):
                  + str(round(cited[0], 3)) + " -> " + str(round(cited[1], 3)) + " (needs at least 0.351): " + ("PASS" if a3 else "FAIL"))
     lines.append("A1 and A2 need the hidden relabel of every question where either run answered (" + str(len(changed))
                  + "): at least 2 more Correct & supported, none worse, none newly harmful.")
+    for one in changed:
+        lines.append("   " + one)
+    return lines
+
+
+def combine_rule_lines(sets, total_wrong, total_no_answer, changed):
+    # v2 fix 2 (rule fixed 30 Dec 2026): A1 wrong refusals not up, A2 all refused, A3 needs the hidden relabel
+    lines = []
+    for name, rows, before, after in sets:
+        words = {"before": [], "after": []}
+        for row in rows:
+            key = row_key(row)
+            for which, answers in [("before", before), ("after", after)]:
+                if not metrics.is_clean_refusal(answers[key]["answer"]):
+                    words[which].append(len(answers[key]["answer"].split()))
+        lines.append("Reported, " + name + ": words per answered question " + str(round(metrics.average(words["before"])))
+                     + " -> " + str(round(metrics.average(words["after"]))))
+    a1 = total_wrong[1] <= total_wrong[0]
+    a2 = total_no_answer[1] == total_no_answer[2]
+    lines.append("A1 wrong refusals on the answerable practice questions: " + str(total_wrong[0]) + " -> " + str(total_wrong[1])
+                 + " (needs no rise): " + ("PASS" if a1 else "FAIL"))
+    lines.append("A2 questions the law does not answer, refused: " + str(total_no_answer[1]) + " of " + str(total_no_answer[2])
+                 + " (needs all): " + ("PASS" if a2 else "FAIL"))
+    lines.append("A3 needs the hidden relabel of every changed answer (" + str(len(changed)) + "): none worse, "
+                 + "none harmful unless its baseline was.")
     for one in changed:
         lines.append("   " + one)
     return lines

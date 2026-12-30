@@ -2523,3 +2523,19 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **Change (Ayush, same day):** the model's picks are added in front of the search's top sections, not instead of them. The page shows up to 5 chips: first the sections the refusal's line names (only if they were sent), then sections in search order, with no section twice. The heading stays "Closest sections we found".
 
+## Step 77: v2 fix 2, the "combine sections" rule, built and dry-checked (30 Dec 2026)
+
+**What:** the rule was committed in the plan before building (302d5d9). Then the rule texts were written once, not to be reworded after Stage A:
+- `RULES_COMBINE` (Labour), `RULES_CONSTITUTION_COMBINE` (from the Constitution default `complete`) and `RULES_ALL_COMBINE` (Both laws, only for the reported example).
+- Each differs from its default in rule 3 only. If the answer follows from two or more given sections read together, the model answers with each step cited and says how they connect; it joins only steps the sections state. Otherwise it gives the same exact refusal sentence.
+- sha256 frozen-text tests; the defaults are unchanged.
+
+**Tools:**
+- `blind_half_a.py dry|run|compare rules=combine` (both practice sets). `compare` prints A1 (wrong refusals no rise), A2 (all refused) and the changed answers for the hidden relabel (`label_faithfulness.py blindpairs ayush combine`, A3 = none worse, none newly harmful).
+- `src/example_combine.py dry|run`: the Prime Minister example, 4 calls, saved to `eval/example_combine.json`, never part of the decision.
+
+**Dry checks (free):**
+- Practice prompts identical to the first runs apart from the rules: Labour 19 of 19, Constitution 37 of 37.
+- The example sends the same 10 Articles under both rule sets (64, 164, 78, 170, 87, 84, 76, 298, 176, 223), with 76 and 87 among them.
+- 289 tests pass.
+

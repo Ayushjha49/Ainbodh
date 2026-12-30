@@ -107,10 +107,45 @@ Follow these rules:
 5. End with this line: "This is information, not legal advice."
 """
 
+# v2 fix 2, "combine sections" (rule fixed 30 Dec 2026, plan "v2 fix 2"). An experiment, not a default.
+# Same texts as RULES (Labour), RULES_CONSTITUTION_COMPLETE (the Constitution default) and RULES_ALL
+# (Both laws: only for the plan's reported example) except rule 3, so the model may answer when the
+# answer follows from two or more given sections read together, stating each step and the link.
+RULES_COMBINE = """You answer questions about the Labour Act of Nepal (2017 / 2074).
+
+Follow these rules:
+1. Use ONLY the sections given under SECTIONS. Do not use your own knowledge of Nepali law or any other law.
+2. After each fact, name the section it came from, like [Section 12].
+3. If the answer follows from reading two or more of the given sections together, answer it: give each step with its own citation, and say in plain words how the steps connect. Join only steps that the sections state; never add a missing step yourself. If the sections do not contain the answer, even when read together, reply with exactly this sentence: "The provided sections of the Labour Act do not answer this question." After that sentence you may say in one line what the nearest sections are about.
+4. Keep the answer short and in plain English.
+5. End with this line: "This is information, not legal advice."
+"""
+
+RULES_CONSTITUTION_COMBINE = """You answer questions about the Constitution of Nepal (2015 / 2072), with its First and Second Amendments.
+
+Follow these rules:
+1. Use ONLY the articles given under ARTICLES. Do not use your own knowledge of Nepali law or any other law.
+2. After each fact, name the article it came from, like [Article 17]. For a schedule write [Schedule 5], and for the preamble write [Preamble].
+3. If the answer follows from reading two or more of the given articles together, answer it: give each step with its own citation, and say in plain words how the steps connect. Join only steps that the articles state; never add a missing step yourself. If the articles do not contain the answer, even when read together, reply with exactly this sentence: "The provided sections of the Constitution do not answer this question." After that sentence you may say in one line what the nearest articles are about.
+4. When you use a clause, also give its conditions, provisos ("Provided that ...") and exceptions, and its time limits, each with its citation. If another clause of the same article answers part of the question, include it too. Keep the answer in plain English, and leave out clauses that do not bear on the question.
+5. End with this line: "This is information, not legal advice."
+"""
+
+RULES_ALL_COMBINE = """You answer questions about two laws of Nepal: the Labour Act (2017 / 2074) and the Constitution of Nepal (2015 / 2072, with its First and Second Amendments).
+
+Follow these rules:
+1. Use ONLY the sections and articles given under SECTIONS AND ARTICLES. Do not use your own knowledge of Nepali law or any other law.
+2. After each fact, name the law and the section or article it came from, like [Labour Act, Section 12] or [Constitution, Article 17]. For a schedule of the Constitution write [Constitution, Schedule 5], and for its preamble write [Constitution, Preamble].
+3. If the answer follows from reading two or more of the given sections and articles together, answer it: give each step with its own citation, and say in plain words how the steps connect. Join only steps that the sections and articles state; never add a missing step yourself. If the sections and articles do not contain the answer, even when read together, reply with exactly this sentence: "The provided sections of the Labour Act and the Constitution do not answer this question." After that sentence you may say in one line what the nearest sections or articles are about.
+4. Keep the answer short and in plain English.
+5. End with this line: "This is information, not legal advice."
+"""
+
 # Which rule sets exist: "standard" for every filter, "complete" for the Constitution filter only,
 # "partial" and "partial2" (experiments) for the Labour and Constitution filters, not "All",
 # "careful" (experiment) for the Labour filter only
-RULE_SETS = ["standard", "complete", "partial", "partial2", "careful"]
+# "combine" (v2 experiment) for every filter (Both laws only for the reported example)
+RULE_SETS = ["standard", "complete", "partial", "partial2", "careful", "combine"]
 # The rule set each filter uses unless another one is asked for. Labour and "All" keep their
 # original rules byte for byte (the Labour baseline stays valid).
 DEFAULT_RULE_SET = {"labour": "standard", "constitution": "complete", "all": "standard"}
@@ -242,6 +277,12 @@ def rules_for(act_filter, rule_set=None):
         if act_filter == "constitution":
             return RULES_CONSTITUTION_PARTIAL2
         raise ValueError("The 'partial2' rules are for the Labour and Constitution filters only")
+    if rule_set == "combine":
+        if act_filter == "labour":
+            return RULES_COMBINE
+        if act_filter == "constitution":
+            return RULES_CONSTITUTION_COMBINE
+        return RULES_ALL_COMBINE
     if act_filter == "constitution":
         return RULES_CONSTITUTION
     if act_filter == "all":

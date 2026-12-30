@@ -582,3 +582,17 @@ def test_flash_preview_learning_check_has_the_same_two_changes_and_its_own_file(
     text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], name))
     # 4000 in at $0.50 + 100 out at $3.00 per 1M = $0.0023 per question
     assert "cost per 1,000 questions $2.3" in text
+
+
+def test_combine_rule_lines_need_no_rise_in_wrong_refusals_and_all_refused():
+    rows, before, after = model_runs()
+    for key in after:
+        after[key]["answer"] = before[key]["answer"]
+    after["A:1"]["answer"] = "Paid leave [Section 45] and its pay [Section 46]."
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "combine"))
+    assert "A1 wrong refusals on the answerable practice questions: 1 -> 0 (needs no rise): PASS" in text
+    assert "A2 questions the law does not answer, refused: 1 of 1 (needs all): PASS" in text
+    assert "(1): none worse" in text and "   A:1 (refused -> 45, 46)" in text
+    after["C:2"]["answer"] = "An answer [Section 7]."
+    text = "\n".join(half_a.compare_lines([("Made-up set", rows, before, after)], "combine"))
+    assert "refused: 0 of 1 (needs all): FAIL" in text

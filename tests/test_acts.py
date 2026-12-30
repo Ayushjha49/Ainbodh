@@ -326,3 +326,25 @@ def test_careful_rules_are_frozen_differ_from_rules_in_rule_4_only_and_are_labou
         with pytest.raises(ValueError):
             prompting.rules_for(act_filter, "careful")
     assert prompting.DEFAULT_RULE_SET == {"labour": "standard", "constitution": "complete", "all": "standard"}
+
+
+def test_combine_rules_are_frozen_and_differ_from_the_defaults_in_rule_3_only():
+    # v2 fix 2 (rule fixed 30 Dec 2026, plan "v2 fix 2")
+    import hashlib
+    pairs = [("labour", prompting.RULES, prompting.RULES_COMBINE, "6e2771afff1436c50478a4bea6bb1334e4f2e85eedc80f12446c82d53873db69"),
+             ("constitution", prompting.RULES_CONSTITUTION_COMPLETE, prompting.RULES_CONSTITUTION_COMBINE,
+              "ac071e50e49a1a27831d69487700202568b49d65f408e007ad34f84c95aadda1"),
+             ("all", prompting.RULES_ALL, prompting.RULES_ALL_COMBINE, "8e4dd54117d8c05322a8381c23f23c25aebd7c0273a2ae7bd8461d6ab48781b2")]
+    for act_filter, default, combine, digest in pairs:
+        assert hashlib.sha256(combine.encode()).hexdigest() == digest
+        assert len(default.split("\n")) == len(combine.split("\n"))
+        different = []
+        for old, new in zip(default.split("\n"), combine.split("\n")):
+            if old != new:
+                different.append(new)
+        assert len(different) == 1 and different[0].startswith("3. If the answer follows from reading two or more of the given")
+        # the same exact refusal sentence as today
+        refusal = default.split("reply with exactly this sentence: ")[1].split(" After")[0]
+        assert refusal in different[0]
+        assert prompting.rules_for(act_filter, "combine") == combine
+    assert prompting.DEFAULT_RULE_SET == {"labour": "standard", "constitution": "complete", "all": "standard"}

@@ -164,3 +164,7 @@ def test_stronger_model_with_rewrites_uses_the_model_experiment_a3_and_a4():
 def test_flash_preview_learning_check_uses_the_same_a3_and_a4():
     name = "gemini-3-flash-preview-rewrite"
     assert lf.A3_RULES[name] == "baseline_harm" and lf.A4_MORE_CORRECT[name] == 3
+
+
+def test_combine_uses_the_partial2_a3():
+    assert lf.A3_RULES["combine"] == "baseline_harm" and "combine" not in lf.A4_MORE_CORRECT
