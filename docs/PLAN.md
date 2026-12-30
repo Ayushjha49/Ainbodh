@@ -700,6 +700,7 @@ llm_calls, retries, stopped_because: "enough" | "answered" | "max retries" | "er
 
 ## Stage 10: Nice to have (only after Stage 9)
 
+- Judge the `combine` rule (v2 fix 2) on a **new sealed set of multi-step questions written by other people** (answers that need two or more sections joined), with its rule fixed before the set is read; the practice set has too few such questions to judge it.
 - More Acts, one at a time with the same per-Act steps as Stage 7: RTI (small, ~4,300 words), Civil Code (404 pages, ~91,500 words; check crowding and latency), Penal Code, Companies (broken spacing), Income Tax (Schedule), Electronic Transactions, Motor Vehicles.
 - Nepali-language questions.
 - An MCP server exposing the law tools.
@@ -843,3 +844,4 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-30 | **v2 fix 2 (`combine`) rule fixed before building (Ayush):** rule 3 only (Labour and Constitution rules); Stage A 56 practice calls (wrong refusals 19 or fewer, 8 / 8 refused, hidden relabel none worse and none newly harmful); Stage B 234 dev calls with B1-B3; the Prime Minister age question only as a reported example (4 calls). Fix 1 done (4e571fa, log Step 76). |
 | 2026-12-30 | **Fix 1 changed (Ayush):** up to 5 refusal chips, the model's named sections (if sent) first, then search order, no repeats (da6a66b). **Fix 2 built and dry-checked:** practice prompts identical apart from the rules (19 / 19, 37 / 37); Stage A = 56 calls + 4 example calls. Log Step 77. |
 | 2026-12-30 | **Fix 2 rule tightened before any run (Ayush):** gain requirements added to Stage A, all existing conditions kept: A1 wrong refusals fall by at least 2 (19 -> 17 or fewer), A4 at least 2 more Correct & supported than the baseline in the hidden relabel. No `combine` answer existed when this was committed. |
+| 2026-12-30 | **v2 fix 2 (`combine`) FAILED A1:** wrong refusals 19 -> 18 (needs 17 or fewer); 8 / 8 refused; Constitution cited 0.543 -> 0.509; answers longer (Labour 60 -> 86 words, Constitution 144 -> 156). No relabel, no Stage B; `combine` stays optional, defaults unchanged. Reported example: the Prime Minister age question answered correctly under both filters (76 + 87, age 25). Fix 1 shipped as **v1.1** (tag; answering code and default prompts unchanged from `final-system`). Future: judge `combine` on a new sealed multi-step set. Log Step 78. |

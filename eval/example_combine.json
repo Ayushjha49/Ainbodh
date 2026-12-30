@@ -1,0 +1,82 @@
+{
+  "constitution | default": {
+    "act_filter": "constitution",
+    "rules": "complete",
+    "question": "how old minimum do you have to be to become prime minister in nepal",
+    "retrieved": [
+      "64",
+      "164",
+      "78",
+      "170",
+      "87",
+      "84",
+      "76",
+      "298",
+      "176",
+      "223"
+    ],
+    "answer": "The provided sections of the Constitution do not answer this question.\n\nThe nearest articles relate to the appointment of the Prime Minister and the qualifications for members of the Federal Parliament.\n\nThis is information, not legal advice.",
+    "input_tokens": 4499,
+    "output_tokens": 43
+  },
+  "constitution | combine": {
+    "act_filter": "constitution",
+    "rules": "combine",
+    "question": "how old minimum do you have to be to become prime minister in nepal",
+    "retrieved": [
+      "64",
+      "164",
+      "78",
+      "170",
+      "87",
+      "84",
+      "76",
+      "298",
+      "176",
+      "223"
+    ],
+    "answer": "To be eligible to become Prime Minister, a person must first be a member of the House of Representatives [Article 76(1), (2), (3), and (5)].\n\nTo be a member of the House of Representatives, one must be eligible to be a member of the Federal Parliament [Article 87(1)].\n\nThe qualifications to be a member of the Federal Parliament include having completed the age of twenty-five years for the House of Representatives [Article 87(1)(b)].\n\nTherefore, the minimum age to be a member of the House of Representatives—and consequently to be appointed Prime Minister—is twenty-five years.\n\nThis is information, not legal advice.",
+    "input_tokens": 4555,
+    "output_tokens": 144
+  },
+  "all | default": {
+    "act_filter": "all",
+    "rules": "standard",
+    "question": "how old minimum do you have to be to become prime minister in nepal",
+    "retrieved": [
+      "constitution:64",
+      "constitution:164",
+      "constitution:78",
+      "constitution:170",
+      "constitution:87",
+      "constitution:84",
+      "constitution:76",
+      "constitution:298",
+      "constitution:176",
+      "constitution:223"
+    ],
+    "answer": "The provided sections of the Labour Act and the Constitution do not answer this question.\n\nThe nearest sections are Article 64, which sets the age for the President at forty-five, and Article 87, which sets the age for members of the Federal Parliament at twenty-five (for the House of Representatives) or thirty-five (for the National Assembly).\n\nThis is information, not legal advice.",
+    "input_tokens": 4521,
+    "output_tokens": 84
+  },
+  "all | combine": {
+    "act_filter": "all",
+    "rules": "combine",
+    "question": "how old minimum do you have to be to become prime minister in nepal",
+    "retrieved": [
+      "constitution:64",
+      "constitution:164",
+      "constitution:78",
+      "constitution:170",
+      "constitution:87",
+      "constitution:84",
+      "constitution:76",
+      "constitution:298",
+      "constitution:176",
+      "constitution:223"
+    ],
+    "answer": "To become Prime Minister, a person must be a member of the House of Representatives [Constitution, Article 76]. To be a member of the House of Representatives, a person must have completed the age of twenty-five years [Constitution, Article 87]. Therefore, a person must be at least twenty-five years old to be a member of the House of Representatives, which is a requirement to become Prime Minister.\n\nThis is information, not legal advice.",
+    "input_tokens": 4581,
+    "output_tokens": 95
+  }
+}

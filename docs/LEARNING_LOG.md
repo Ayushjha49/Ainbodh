@@ -2545,3 +2545,24 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 No `combine` answer existed when this was committed. `compare` and `blindreveal` print both checks; tests cover the thresholds.
 
+## Step 78: v2 fix 2 ("combine") failed A1; refusal chips shipped as v1.1 (30 Dec 2026)
+
+**Stage A (56 practice calls, Ayush) and the reported example (4 calls):**
+
+| | First runs | combine | Rule |
+|---|---|---|---|
+| Wrong refusals (48 answerable) | 19 | **18** (Labour 8 -> 7: C:1 answered; Constitution 11 -> 11: D:27 answered, A:16 newly refused) | A1 (17 or fewer): **FAIL** |
+| Not in the law, refused | 8 / 8 | 8 / 8 | A2: pass |
+| Gold in pile, Labour / Constitution | 0.500 / 0.736 | 0.500 / 0.736 (same sections sent) | – |
+| Gold cited, Labour / Constitution | 0.351 / 0.543 | 0.351 / **0.509** | reported |
+| Words per answered question, Labour / Constitution | 60 / 144 | 86 / 156 | reported |
+
+- **By the rule, combine fails at A1.** All conditions must hold, so there is no hidden relabel (A3, A4) and no Stage B. `combine` stays an optional rule set; the defaults are unchanged.
+- **The reported example worked, and was never part of the decision.** The Prime Minister age question was answered correctly under both the Constitution and the Both-laws filters: Article 76 (the PM is a member of the House of Representatives) plus Article 87(1)(b) (25 years), with each step cited. Today's rules refused it under both.
+- **What it means:** the rule does what it says on a clean two-step question, but on real practice questions it barely moved refusals (net 1 fewer). Answers got longer, and Constitution citations fell. The practice set has few questions of this two-step kind, so it cannot judge the rule well.
+- **Future item:** judge `combine` on a new sealed set of multi-step questions written by other people.
+
+**Fix 1 shipped as v1.1:** the refusal chips change no answer. Checks against `final-system`: the answering code is unchanged (pipeline, retrieval, LLM, config, corpus and the default rule texts), and the free dev dry check rebuilds every prompt identically. Tagged `v1.1`.
+
+**Interview version:** "A rule that let the model join two sections fixed my Prime Minister example, but on 56 real practice questions it cut refusals by only one and made the Constitution answers cite less. So it stays optional until I can test it on a sealed set built for multi-step questions."
+
