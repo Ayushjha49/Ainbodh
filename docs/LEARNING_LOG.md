@@ -2539,3 +2539,9 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 - The example sends the same 10 Articles under both rule sets (64, 164, 78, 170, 87, 84, 76, 298, 176, 223), with 76 and 87 among them.
 - 289 tests pass.
 
+**Rule tightened before any run (Ayush, 30 Dec 2026):** as first written, Stage A could pass with no gain at all. Two gain requirements were added, and the other conditions stay:
+- A1: wrong refusals must fall by at least 2 (19 -> 17 or fewer).
+- A4: the hidden relabel must show at least 2 more Correct & supported than the baseline.
+
+No `combine` answer existed when this was committed. `compare` and `blindreveal` print both checks; tests cover the thresholds.
+

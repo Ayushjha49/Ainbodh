@@ -166,5 +166,14 @@ def test_flash_preview_learning_check_uses_the_same_a3_and_a4():
     assert lf.A3_RULES[name] == "baseline_harm" and lf.A4_MORE_CORRECT[name] == 3
 
 
-def test_combine_uses_the_partial2_a3():
-    assert lf.A3_RULES["combine"] == "baseline_harm" and "combine" not in lf.A4_MORE_CORRECT
+def test_combine_uses_the_partial2_a3_and_needs_two_more_correct():
+    assert lf.A3_RULES["combine"] == "baseline_harm"
+    assert lf.A4_MORE_CORRECT["combine"] == 2 and lf.MORE_CORRECT_RULE_NAME["combine"] == "A4"
+    changes = [("labour A:1", "Wrong refusal", "Correct & supported"),
+               ("constitution C:3", "Partly correct", "Partly correct")]
+    order, labels = pairs_of(changes, "combine")
+    text = "\n".join(lf.blind_reveal_lines(order, labels, "combine"))
+    assert "A4 Correct & supported: baseline 0 -> combine 1 (needs 2 more): FAIL" in text
+    order, labels = pairs_of(changes + [("labour B:2", "Wrong refusal", "Correct & supported")], "combine")
+    text = "\n".join(lf.blind_reveal_lines(order, labels, "combine"))
+    assert "A4 Correct & supported: baseline 0 -> combine 2 (needs 2 more): PASS" in text
