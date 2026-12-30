@@ -622,6 +622,8 @@ llm_calls, retries, stopped_because: "enough" | "answered" | "max retries" | "er
 
 ## Stage 8: API, Docker, CI, load test, deploy (≈35–45 h)
 
+> **ON HOLD (30 Dec 2026, Ayush's decision): no deployment for now.** The web app runs locally only. Nothing in this stage is built until Ayush resumes it. Kept for then: the host comparison (log of 29 Dec rows: Oracle and HF PRO need a card; Azure for Students B2als v2 about $24 / month, so $100 lasts about 4 months), the hang handling and limits plan, 8.8 collection (off at launch), and the free daily Gemini limit for gemini-3.1-flash-lite, which is still to be recorded.
+
 **Steps**
 - 8.1 FastAPI (small install): `POST /ask` returns answer, citations, section texts, timings and refusal flag; also `GET /search` and `GET /health`. Input limits, timeouts, a clear error on Gemini quota, no logging of the user's text beyond what we need. Tests with TestClient and a fake LLM.
 - 8.2 A minimal web page or Gradio front end (Nice).
@@ -821,3 +823,4 @@ Optional and large: bge-base (≈440 MB), Docker Desktop (around 1 GB or more), 
 | 2026-12-29 | **Stage 8 on hold (Ayush); Stage 9 final test on Labour Half B starts.** Rule fixed before any Half B question is read: frozen system tagged `final-system`; labels committed before the one run (19 calls); the run prints no scores; scores printed only after Ayush's faithfulness labels are committed; reported next to Half A and dev, nothing tuned afterwards. |
 | 2026-12-30 | **Labelling-tool fix before the Half B run:** the helper and the runners' check now share one finished rule (a `single` gold with two groups was called finished by the helper only); `go A 4` added. Tag `final-system` moved to the fix commit; the diff from the old tag touches only `src/label_blind.py`, `src/blind_weight_check.py` and tests, not the answering system. |
 | 2026-12-30 | **FINAL Half B results scored (headline, exactly as scored):** pile 0.598, cited 0.309, MRR 0.540, wrongly refused 7 / 17 (8 by hand), 2 / 2 refused, Correct & supported 4 of 9 answered, harmful 1 of 19. 9.3 error analysis done (log Step 75). README results section drafted, waiting for Ayush. |
+| 2026-12-30 | README final results committed (c30a687: "In short" summary checked against the scored files, "Dev-set results at a glance", Half A subsection trimmed). **Stage 8 deployment ON HOLD by Ayush's decision: no deployment for now**; README latency note and roadmap say so. |

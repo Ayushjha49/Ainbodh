@@ -182,7 +182,7 @@ Two runs on the same laptop (Apple Silicon Mac, models on its GPU, Gemini free t
 | Gemini | 3.1 s / 9.1 s | 1.3 s / 4.1 s |
 | **Whole question** | **6.2 s / 11.8 s** | **3.0 s / 6.2 s** |
 
-- **Target: p95 under 10 s end to end, on the deployment hardware.** On this laptop the Stage 3 run meets it (6.2 s) and the Stage 2 run did not (11.8 s). The deployment hardware has not been measured yet.
+- **Target: p95 under 10 s end to end, on the deployment hardware.** On this laptop the Stage 3 run meets it (6.2 s) and the Stage 2 run did not (11.8 s). There is no public deployment for now, so no deployment hardware has been measured; the app runs locally.
 - Part of the speed-up comes from the laptop's power state, not from the code: on battery in Low Power Mode, retrieval alone took about 9 s. Gemini's response times also vary from day to day.
 - The reranker is most of the retrieval time (about 3.5 s in the Stage 2 run, 1.7 s in the Stage 3 run); the fast search takes milliseconds. The slow tail comes mostly from Gemini.
 - Average prompt: 3,159 input tokens and 58 output tokens (thinking included). At the published paid price for gemini-3.1-flash-lite ($0.25 / 1M input, $1.50 / 1M output tokens, checked 15 Dec 2026), that is **$0.88 per 1,000 questions**. Input tokens are 90% of the cost.
@@ -413,7 +413,7 @@ docs/      project plan and a step-by-step log of every experiment
 1. Fix misreadings in the answer prompt (Labour 78, Constitution 59): the right section is found but a word is added or a condition is attached to the wrong part.
 2. Constitution: close the gap between dev and blind retrieval (0.906 vs 0.736) without tuning on the blind questions, hand-label more answers for a faithfulness rate, and fix "both laws" retrieval (the fast search's ranking holds back the right Article).
 3. More Acts: the Consumer Protection Act and the Privacy Act.
-4. Docker, CI and a public deployment of the web app, with p95 measured against the 10 s target.
+4. Deployment is on hold (no public deployment for now). If it resumes: Docker, CI and a public deployment of the web app, with p95 measured against the 10 s target, starting from the host comparison in the plan (Azure for Students is the only card-free option that fits).
 5. Retest the thinking model with the rewrite on a paid key, on new real questions (the final test cannot be reused for tuning).
 6. Find the complaint route (Section 162) for "can I complain" questions, measured on newly collected real questions.
 
