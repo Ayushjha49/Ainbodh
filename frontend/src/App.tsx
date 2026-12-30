@@ -271,7 +271,7 @@ export default function App() {
                 collapsible={true}
                 placeholder="Ask another question…"
               />
-              <p className="mt-1.5 text-center text-xs text-navy-500 dark:text-navy-300">
+              <p className="mt-1.5 text-center text-xs text-navy-600 dark:text-navy-300">
                 Ainbodh gives information, not legal advice. Not an official government service.
               </p>
             </div>
