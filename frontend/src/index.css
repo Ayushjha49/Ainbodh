@@ -45,12 +45,30 @@
   }
 }
 
-/* A highlighted (cited) paragraph in the law panel fades in after the panel opens */
-@keyframes cited-in {
-  from {
+/* A highlighted (cited) paragraph in the law panel gives one short pulse when the panel opens:
+   it brightens with a soft ring, then settles into its normal highlight (the 100% step is
+   left out, so it ends on the paragraph's own colours). No pulse with reduced motion. */
+.cited-paragraph {
+  --cited-pulse-bg: var(--color-crimson-200);
+  --cited-pulse-ring: color-mix(in oklab, var(--color-crimson-300) 55%, transparent);
+  animation: cited-pulse 1000ms ease-out;
+}
+.dark .cited-paragraph {
+  --cited-pulse-bg: color-mix(in oklab, var(--color-crimson-800) 85%, transparent);
+  --cited-pulse-ring: color-mix(in oklab, var(--color-crimson-500) 45%, transparent);
+}
+@keyframes cited-pulse {
+  0% {
     background-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30% {
+    background-color: var(--cited-pulse-bg);
+    box-shadow: 0 0 0 4px var(--cited-pulse-ring);
   }
 }
-.cited-paragraph {
-  animation: cited-in 900ms ease-out;
+@media (prefers-reduced-motion: reduce) {
+  .cited-paragraph {
+    animation: none;
+  }
 }
