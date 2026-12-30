@@ -154,7 +154,7 @@ export default function SearchBox(props: Props) {
           aria-label={props.placeholder + " Searching: " + chosenLabel}
           className="flex h-12 w-full items-center gap-2 rounded-2xl border border-stone-200 bg-white pr-1.5 pl-4 text-left shadow-sm dark:border-navy-700 dark:bg-navy-900"
         >
-          <span className="min-w-0 flex-1 truncate text-base text-stone-500 dark:text-navy-400">{props.placeholder}</span>
+          <span className="min-w-0 flex-1 truncate text-base text-stone-500 dark:text-stone-400">{props.placeholder}</span>
           <span className="shrink-0 rounded-full bg-navy-900 px-3 py-1 text-[13px] font-medium text-white dark:bg-white dark:text-navy-950">
             {chosenLabel}
           </span>
@@ -182,8 +182,12 @@ export default function SearchBox(props: Props) {
         submit();
       }}
       className={
-        "rounded-2xl border bg-white shadow-sm transition-colors focus-within:border-navy-400 focus-within:shadow-md dark:bg-navy-900 " +
-        (tooLong ? "border-crimson-400" : "border-stone-200 dark:border-navy-700")
+        // One 1.5px border that turns darker on focus (no separate ring). A question over the
+        // limit keeps its crimson border while focused, so the warning stays visible as you type.
+        "rounded-2xl border-[1.5px] bg-white shadow-sm transition-colors focus-within:shadow-md dark:bg-navy-900 " +
+        (tooLong
+          ? "border-crimson-400 focus-within:border-crimson-600 dark:focus-within:border-crimson-300"
+          : "border-stone-200 focus-within:border-stone-600 dark:border-navy-700 dark:focus-within:border-stone-300")
       }
     >
       <label htmlFor={"question-" + size} className="sr-only">Your question</label>
@@ -203,7 +207,7 @@ export default function SearchBox(props: Props) {
         }}
         placeholder={props.placeholder}
         className={
-          "block w-full resize-none bg-transparent px-4 pt-4 pb-2 text-navy-950 placeholder:text-stone-500 focus:outline-none dark:text-white dark:placeholder:text-navy-400 " +
+          "block w-full resize-none bg-transparent px-4 pt-4 pb-2 text-navy-950 placeholder:text-stone-500 focus:outline-none dark:text-white dark:placeholder:text-stone-400 " +
           textSize
         }
       />
@@ -211,7 +215,7 @@ export default function SearchBox(props: Props) {
         <ActPicker filters={props.filters} selected={props.actFilter} onSelect={props.onSelectFilter} disabled={busy} />
         <div className="flex items-center gap-3">
           {question.length > maxChars * 0.8 && (
-            <span className={"text-xs tabular-nums " + (tooLong ? "font-medium text-crimson-600 dark:text-crimson-300" : "text-stone-500 dark:text-navy-300")}>
+            <span className={"text-xs tabular-nums " + (tooLong ? "font-medium text-crimson-600 dark:text-crimson-300" : "text-stone-500 dark:text-stone-300")}>
               {question.length}/{maxChars}
             </span>
           )}

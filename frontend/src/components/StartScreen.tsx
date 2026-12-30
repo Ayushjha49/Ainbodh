@@ -25,7 +25,7 @@ export default function StartScreen(props: Props) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 pt-[12vh] pb-16 sm:pt-[16vh]">
       <Wordmark size="lg" />
-      <p className="mt-4 text-center text-lg text-navy-600 sm:text-xl dark:text-navy-200">
+      <p className="mt-4 text-center text-lg text-stone-600 sm:text-xl dark:text-stone-200">
         Understand Nepal's laws in plain English.
       </p>
 
@@ -42,7 +42,7 @@ export default function StartScreen(props: Props) {
           size="hero"
           placeholder={PLACEHOLDER[props.actFilter]}
         />
-        <p className="mt-2 text-center text-sm text-navy-600 dark:text-navy-200">
+        <p className="mt-2 text-center text-sm text-stone-600 dark:text-stone-200">
           Answers cite sections of the Labour Act and the Constitution of Nepal.
         </p>
       </div>

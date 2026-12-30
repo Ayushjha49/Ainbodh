@@ -55,7 +55,7 @@ const NOT_FOUND: Record<ActFilterId, string> = {
 export default function TurnView({ turn, filterLabel, unitOfAct, openSource, retry, askBothLaws }: Props) {
   return (
     <article className="scroll-mt-24">
-      <div className="mb-4 flex items-center gap-2 text-xs font-medium text-navy-500 dark:text-navy-300">
+      <div className="mb-4 flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-stone-300">
         <BookIcon className="h-3.5 w-3.5" />
         {filterLabel}
       </div>
@@ -89,7 +89,7 @@ export default function TurnView({ turn, filterLabel, unitOfAct, openSource, ret
 function Loading({ actFilter }: { actFilter: ActFilterId }) {
   return (
     <div aria-live="polite">
-      <p className="mb-4 flex items-center gap-2 text-sm text-navy-600 dark:text-navy-200">
+      <p className="mb-4 flex items-center gap-2 text-sm text-stone-600 dark:text-stone-200">
         <span className="h-2 w-2 animate-pulse rounded-full bg-crimson-600" />
         {SEARCHING[actFilter]}
       </p>
@@ -217,7 +217,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
       }
       if (piece.kind === "invalid") {
         return (
-          <span key={i} className="text-sm text-stone-500 line-through dark:text-navy-300" title="This section does not exist in the law">
+          <span key={i} className="text-sm text-stone-500 line-through dark:text-stone-300" title="This section does not exist in the law">
             {piece.text}
           </span>
         );
@@ -266,7 +266,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
           block.kind === "paragraph" ? (
             <p key={i}>{renderText(block.text)}</p>
           ) : (
-            <ul key={i} className="ml-5 list-disc space-y-2 marker:text-navy-300">
+            <ul key={i} className="ml-5 list-disc space-y-2 marker:text-stone-400 dark:marker:text-stone-300">
               {block.items.map((item, j) => <li key={j} className="pl-1">{renderText(item)}</li>)}
             </ul>
           ),
@@ -285,7 +285,7 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
 
       {sources.length > 0 && (
         <section className="mt-7">
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">Sources</h3>
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">Sources</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             {sources.map((source) => (
               <SourceCard
@@ -306,12 +306,12 @@ function Answer({ result, unitOfAct, openSource }: { result: AskResult; unitOfAc
           type="button"
           onClick={() => setShowDetails(!showDetails)}
           aria-expanded={showDetails}
-          className="text-xs text-navy-500 hover:text-navy-800 dark:text-navy-300 dark:hover:text-navy-100"
+          className="text-xs text-stone-600 hover:text-navy-800 dark:text-stone-300 dark:hover:text-navy-100"
         >
           {showDetails ? "Hide details" : "Details"}
         </button>
         {showDetails && (
-          <div className="mt-2 rounded-lg bg-stone-100 p-3 text-xs text-navy-600 dark:bg-navy-900 dark:text-navy-200">
+          <div className="mt-2 rounded-lg bg-stone-100 p-3 text-xs text-stone-600 dark:bg-navy-900 dark:text-stone-200">
             <p>
               Answered in {result.timing.total_seconds.toFixed(1)} s (search {result.timing.search_seconds.toFixed(1)} s, model{" "}
               {result.timing.gemini_seconds.toFixed(1)} s).
@@ -375,15 +375,15 @@ function SourceCard({ source, labels, active, unitOfAct, onOpen }: { source: Sou
         {labels.map((label) => (
           <span key={label} className={CARD_LABEL}>{label}</span>
         ))}
-        <span className="ml-1 text-xs text-navy-500 dark:text-navy-300">{section.act_name}</span>
+        <span className="ml-1 text-xs text-stone-600 dark:text-stone-300">{section.act_name}</span>
       </span>
       <span className="mt-2 text-[15px] font-semibold text-navy-950 group-hover:text-crimson-800 dark:text-white dark:group-hover:text-crimson-200">
         {name} · {section.title}
       </span>
       {preview !== null ? (
-        <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-navy-600 dark:text-navy-200">{preview}</span>
+        <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-200">{preview}</span>
       ) : (
-        <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-navy-600 group-hover:text-crimson-800 dark:text-navy-200 dark:group-hover:text-crimson-200">
+        <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-stone-600 group-hover:text-crimson-800 dark:text-stone-200 dark:group-hover:text-crimson-200">
           {openToRead(section, unitOfAct)}
           <ChevronRightIcon className="h-3.5 w-3.5" />
         </span>
@@ -399,12 +399,12 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
   return (
     <div className="rounded-2xl border border-stone-200 bg-stone-100/70 p-5 sm:p-6 dark:border-navy-800 dark:bg-navy-900">
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-navy-600 shadow-sm dark:bg-navy-800 dark:text-navy-200">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-stone-600 shadow-sm dark:bg-navy-800 dark:text-stone-200">
           <CompassIcon />
         </span>
         <div>
           <h3 className="text-lg font-semibold text-navy-950 dark:text-white">{NOT_FOUND[result.act_filter]}</h3>
-          <p className="mt-1 text-[15px] leading-relaxed text-navy-700 dark:text-navy-100">
+          <p className="mt-1 text-[15px] leading-relaxed text-stone-700 dark:text-navy-100">
             Ainbodh answers only from the sections its search finds. It didn't find an answer there, but the law may still
             cover this in another section.
             {explanation !== "" && " " + explanation}
@@ -413,7 +413,7 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
       </div>
       {related.length > 0 && (
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">
             Closest sections we found
           </p>
           <div className="flex flex-wrap gap-2">
@@ -422,7 +422,7 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
                 key={section.label}
                 type="button"
                 onClick={(event) => openSource(section, [], event.currentTarget)}
-                className="rounded-full border border-navy-200 bg-white px-3 py-1.5 text-left text-sm text-navy-800 hover:border-stone-400 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100 dark:hover:border-stone-100/30"
+                className="rounded-full border border-stone-200 bg-white px-3 py-1.5 text-left text-sm text-navy-800 hover:border-stone-400 dark:border-stone-100/10 dark:bg-navy-950 dark:text-navy-100 dark:hover:border-stone-100/30"
               >
                 {section.label.split(", ").slice(1).join(", ")} · {section.title}
               </button>

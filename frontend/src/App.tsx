@@ -175,14 +175,14 @@ export default function App() {
       type="button"
       onClick={toggleTheme}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="rounded-full p-2 text-navy-500 hover:bg-stone-200/60 hover:text-navy-900 dark:text-navy-300 dark:hover:bg-stone-100/10 dark:hover:text-white"
+      className="rounded-full p-2 text-stone-600 hover:bg-stone-200/60 hover:text-navy-900 dark:text-stone-300 dark:hover:bg-stone-100/10 dark:hover:text-white"
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>
   );
 
   if (startError) {
-    return <p className="mx-auto max-w-md p-10 text-center text-navy-700 dark:text-navy-200">{startError}</p>;
+    return <p className="mx-auto max-w-md p-10 text-center text-stone-700 dark:text-stone-200">{startError}</p>;
   }
   if (!info) {
     return <div className="flex min-h-screen items-center justify-center"><Wordmark size="md" /></div>;
@@ -271,7 +271,7 @@ export default function App() {
                 collapsible={true}
                 placeholder="Ask another question…"
               />
-              <p className="mt-1.5 text-center text-xs text-navy-600 dark:text-navy-300">
+              <p className="mt-1.5 text-center text-xs text-stone-600 dark:text-stone-300">
                 Ainbodh gives information, not legal advice. Not an official government service.
               </p>
             </div>
@@ -287,8 +287,8 @@ export default function App() {
 
 function Footer() {
   return (
-    <footer className="mx-auto w-full max-w-3xl px-4 pb-8 text-center text-xs leading-relaxed text-navy-600 dark:text-navy-300">
-      <p className="font-medium text-navy-600 dark:text-navy-200">Ainbodh gives information, not legal advice.</p>
+    <footer className="mx-auto w-full max-w-3xl px-4 pb-8 text-center text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+      <p className="font-medium text-stone-600 dark:text-stone-200">Ainbodh gives information, not legal advice.</p>
       <p className="mt-1">
         Not an official government service. Labour Act 2074: unofficial English translation. Constitution of Nepal 2072:
         official English translation by the Nepal Law Commission, with the First and Second Amendments. Ainbodh does not store your questions. They are sent to Google Gemini to write the answer.

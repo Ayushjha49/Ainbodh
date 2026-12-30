@@ -27,7 +27,7 @@ const INDENT: Record<ParagraphKind, string> = {
   clause: "",
   subclause: "ml-6",
   item: "ml-11",
-  proviso: "ml-6 italic text-navy-700 dark:text-navy-200",
+  proviso: "ml-6 italic text-stone-700 dark:text-stone-200",
   provisoItem: "ml-11",
   list: "",
   text: "",
@@ -184,10 +184,10 @@ export default function LawPanel({ state, onClose, docked, dockedWidth }: Props)
       >
         <header className="border-b border-stone-200 px-5 pt-4 pb-4 sm:px-7 dark:border-navy-700">
           <div className="flex items-start justify-between gap-4">
-            <nav aria-label="Where this is in the law" className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-navy-500 dark:text-navy-300">
+            <nav aria-label="Where this is in the law" className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-stone-600 dark:text-stone-300">
               {section && (
                 <>
-                  <span className="font-medium text-navy-700 dark:text-navy-100">{section.act_name}</span>
+                  <span className="font-medium text-stone-700 dark:text-navy-100">{section.act_name}</span>
                   {section.chapter && (
                     <>
                       <ChevronRightIcon className="h-3 w-3 shrink-0" />
@@ -202,7 +202,7 @@ export default function LawPanel({ state, onClose, docked, dockedWidth }: Props)
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mt-1 -mr-2 rounded-full p-2 text-navy-500 hover:bg-stone-100 hover:text-navy-900 dark:text-navy-300 dark:hover:bg-stone-100/10 dark:hover:text-white"
+              className="-mt-1 -mr-2 rounded-full p-2 text-stone-600 hover:bg-stone-100 hover:text-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-600 dark:text-stone-300 dark:hover:bg-stone-100/10 dark:hover:text-white dark:focus-visible:outline-crimson-300"
             >
               <CloseIcon />
             </button>
@@ -252,7 +252,7 @@ export default function LawPanel({ state, onClose, docked, dockedWidth }: Props)
         </div>
 
         {section && (
-          <footer className="border-t border-stone-200 px-5 py-3 text-xs text-navy-500 sm:px-7 dark:border-navy-700 dark:text-navy-300">
+          <footer className="border-t border-stone-200 px-5 py-3 text-xs text-stone-600 sm:px-7 dark:border-navy-700 dark:text-stone-300">
             {SOURCE_NOTE[section.act]}
           </footer>
         )}
