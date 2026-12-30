@@ -2469,3 +2469,43 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **Fix (30 Dec 2026, before the run):** the labelling helper said "19 of 19 finished" while `blind_half_b.py check` found one row whose type was `single` but whose gold had two groups. The helper had its own, looser "finished" rule. Now there is one rule (`label_blind.row_problems`), used by both the helper and the runners' check. The helper reopens such a row and says why. `go A 4` jumps to any row. The check now also needs a reference answer, as the helper always did; the three earlier label files still have 0 problems. The `final-system` tag moved to the fix commit: only labelling tools and tests changed, not the answering system.
 
+## Step 75: Final sealed test on Labour Half B: results and error analysis (30 Dec 2026)
+
+**What:** Ayush labelled the 19 Half B questions by reading the law (committed 5e60825). Then came the one run (19 calls), and Ayush's faithfulness labels of every answer (committed 067f296). Only then did `score` show any number. The system was the frozen `final-system` (3.1 Flash-Lite, no rewrite, default rules, weight 1, top 10). **These are the headline final numbers, exactly as scored; nothing is tuned afterwards.**
+
+| Labour Act | Dev set (126; 101 answerable) | Half A, first run (19; all answerable) | **Half B, final test (19; 17 answerable)** |
+|---|---|---|---|
+| Gold in pile | 0.970 | 0.500 | **0.598** |
+| Gold cited | 0.970 | 0.351 | **0.309** |
+| MRR | 0.791 | 0.537 | **0.540** |
+| Wrongly refused (automatic count) | 2 of 101 | 8 of 19 | **7 of 17** |
+| Wrongly refused (hand labels) | – | 8 of 19 | **8 of 17** |
+| Not in the law, refused | 25 of 25 | – | **2 of 2** |
+| Correct & supported among answered (hand) | 48 of 73 = 66% (100-question Stage 2 run) | 2 of 11 | **4 of 9** |
+| Partly correct (hand) | 23 of 73 | 8 of 11 | **4 of 9** |
+| Harmful (hand) | 2 of 100 | 1 of 19 (B:9) | **1 of 19 (A:17, Unsupported claim)** |
+| Latency p50 / p95 (waits left out) | 3.0 s / 6.2 s | 2.9 s / 6.2 s | **2.8 s / 121.9 s** (hung calls) |
+| Cost per 1,000 questions (paid price) | $0.92 | $0.99 | **$0.86** |
+
+**Why 7 automatic vs 8 hand-labelled wrong refusals:** B:7 is a *mixed* answer. It answers the leave part from Section 41, then adds the refusal sentence for the complaint part. The automatic count treats only a *clean* refusal (the refusal sentence in the first line) as a refusal, and counts mixed answers as answered (decided 23 Dec, log Step 18). Ayush labelled it Wrong refusal, because it does not answer what was asked (can I complain).
+
+**Error analysis (9.3): every one of the 13 failures (8 wrong refusals, 4 partly correct, 1 unsupported), by its main cause; gold ranks checked without the LLM:**
+
+| Bucket | Questions | Count |
+|---|---|---|
+| 1. Search missed every gold section | D:15 (refused), A:17 (unsupported: answered from Section 165, an appeal right, instead of the complaint route), C:3 (partly: answered from neighbouring sections 64, 65) | 3 |
+| 2. Search found part of the gold; the missing part decided the outcome | A:2, B:7, B:10, D:5 (refused); D:3 (partly: Section 31, overtime pay at 1.5 times, never sent) | 5 |
+| 3. Every gold section was sent, and it still refused | B:6, C:14, D:7 | 3 |
+| 4. Gold sent, but left out of the answer | B:4 (Section 52 sent at rank 3, not used), D:17 (Section 145 sent at rank 10, not used) | 2 |
+| Misreading (a wrong claim from a section sent) | none | 0 |
+
+**Patterns (general, not rules for one question):**
+- **The complaint route is never found.** Section 162 (the right to complain, within six months) was gold in 4 Half B questions and sent in **0**; it was also never sent in Half A (0 of 1). Section 163 was sent in 1 of 7. Personal questions say "can I complain" or "is there anything I can do"; the law says "complaint ... to the authority". The search follows the topic (salary, leave), and the procedure section never ranks. This one gap touches 6 of the 13 failures (A:17, B:7, B:10, C:3, D:5, D:15).
+- **"The law does not say" is treated as "I cannot answer".** In C:14 (how often is a labour audit done) and D:7 (leave for a parent's illness), the honest answer is a gap: the Act requires an audit but sets no frequency, and sick leave covers only one's own illness. The model wrote exactly that in its refusal's "nearest sections" line, but behind the refusal sentence it counts as a wrong refusal.
+- **Over-refusal is the main failure, not wrong answers:** 8 of 17 answerable questions were refused, and only 1 answer of 19 was harmful. No answer misread a section it was sent; that differs from the practice set, where misreadings appeared once more answers were forced.
+- **Personal questions do worst:** 4 of the 8 personal questions were refused (cited 0.198), against 3 of 7 general ones.
+- **Half B vs Half A:** more gold reached the model (0.598 vs 0.500), the same refusal problem (8 vs 8 by hand), fewer partly correct and more fully correct answers (4 of 9 vs 2 of 11). 19 questions is a small sample (one question moves a rate by about 0.05), labelled by one person.
+- **Latency:** p95 121.9 s comes from calls that hung until the limit; p50 is 2.8 s.
+
+**Interview version:** "On a sealed test of real questions, the system almost never misled anyone (1 harmful answer in 19), but it refused 8 of 17 answerable questions. The error analysis showed why: people ask 'can I complain', and the search never finds the Act's complaint section, which was 0 for 4."
+
