@@ -6,9 +6,63 @@
 
 Built from scratch in plain Python (no RAG framework), with a FastAPI backend and a React page. Every design choice below was measured.
 
-> **Status: development-set numbers; blind evaluation in progress.** Every number below is measured on development sets that were also used for tuning, unless it says "blind". The first blind results are much lower than the dev set: Constitution retrieval Recall@10 **0.736** vs 0.906 (see [Blind check](#blind-check-the-dev-set-flatters-the-system)), and on 19 blind Labour questions the right section reached the model for **0.50** of gold sections vs 0.97 on the dev set (see [Blind check: Labour Act](#blind-check-labour-act-half-a-19-questions-run-once)). The **Labour Act** numbers are the main results. The **Constitution** was added later: its numbers come from a separate dev set and are a work in progress; only 15 of its answers are hand-labelled (a small sample). Final numbers will come from a blind set (see [Evaluation data](#evaluation-data)).
+> **Status: final test done.** The headline numbers come from a sealed test on 19 real Labour questions (see [Final results](#final-results-real-questions-vs-the-dev-set)). Every other number is from development sets that were also used for tuning, unless it says "blind" or "practice", and those numbers flatter the system. The Constitution was added later; its numbers are a work in progress.
 
-## Results at a glance: Labour Act
+## Final results: real questions vs the dev set
+
+> **In short:** on 19 sealed real-user questions, Ainbodh refused both questions the law does not answer, and 8 of its 9 answers were correct or partly correct (1 misleading).
+> Its main weakness is refusing too often: 8 of 17 answerable questions.
+> In 5 of those 8, search missed some or all of the needed sections on informal wording; in the other 3, everything was sent and the model still refused.
+
+The last test used 19 Labour questions written by people who never saw the law or the system (Half B). They stayed sealed until the system was frozen (git tag `final-system`: gemini-3.1-flash-lite, no rewrite, default rules, 10 sections). They were labelled by reading the law before the one run, and every answer was hand-labelled before any score was shown. Nothing was changed afterwards.
+
+| Labour Act | Dev set (126 questions) | Blind Half A, first run (19) | **Final test, Half B (19)** |
+|---|---|---|---|
+| Right section among the 10 sent (gold in pile) | 0.970 | 0.500 | **0.598** |
+| Right section cited in the answer | 0.970 | 0.351 | **0.309** |
+| MRR | 0.791 | 0.537 | **0.540** |
+| Answerable questions wrongly refused | 2 of 101 | 8 of 19 | **8 of 17** (7 by the automatic count, see below) |
+| Questions the law does not answer, refused | 25 of 25 | – (none in Half A) | **2 of 2** |
+| Answers fully correct and supported (hand-labelled) | 48 of 73 answered = 66% (100-question run) | 2 of 11 answered | **4 of 9 answered** |
+| Partly correct (true, but a key part missing) | 23 of 73 | 8 of 11 | **4 of 9** |
+| Answers that could mislead a user (hand-labelled) | 2 of 100 | 1 of 19 | **1 of 19** |
+| Latency p50 / p95 | 3.0 s / 6.2 s | 2.9 s / 6.2 s | **2.8 s / 121.9 s** (calls that hung until the time limit) |
+| Cost per 1,000 questions (paid price; runs on the free tier) | $0.92 | $0.99 | **$0.86** |
+
+**What this means:**
+- **The dev set flatters the system.** Dev questions were written while reading the law, so they share its words. On real questions only 50-60% of the needed sections reach the model, against 97%.
+- **The system rarely misleads, but it refuses too often.** Across both blind halves, 2 of 38 answers could mislead a user, but 16 of 36 answerable questions were refused. No Half B answer misread a section it was given.
+- **The automatic count says 7 refusals, the hand labels 8.** One answer gives the leave entitlement and then the refusal sentence for the "can I complain" part. The automatic count treats such a mixed answer as answered; by hand it is a refusal of what was asked.
+
+**Why each of the 13 Half B failures happened** (8 refusals, 4 partly correct, 1 misleading; gold ranks checked without the LLM):
+
+| Cause | Failures |
+|---|---|
+| Search missed every needed section | 3 |
+| Search found part of what was needed; the missing part decided the outcome | 5 |
+| Every needed section was sent, and the model still refused | 3 |
+| A needed section was sent but left out of the answer | 2 |
+| The answer misread a section it was given | 0 |
+
+- **The biggest single gap is the complaint route.** People ask "can I complain?" or "is there anything I can do?"; the Act's answer is Section 162 (complain to the authority within six months). It was needed in 4 Half B questions and sent in none, because the search follows the topic (salary, leave) and the procedure section never ranks. This one gap is part of 6 of the 13 failures.
+- **"The law does not say" comes out as a refusal.** Asked how often a labour audit is done, the honest answer is "the Act requires one but sets no frequency". The model wrote exactly that, but after the refusal sentence, so it counts as refused.
+- **Caveats:** 19 questions per half is a small sample (one question moves a rate by about 0.05), and one person labelled them.
+
+### What was tried on real wording, and why it is not shipped
+
+After the first blind runs, the 56 already-run questions (Half A and 37 Constitution questions) became a practice set. Half B stayed sealed. Each fix had its rule written down before it was run, and that rule included "no answer gets worse, none newly misleading", judged in a hidden relabel.
+
+| Tried | What happened | Shipped? |
+|---|---|---|
+| "Answer the part you can" (two prompt versions) | Refusals fell (19 → 11, then 13), but some correct answers got worse: the model invented "not covered" gaps and stretched loosely related sections | No |
+| Send 15 sections instead of 10 | More of the right law in the prompt (Labour 0.50 → 0.63) but fewer of it cited: one question worse, net | No |
+| A stricter Labour answer prompt | The same 8 refusals; citations slightly down | No |
+| **Rewrite the question into the law's words** (Gemini), and search with both | **Retrieval clearly better** (Labour 0.50 → 0.64, Constitution 0.74 → 0.85; the dev sets did not drop), and refusals fell 19 → 13. But 3 answers got worse, 2 of them newly wrong: the model misread sections it was now given ("shall" read as "may"; the wrong office named) | No (stays an optional mode) |
+| Stronger models, with the rewrite | `gemini-3.8-flash`: not usable on the free tier (overloaded, then quota). `gemini-3.5-flash-lite`: refused more (19 → 23), 8 of the 11 new refusals with every needed section in the prompt. `gemini-3-flash-preview` (a thinking model, Labour only): the best citations (0.475, against 0.351 for the shipped system and 0.405 with the rewrite alone) and the same refusals, but about 10 s per answer, a free limit of 20 requests a day, and a preview model | No; the thinking model with the rewrite is the first thing to retest with a paid key |
+
+**The lesson:** better search alone was not enough. Once more of the right law reached the model, the bottleneck moved to the answering model: the free, fast model either refuses or misreads when the answer is partial or is a "the law does not say". The shipped system is the one that no experiment beat under the rule it was given in advance.
+
+## Dev-set results at a glance: Labour Act
 
 | What | Result (100 dev questions: 75 answerable, 25 not answered by the Act) |
 |---|---|
@@ -22,26 +76,11 @@ Built from scratch in plain Python (no RAG framework), with a FastAPI backend an
 
 ### Blind check: Labour Act, Half A (19 questions, run once)
 
-19 of the 38 blind Labour questions, written by people who never saw the law or the system, were run once through the current system. The other 19 (Half B) stay sealed for the final evaluation. Nothing was changed because of these results.
+Half A's first-run numbers are in the [Final results](#final-results-real-questions-vs-the-dev-set) table, next to the dev set and the final test. They are kept exactly as they were; the 19 questions were later used as a practice set, and any number on them since then is marked as a practice number. Details not in that table:
 
-| Labour Act, end to end | Dev set (126 questions, 101 answerable) | **Blind Half A (19, all answerable)** |
-|---|---|---|
-| Right section among the 10 sent (gold in pile) | 0.970 | **0.500** |
-| Right section cited in the answer | 0.970 | **0.351** |
-| MRR | 0.791 | **0.537** |
-| Answerable questions wrongly refused | 2 of 101 | **8 of 19** |
-| **Answers fully correct and supported (hand-labelled)** | 48 of 73 answered = **66%** (100-question run) | **2 of 11 answered = 18%** |
-| Partly correct (true, but a key part missing) | 23 of 73 | **8 of 11** |
-| Answers that could mislead a user (hand-labelled) | 2 of 100 | **1 of 19** |
-| Latency p50 / p95 | 3.0 s / 6.2 s | 2.9 s / 6.2 s |
-
-**These blind numbers are the honest before-numbers.** They come from the first and only run on these questions, labelled before and after it by reading the law (a re-check of all 19 labels after the run changed none). They are kept as they are; the questions are now used as a practice set for real wording, and any later number on them will be marked as a practice number. Final numbers will come from the other 19 Labour questions (Half B), which stay sealed.
-
-- **The dev numbers do not describe real use.** On real questions only half of the needed sections reach the model, the model refuses 8 of 19, and only 2 of the 11 answers are complete.
-- **Why the answers are only partly correct:** in 4 of the 8, every needed section was sent and cited, but the answer left out a key part (a prompt problem, like the one fixed for the Constitution); in the other 4, one needed section never reached the model (a search problem). The one misleading answer was built on a section that does not decide the case, because none of the 5 needed sections was sent.
-- **Where the 8 refusals come from** (gold ranks checked without the LLM): in 4, no gold section reached the 10 sections sent (search misses, one of them just outside at rank 15); in the other 4, at least one gold section was sent but not all of them, and the model refused rather than answer in part.
-- **The mix is harder:** 13 of the 19 are multi-section questions (8% of the dev set's answerable questions), many needing 3 to 6 sections; by question kind, gold in pile was 0.481 for general questions, 0.405 for personal ones and 0.778 for practical ones.
-- **Caveats:** 19 questions is a small sample (one question moves a rate by about 0.05), labelled by one person. The text of 2 of the 19 questions was seen while building the run's tools; nothing was tuned on them.
+- **Why the 8 partly correct answers were partial:** in 4, every needed section was sent and cited, but the answer left out a key part; in the other 4, one needed section never reached the model. The one misleading answer was built on a section that does not decide the case, because none of the 5 needed sections was sent.
+- **Where the 8 refusals came from:** in 4, no needed section was among the 10 sent (one just outside, at rank 15); in the other 4, some but not all were sent, and the model refused rather than answer in part. 13 of the 19 needed several sections (8% of the dev set's answerable questions do).
+- **Caveat:** the text of 2 of the 19 questions was seen while building the run's tools; nothing was tuned on them.
 
 The Constitution's numbers (dev set, in progress) are in [Constitution](#constitution-dev-set-in-progress).
 
@@ -375,7 +414,8 @@ docs/      project plan and a step-by-step log of every experiment
 2. Constitution: close the gap between dev and blind retrieval (0.906 vs 0.736) without tuning on the blind questions, hand-label more answers for a faithfulness rate, and fix "both laws" retrieval (the fast search's ranking holds back the right Article).
 3. More Acts: the Consumer Protection Act and the Privacy Act.
 4. Docker, CI and a public deployment of the web app, with p95 measured against the 10 s target.
-5. Final numbers on the blind set.
+5. Retest the thinking model with the rewrite on a paid key, on new real questions (the final test cannot be reused for tuning).
+6. Find the complaint route (Section 162) for "can I complain" questions, measured on newly collected real questions.
 
 ## Disclaimer
 
