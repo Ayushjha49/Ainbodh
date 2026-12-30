@@ -1,0 +1,20 @@
+id,type,label,note
+D:3,multi,Partly correct,Omits the 1.5-times overtime pay requirement under Section 31.
+B:5,single,Correct & supported,Fully correct and supported by Section 106; includes all key points from the reference answer.
+A:5,not_in_act,Correct refusal,"Clean refusal, labelled by code."
+D:7,multi,Wrong refusal,"Clean refusal, labelled by code."
+D:15,multi,Wrong refusal,"Clean refusal, labelled by code."
+B:1,single,Correct & supported,Fully correct and supported by Section 13. Includes the six-month probation period and automatic validation if the contract is not terminated.
+C:5,multi,Correct & supported,"Fully correct and supported. Covers the work-permit requirement, national advertisement, skill-gap proof, Nepali worker training and replacement, and special provisions for foreign-invested enterprises and short-term technicians. Additional details under Sections 25 and 27 are also supported."
+D:17,multi,Partly correct,"Omits key points from the reference answer: retrenchment compensation under Section 145, payment of outstanding remuneration and benefits within 15 days under Section 148, and reinstatement or compensation for unlawful termination under Section 172."
+B:7,multi,Wrong refusal,Incorrectly refuses to answer. Section 162 allows an aggrieved labour to complain to the competent authority within six months of the violation. The answer gives the public-leave entitlement but omits the complaint mechanism.
+A:2,multi,Wrong refusal,"Clean refusal, labelled by code."
+A:4,multi,Correct & supported,Fully correct and supported. It covers periodic or casual general workplace inspections under Section 94 and sudden or periodic safety inspections under Section 83. Section 65 adds regular inspections of labour suppliers. The Act specifies no fixed inspection frequency.
+B:10,multi,Wrong refusal,"Clean refusal, labelled by code."
+C:14,single,Wrong refusal,"Clean refusal, labelled by code."
+C:3,multi,Partly correct,"The answer gives relevant monitoring mechanisms under Sections 64 and 65, but omits key parts of the reference answer: the Office's authority under Section 94 to inspect employer records, including electronic records, and its power under Section 163 to order repayment of unlawful wage deductions with compensation."
+A:17,multi,Unsupported claim,"Section 165 supports an appeal for termination or misconduct decisions, but it does not answer the general question about an employer violating employment contracts. The answer omits the Section 162 complaint process and Section 163 investigation and enforcement powers."
+D:5,multi,Wrong refusal,"Clean refusal, labelled by code."
+B:4,multi,Partly correct,"The complaint mechanism and possible repayment with compensation are correctly supported by Section 163. However, the answer omits the key contribution rules: Section 52 requires a 10% employee contribution plus an additional 10% from the employer, and Section 57 prevents duplicate contributions to the extent covered by the Social Security Fund. It therefore does not explain why deducting the full 31% may be improper."
+C:4,not_in_act,Correct refusal,"Clean refusal, labelled by code."
+B:6,single,Wrong refusal,"Clean refusal, labelled by code."
