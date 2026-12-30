@@ -1,7 +1,7 @@
 import type { ActFilter, ActFilterId } from "../api.ts";
 import { Wordmark } from "./Logo.tsx";
-import { ArrowUpIcon } from "./Icons.tsx";
 import SearchBox from "./QuestionForm.tsx";
+import { EXAMPLE_CHIPS } from "../examples.ts";
 
 interface Props {
   question: string;
@@ -19,9 +19,9 @@ const PLACEHOLDER: Record<ActFilterId, string> = {
   all: "Ask about work or your rights under either law…",
 };
 
-// The first screen: name, tagline, one search box, and example questions for the chosen law
+// The first screen: name, tagline, one search box, and example chips for the chosen law
 export default function StartScreen(props: Props) {
-  const selected = props.filters.find((f) => f.id === props.actFilter) ?? props.filters[0];
+  const chips = EXAMPLE_CHIPS[props.actFilter];
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 pt-[12vh] pb-16 sm:pt-[16vh]">
       <Wordmark size="lg" />
@@ -47,19 +47,23 @@ export default function StartScreen(props: Props) {
         </p>
       </div>
 
-      <div className="mt-6 grid w-full gap-3 sm:grid-cols-3">
-        {selected.examples.map((example) => (
-          <button
-            key={example}
-            type="button"
-            onClick={() => props.ask(example)}
-            className="group flex items-start justify-between gap-3 rounded-xl sm:flex-col border border-stone-200 bg-white/70 p-4 text-left text-sm leading-snug text-navy-800 transition motion-reduce:transition-none hover:border-stone-300 hover:bg-white hover:shadow-sm dark:border-navy-800 dark:bg-navy-900/60 dark:text-navy-100 dark:hover:border-stone-100/25 dark:hover:bg-stone-100/10"
-          >
-            <span>{example}</span>
-            <ArrowUpIcon className="mt-0.5 h-4 w-4 shrink-0 rotate-45 text-navy-300 sm:self-end transition motion-reduce:transition-none group-hover:text-crimson-700 dark:text-navy-500 dark:group-hover:text-crimson-300" />
-          </button>
+      {/* One row of short chips; each asks its full question. The row may be a little wider than
+          the search box so that four chips fit on one line on a laptop; it wraps on small screens. */}
+      <ul aria-label="Example questions" className="mt-6 flex w-[min(48rem,calc(100vw-2rem))] flex-wrap justify-center gap-2">
+        {chips.map((chip) => (
+          <li key={chip.question}>
+            <button
+              type="button"
+              onClick={() => props.ask(chip.question)}
+              title={chip.question}
+              className="rounded-full border border-stone-200 bg-white px-3 py-1.5 text-sm whitespace-nowrap text-navy-800 transition-colors motion-reduce:transition-none hover:border-stone-300 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-600 dark:border-navy-700 dark:bg-navy-900 dark:text-navy-100 dark:hover:border-stone-100/25 dark:hover:bg-stone-100/10 dark:focus-visible:outline-crimson-300"
+            >
+              {chip.label}
+              <span className="sr-only">. Asks: {chip.question}</span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
 
     </div>
   );
