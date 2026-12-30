@@ -314,7 +314,7 @@ The web app is a FastAPI server (`src/api.py`) and a React page (`frontend/`, Re
 What the page does:
 - A start screen with the law picker inside the search box and example questions for each law. The page remembers the law you last chose.
 - Answers with citation buttons that name the place in the law, like "77(5)" or "Sec. 31", and source cards with the same labels. Clicking one opens the law text in its paragraphs, with the cited sub-section highlighted. On wide screens the law sits beside the answer; on smaller screens it opens over the page.
-- Refusals look calm, not like errors. They say the search found no answer (the law may still cover it in another section), show the closest sections it found, and offer to search both laws instead.
+- Refusals look calm, not like errors. They say the search found no answer (the law may still cover it in another section), show up to five closest sections, and offer to search both laws instead. The sections the model itself names as nearest come first (only if they were among the sections sent to it), then the top search results, with no repeats. If the model names a section it was not given, or one that does not exist, the page shows a warning instead of a chip (v1.1; this changes the page only, never the answer).
 - Several questions in one thread (kept in memory only; each question is answered on its own, without the earlier ones), dark mode (starts from your system setting), and a layout for phones.
 
 Build the page once (needs Node.js 22 or newer; the packages are about 90 MB on disk):
