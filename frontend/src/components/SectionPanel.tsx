@@ -171,6 +171,7 @@ export default function LawPanel({ state, onClose, docked, dockedWidth }: Props)
       {/* Overlay: a modal dialog. Docked: a side panel next to the answer, not modal. */}
       <aside
         ref={panel}
+        data-law-panel=""
         role={docked ? undefined : "dialog"}
         aria-modal={docked || !isOpen ? undefined : true}
         aria-label={section ? section.label : "Law text"}

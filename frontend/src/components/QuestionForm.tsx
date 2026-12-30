@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ActFilter, ActFilterId } from "../api.ts";
 import ActPicker from "./ActPicker.tsx";
 import { ArrowUpIcon, SpinnerIcon } from "./Icons.tsx";
+import { describeFocus, sendAction, shouldTypeToFocus } from "../searchBox.ts";
 
 interface Props {
   question: string;
@@ -43,7 +44,6 @@ export default function SearchBox(props: Props) {
   const { question, onChange, onSubmit, maxChars, busy, size } = props;
   const box = useRef<HTMLTextAreaElement>(null);
   const tooLong = question.length > maxChars;
-  const canAsk = question.trim() !== "" && !tooLong && !busy;
 
   // The one-line phone version. "open" is our own state, not "focus is inside the form":
   // Safari on iPhone often does not focus a button when it is tapped, so a law could not be
@@ -94,6 +94,34 @@ export default function SearchBox(props: Props) {
     };
   }, [open, question, props.collapsible]);
 
+  // Type-to-focus: a printable key pressed outside any text field goes into this box
+  // (rules in searchBox.ts). The character is added here, not left to the browser, so it also
+  // works when the phone box is still folded to one line and has no text area yet.
+  const focusAtEndAfterTyping = useRef(false);
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (!shouldTypeToFocus(event, describeFocus(document))) {
+        return;
+      }
+      event.preventDefault();
+      focusAtEndAfterTyping.current = true;
+      setOpen(true);
+      onChange(question + event.key);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [question, onChange]);
+
+  // After such a key: cursor into the box, at the end of the text
+  useEffect(() => {
+    const area = box.current;
+    if (focusAtEndAfterTyping.current && area) {
+      focusAtEndAfterTyping.current = false;
+      area.focus({ preventScroll: true });
+      area.setSelectionRange(area.value.length, area.value.length);
+    }
+  }, [question]);
+
   // Grow with the text, up to a limit
   useEffect(() => {
     const area = box.current;
@@ -103,9 +131,13 @@ export default function SearchBox(props: Props) {
     }
   }, [question]);
 
+  // Enter or the send button. An empty (or too long) box sends nothing; the cursor goes into it.
   function submit() {
-    if (canAsk) {
+    const action = sendAction(question, maxChars, busy);
+    if (action === "ask") {
       onSubmit();
+    } else if (action === "focus") {
+      box.current?.focus({ preventScroll: true });
     }
   }
 
@@ -132,7 +164,7 @@ export default function SearchBox(props: Props) {
               "flex h-9 w-9 shrink-0 items-center justify-center rounded-full " +
               (busy
                 ? "bg-crimson-100 text-crimson-800 dark:bg-navy-800 dark:text-crimson-200"
-                : "bg-stone-100 text-stone-400 dark:bg-navy-800 dark:text-navy-500")
+                : "bg-crimson-700 text-white")
             }
           >
             {busy ? <BusyIcon /> : <ArrowUpIcon className="h-[18px] w-[18px]" />}
@@ -185,16 +217,14 @@ export default function SearchBox(props: Props) {
           )}
           <button
             type="submit"
-            disabled={!canAsk}
+            disabled={busy}
             aria-label={busy ? "Answering…" : "Ask"}
             aria-busy={busy}
             className={
               "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors motion-reduce:transition-none " +
-              (canAsk
-                ? "bg-crimson-700 text-white hover:bg-crimson-800"
-                : busy
-                  ? "bg-crimson-100 text-crimson-800 dark:bg-navy-800 dark:text-crimson-200"
-                  : "bg-stone-100 text-stone-400 dark:bg-navy-800 dark:text-navy-500")
+              (busy
+                ? "bg-crimson-100 text-crimson-800 dark:bg-navy-800 dark:text-crimson-200"
+                : "bg-crimson-700 text-white hover:bg-crimson-800")
             }
           >
             {busy ? <BusyIcon /> : <ArrowUpIcon className="h-[18px] w-[18px]" />}
