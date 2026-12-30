@@ -175,7 +175,7 @@ export default function App() {
       type="button"
       onClick={toggleTheme}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="rounded-full p-2 text-navy-500 hover:bg-stone-200/60 hover:text-navy-900 dark:text-navy-300 dark:hover:bg-navy-800 dark:hover:text-white"
+      className="rounded-full p-2 text-navy-500 hover:bg-stone-200/60 hover:text-navy-900 dark:text-navy-300 dark:hover:bg-stone-100/10 dark:hover:text-white"
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>
@@ -225,7 +225,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={newQuestion}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 px-3 py-1.5 text-sm font-medium text-navy-800 hover:bg-white dark:border-navy-700 dark:text-navy-100 dark:hover:bg-navy-900"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 px-3 py-1.5 text-sm font-medium text-navy-800 hover:bg-white dark:border-navy-700 dark:text-navy-100 dark:hover:bg-stone-100/10"
                 >
                   <PlusIcon className="h-4 w-4" />
                   New question

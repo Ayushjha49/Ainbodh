@@ -201,7 +201,7 @@ export default function LawPanel({ state, onClose, docked, dockedWidth }: Props)
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mt-1 -mr-2 rounded-full p-2 text-navy-500 hover:bg-stone-100 hover:text-navy-900 dark:text-navy-300 dark:hover:bg-navy-800 dark:hover:text-white"
+              className="-mt-1 -mr-2 rounded-full p-2 text-navy-500 hover:bg-stone-100 hover:text-navy-900 dark:text-navy-300 dark:hover:bg-stone-100/10 dark:hover:text-white"
             >
               <CloseIcon />
             </button>

@@ -25,7 +25,7 @@ export default function ActPicker({ filters, selected, onSelect, disabled }: Pro
               "rounded-full px-3 py-1 text-[13px] font-medium transition-colors disabled:cursor-not-allowed " +
               (isSelected
                 ? "bg-navy-900 text-white dark:bg-white dark:text-navy-950"
-                : "text-navy-700 hover:bg-navy-100 dark:text-navy-200 dark:hover:bg-navy-800")
+                : "text-navy-700 hover:bg-stone-200/70 dark:text-navy-200 dark:hover:bg-stone-100/10")
             }
           >
             {filter.label}

@@ -53,7 +53,7 @@ export default function StartScreen(props: Props) {
             key={example}
             type="button"
             onClick={() => props.ask(example)}
-            className="group flex items-start justify-between gap-3 rounded-xl sm:flex-col border border-stone-200 bg-white/70 p-4 text-left text-sm leading-snug text-navy-800 transition motion-reduce:transition-none hover:border-navy-300 hover:bg-white hover:shadow-sm dark:border-navy-800 dark:bg-navy-900/60 dark:text-navy-100 dark:hover:border-navy-600"
+            className="group flex items-start justify-between gap-3 rounded-xl sm:flex-col border border-stone-200 bg-white/70 p-4 text-left text-sm leading-snug text-navy-800 transition motion-reduce:transition-none hover:border-stone-300 hover:bg-white hover:shadow-sm dark:border-navy-800 dark:bg-navy-900/60 dark:text-navy-100 dark:hover:border-stone-100/25"
           >
             <span>{example}</span>
             <ArrowUpIcon className="mt-0.5 h-4 w-4 shrink-0 rotate-45 text-navy-300 sm:self-end transition motion-reduce:transition-none group-hover:text-crimson-700 dark:text-navy-500 dark:group-hover:text-crimson-300" />

@@ -347,7 +347,7 @@ function Chip({ label, name, onOpen, onActive }: { label: string; name: string; 
       onBlur={() => onActive(false)}
       title={name}
       aria-label={name}
-      className="ml-1 inline-flex h-6 min-w-6 -translate-y-px items-center justify-center rounded-md bg-navy-100 px-1.5 align-middle text-[12.5px] font-semibold leading-none tabular-nums text-navy-800 transition-colors hover:bg-crimson-700 hover:text-white dark:bg-navy-800 dark:text-navy-100 dark:hover:bg-crimson-600"
+      className="ml-1 inline-flex h-6 min-w-6 -translate-y-px items-center justify-center rounded-md bg-stone-200/80 px-1.5 align-middle text-[12.5px] font-semibold leading-none tabular-nums text-navy-800 transition-colors hover:bg-crimson-700 hover:text-white dark:bg-stone-100/10 dark:text-navy-100 dark:hover:bg-crimson-600"
     >
       {label}
     </button>
@@ -355,7 +355,7 @@ function Chip({ label, name, onOpen, onActive }: { label: string; name: string; 
 }
 
 // The look of a citation button, for the matching labels on a source card (not clickable itself)
-const CARD_LABEL = "inline-flex h-6 items-center rounded-md bg-navy-100 px-1.5 text-[12.5px] font-semibold leading-none tabular-nums text-navy-800 dark:bg-navy-800 dark:text-navy-100";
+const CARD_LABEL = "inline-flex h-6 items-center rounded-md bg-stone-200/80 px-1.5 text-[12.5px] font-semibold leading-none tabular-nums text-navy-800 dark:bg-stone-100/10 dark:text-navy-100";
 
 function SourceCard({ source, labels, active, unitOfAct, onOpen }: { source: Source; labels: string[]; active: boolean; unitOfAct: Record<string, string>; onOpen: (opener: HTMLElement) => void }) {
   const section = source.section;
@@ -367,7 +367,7 @@ function SourceCard({ source, labels, active, unitOfAct, onOpen }: { source: Sou
       type="button"
       onClick={(event) => onOpen(event.currentTarget)}
       className={
-        "group flex flex-col rounded-xl border bg-white p-4 text-left transition hover:border-navy-300 hover:shadow-sm dark:bg-navy-900 dark:hover:border-navy-500 " +
+        "group flex flex-col rounded-xl border bg-white p-4 text-left transition hover:border-stone-300 hover:shadow-sm dark:bg-navy-900 dark:hover:border-stone-100/25 " +
         (active ? "border-crimson-600 ring-1 ring-crimson-600 dark:border-crimson-300 dark:ring-crimson-300" : "border-stone-200 dark:border-navy-700")
       }
     >
@@ -397,7 +397,7 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
   const related = refusalChips(result.refusal_pointers, result.sections_given);
   const notGiven = pointersNotGiven(result.refusal_pointers);
   return (
-    <div className="rounded-2xl border border-navy-100 bg-navy-50/70 p-5 sm:p-6 dark:border-navy-800 dark:bg-navy-900">
+    <div className="rounded-2xl border border-stone-200 bg-stone-100/70 p-5 sm:p-6 dark:border-navy-800 dark:bg-navy-900">
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-navy-600 shadow-sm dark:bg-navy-800 dark:text-navy-200">
           <CompassIcon />
@@ -422,7 +422,7 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
                 key={section.label}
                 type="button"
                 onClick={(event) => openSource(section, [], event.currentTarget)}
-                className="rounded-full border border-navy-200 bg-white px-3 py-1.5 text-left text-sm text-navy-800 hover:border-navy-400 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
+                className="rounded-full border border-navy-200 bg-white px-3 py-1.5 text-left text-sm text-navy-800 hover:border-stone-400 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100 dark:hover:border-stone-100/30"
               >
                 {section.label.split(", ").slice(1).join(", ")} · {section.title}
               </button>
