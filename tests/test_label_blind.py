@@ -314,3 +314,32 @@ def test_recheck_problems_find_unfinished_and_inconsistent_rows(tmp_path):
     assert "writer A line 9: marked changed, but type and gold equal the frozen label" in problems
     assert "writer B line 13: kind differs from the frozen label (it is locked)" in problems
     assert "writer B line 13: not re-checked yet" in problems
+
+
+def test_helper_and_runner_check_use_the_same_finished_rule_and_reopen_a_bad_row(tmp_path):
+    # A "single" question whose gold has two groups: the old helper called it finished, the runner's check did not
+    import blind_weight_check
+    rows = [{"writer": "A", "line": "4", "question": "Made-up question?", "type": "single", "kind": "general",
+             "gold_sections": "45; 47", "reference_answer": "Made-up answer."},
+            {"writer": "B", "line": "2", "question": "Made-up question two?", "type": "single", "kind": "general",
+             "gold_sections": "45", "reference_answer": "Made-up answer."}]
+    path = make_file(tmp_path, rows)
+    sections, by_key = label_blind.load_law("labour")
+    for row in read_file(path):
+        assert label_blind.is_finished(row, by_key, "labour") == (blind_weight_check.check_labels([row], by_key, "labour") == [])
+    assert blind_weight_check.check_labels(read_file(path), by_key, "labour") == ["writer A line 4: single but the gold has 2 groups"]
+    # the helper opens that row instead of saying everything is finished, and says why
+    out = drive_labour(path, ["type multi", "next", "quit"])
+    assert "1 of 2 finished" in out
+    assert "Not finished: single but the gold has 2 groups" in out
+    assert "All questions are finished" in out
+    assert blind_weight_check.check_labels(read_file(path), by_key, "labour") == []
+
+
+def test_go_jumps_to_a_row_by_writer_and_line(tmp_path):
+    path = make_file(tmp_path, SAMPLE)
+    out = drive(path, ["go B 13", "kind general", "go a:9", "kind opinion", "go Z 1", "quit"])
+    rows = read_file(path)
+    assert rows[2]["kind"] == "general" and rows[1]["kind"] == "opinion" and rows[0]["kind"] == ""
+    assert "No question with that writer and line" in out
+    assert label_blind.find_row(rows, "B 13") == 2 and label_blind.find_row(rows, "B") is None

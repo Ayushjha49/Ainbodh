@@ -33,6 +33,7 @@
 #   answer TEXT                                 the reference answer
 #   note TEXT                                   a note (e.g. "Labour Act Section 45 answers it")
 #   next                                        move to the next unfinished question
+#   go A 4                                      jump to writer A, line 4 (finished or not)
 #   back                                        move to the previous question
 #   quit                                        stop (everything is already saved)
 
@@ -76,7 +77,7 @@ HELP = """Commands (show, search and gold use the law being labelled):
   kind general | personal | opinion | foreign | practical | other
   gold 27 | gold 101; 131 | gold 106|107       (empty for not_in_act: type "gold" alone)
   answer TEXT     note TEXT
-  next    back    quit    help"""
+  next    back    go A 4 (jump to writer A, line 4)    quit    help"""
 
 
 def load_law(act_id):
@@ -126,13 +127,67 @@ def has_kind(row):
     return row["kind"].strip() in KINDS
 
 
-def is_finished(row):
+def row_problems(row, section_by_key=None, act_id="constitution"):
+    # THE finished rule for one label row, used by this helper AND by blind_weight_check.check_labels
+    # (so "finished" here always means "ready" for the runners). Never includes question text.
+    # section_by_key None: the gold numbers are not looked up in the law (type and group count still are).
+    where = "writer " + row["writer"] + " line " + row["line"]
+    problems = []
+    question_kind = row.get("kind", "").strip()
     question_type = row["type"].strip()
-    if question_type not in TYPES or not has_kind(row) or row["reference_answer"].strip() == "":
-        return False
+    gold = row["gold_sections"].strip()
+    if question_kind not in KINDS:
+        problems.append(where + ": kind is '" + question_kind + "', not one of " + ", ".join(KINDS))
+    if row["reference_answer"].strip() == "":
+        problems.append(where + ": no reference answer")
+    if question_type not in TYPES:
+        problems.append(where + ": type is '" + question_type + "', not one of " + ", ".join(TYPES))
+        return problems
     if question_type == "not_in_act":
-        return row["gold_sections"].strip() == ""
-    return row["gold_sections"].strip() != ""
+        if gold != "":
+            problems.append(where + ": not_in_act but has a gold")
+        return problems
+    if gold == "":
+        problems.append(where + ": " + question_type + " but no gold")
+        return problems
+    groups = corpus.gold_key_groups(gold, act_id, act_id)
+    if section_by_key is not None:
+        for group in groups:
+            for key in group:
+                if key not in section_by_key:
+                    if act_id == "labour":
+                        problems.append(where + ": gold '" + key + "' is not a Labour Act section")
+                    else:
+                        problems.append(where + ": gold '" + key + "' is not an Article, Schedule or the Preamble")
+    if question_type == "single" and len(groups) != 1:
+        problems.append(where + ": single but the gold has " + str(len(groups)) + " groups")
+    if question_type == "multi" and len(groups) < 2:
+        problems.append(where + ": multi but the gold has only one group")
+    return problems
+
+
+def is_finished(row, section_by_key=None, act_id="constitution"):
+    return len(row_problems(row, section_by_key, act_id)) == 0
+
+
+def find_row(rows, text):
+    # "A 4" or "A:4" -> the index of writer A line 4; None if there is no such row
+    parts = text.replace(":", " ").split()
+    if len(parts) != 2:
+        return None
+    for i in range(len(rows)):
+        if rows[i]["writer"].strip().upper() == parts[0].upper() and rows[i]["line"].strip() == parts[1]:
+            return i
+    return None
+
+
+def say_problems(row, section_by_key, act_id, say):
+    # What still stops this row from being finished (nothing printed when it is finished or untouched)
+    problems = row_problems(row, section_by_key, act_id)
+    untouched = row["type"].strip() == "" and row["gold_sections"].strip() == "" and row["reference_answer"].strip() == ""
+    if len(problems) > 0 and not untouched:
+        for problem in problems:
+            say("Not finished: " + problem.split(": ", 1)[1])
 
 
 def same_as_frozen(row, frozen_row):
@@ -264,7 +319,14 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
     # kinds_only: the quick pass that adds a kind to finished labels; nothing else can change
     # frozen_path: re-check mode; path is the re-checked copy, frozen_path the frozen labels (read only)
     recheck = frozen_path is not None
-    finished = is_finished
+    constitution_sections, constitution_by_key = load_law("constitution")
+    labour_sections, labour_by_key = load_law("labour")
+    laws = {"constitution": (constitution_sections, constitution_by_key), "labour": (labour_sections, labour_by_key)}
+    sections, section_by_key = laws[act_id]
+
+    def finished(row):
+        # the same rule as the runners' label check (row_problems)
+        return is_finished(row, section_by_key, act_id)
     columns = COLUMNS
     if kinds_only:
         finished = has_kind
@@ -277,10 +339,6 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
         def finished(row):
             return row.get("recheck", "").strip() != ""
     rows = load_rows(path)
-    constitution_sections, constitution_by_key = load_law("constitution")
-    labour_sections, labour_by_key = load_law("labour")
-    laws = {"constitution": (constitution_sections, constitution_by_key), "labour": (labour_sections, labour_by_key)}
-    sections, section_by_key = laws[act_id]
     done = len(rows) - sum(1 for row in rows if not finished(row))
     if recheck:
         say("Re-check of " + LAW_NAMES[act_id] + " labels: " + str(done) + " of " + str(len(rows))
@@ -299,6 +357,8 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
     show_row(rows[current], current + 1, len(rows), say, act_id)
     if recheck:
         show_frozen(rows[current], frozen_rows[current], say)
+    elif not kinds_only:
+        say_problems(rows[current], section_by_key, act_id, say)
 
     while True:
         line = ask("> ").strip()
@@ -390,6 +450,7 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
                 say("(This question has no kind yet.)")
             elif not finished(row):
                 say("(This question is not finished yet: it needs a type, a kind, a gold that fits the type, and an answer.)")
+                say_problems(row, section_by_key, act_id, say)
             following = next_unfinished(rows, current + 1, finished)
             if following is None:
                 following = next_unfinished(rows, 0, finished)
@@ -403,6 +464,17 @@ def run(path=LABELS_PATH, ask=input, say=print, act_id="constitution", kinds_onl
             show_row(rows[current], current + 1, len(rows), say, act_id)
             if recheck:
                 show_frozen(rows[current], frozen_rows[current], say)
+        elif command == "go":
+            target = find_row(rows, rest)
+            if target is None:
+                say("No question with that writer and line. Example: go A 4")
+            else:
+                current = target
+                show_row(rows[current], current + 1, len(rows), say, act_id)
+                if recheck:
+                    show_frozen(rows[current], frozen_rows[current], say)
+                elif not kinds_only:
+                    say_problems(rows[current], section_by_key, act_id, say)
         elif command == "back":
             if current == 0:
                 say("This is the first question.")

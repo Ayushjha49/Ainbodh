@@ -28,36 +28,11 @@ TYPES = ["single", "multi", "not_in_act"]
 
 def check_labels(rows, section_by_key, act_id="constitution"):
     # Returns a list of problems (empty = ready). Never includes question text.
-    # Also used by blind_half_a.py for the Labour Act (act_id="labour").
+    # Also used by blind_half_a.py and blind_half_b.py for the Labour Act (act_id="labour").
+    # The rule itself is label_blind.row_problems, so the labelling helper's "finished" is the same.
     problems = []
     for row in rows:
-        where = "writer " + row["writer"] + " line " + row["line"]
-        kind = row["type"].strip()
-        gold = row["gold_sections"].strip()
-        question_kind = row.get("kind", "").strip()
-        if question_kind not in label_blind.KINDS:
-            problems.append(where + ": kind is '" + question_kind + "', not one of " + ", ".join(label_blind.KINDS))
-        if kind not in TYPES:
-            problems.append(where + ": type is '" + kind + "', not one of " + ", ".join(TYPES))
-            continue
-        if kind == "not_in_act" and gold != "":
-            problems.append(where + ": not_in_act but has a gold")
-        if kind != "not_in_act":
-            if gold == "":
-                problems.append(where + ": " + kind + " but no gold")
-                continue
-            for group in corpus.gold_key_groups(gold, act_id, act_id):
-                for key in group:
-                    if key not in section_by_key:
-                        if act_id == "labour":
-                            problems.append(where + ": gold '" + key + "' is not a Labour Act section")
-                        else:
-                            problems.append(where + ": gold '" + key + "' is not an Article, Schedule or the Preamble")
-            groups = corpus.gold_key_groups(gold, act_id, act_id)
-            if kind == "single" and len(groups) != 1:
-                problems.append(where + ": single but the gold has " + str(len(groups)) + " groups")
-            if kind == "multi" and len(groups) < 2:
-                problems.append(where + ": multi but the gold has only one group")
+        problems.extend(label_blind.row_problems(row, section_by_key, act_id))
     return problems
 
 

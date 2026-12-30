@@ -7,7 +7,7 @@ SECTIONS = {"17": {}, "27": {}, "106": {}, "107": {}, "Schedule 5": {}, "Preambl
 
 def row(kind, gold, line="1"):
     return {"writer": "A", "line": line, "question": "q?", "type": kind, "kind": "general", "gold_sections": gold,
-            "reference_answer": "", "notes": ""}
+            "reference_answer": "Made-up answer.", "notes": ""}
 
 
 def test_good_labels_have_no_problems():
@@ -52,3 +52,10 @@ def test_per_kind_table():
     assert lines[2] == "| general | 1 | 1.000 | 1.000 |"
     assert lines[3] == "| personal | 2 | 0.250 | 0.250 |"
     assert len(lines) == 4   # kinds with no question are left out
+
+
+def test_a_missing_reference_answer_is_a_problem_as_in_the_labelling_helper():
+    one = row("single", "27")
+    one["reference_answer"] = ""
+    assert check.check_labels([one], SECTIONS) == ["writer A line 1: no reference answer"]
+

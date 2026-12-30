@@ -2467,3 +2467,5 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **Interview version:** "For the final test I froze the system with a git tag that the runner checks, committed the labels before the run, and hid every score until my answer-quality labels were committed too, so nothing could be tuned or nudged after seeing results."
 
+**Fix (30 Dec 2026, before the run):** the labelling helper said "19 of 19 finished" while `blind_half_b.py check` found one row whose type was `single` but whose gold had two groups. The helper had its own, looser "finished" rule. Now there is one rule (`label_blind.row_problems`), used by both the helper and the runners' check. The helper reopens such a row and says why. `go A 4` jumps to any row. The check now also needs a reference answer, as the helper always did; the three earlier label files still have 0 problems. The `final-system` tag moved to the fix commit: only labelling tools and tests changed, not the answering system.
+
