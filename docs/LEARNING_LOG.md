@@ -2509,3 +2509,15 @@ No practice question lost gold. **R1 Stage 1 passes**: the first fix that moved 
 
 **Interview version:** "On a sealed test of real questions, the system almost never misled anyone (1 harmful answer in 19), but it refused 8 of 17 answerable questions. The error analysis showed why: people ask 'can I complain', and the search never finds the Act's complaint section, which was 0 for 4."
 
+## Step 76: v2 fix 1, refusal chips name what the model named (page only, answers unchanged) (30 Dec 2026)
+
+**Problem:** for "how old minimum do you have to be to become prime minister in nepal" (Both laws), the refusal text named Articles 76 and 87, but the chips showed 64, 164 and 78. They came from two places. The text is Gemini's "nearest" line; the chips were simply the top 3 sections by search. A free dry run showed that 87 (rank 5) and 76 (rank 7) had both been sent. Also, the refusal's line was never checked: the API parsed no citations in a clean refusal.
+
+**Fix (v1 stays frozen at `final-system`; this is v2):**
+- The API parses the refusal's line as well. `refusal_pointers` lists each section it names that exists, with `was_given`, the sent ones first in search order. A made-up number goes to `invalid_citations`. Clean refusals still have no `citations`, so the scores do not change.
+- The page shows the named sections that were sent as chips ("Sections named above"). If none were named, it shows the top 3 by search ("Closest sections we found"), as before. It warns when the line names a section the model was not given, or one that does not exist.
+- Saved runs so far: 0 of 297 refusals that name sections named an unsent one (541 clean refusals checked), so the warning is a guard, not a common case.
+- Tests: 4 API tests (named and sent; not sent and made-up; Both laws labels; no pointers on an answer) and 1 page test (chips and fallback, including an older response without the field). 286 Python tests and 54 page tests pass; the build works. Screenshots were taken with a scratch server (real dry search, scripted refusal texts, no Gemini).
+
+**Interview version:** "The refusal card said 'see Articles 76 and 87' but showed buttons for other articles, because the buttons were just the search's top 3. Now the buttons follow what the model actually named, and the page checks that those sections exist and were really given to the model."
+

@@ -35,6 +35,8 @@ export interface AskResult {
   citations: Section[];
   invalid_citations: string[];
   sections_given: Section[];
+  // On a clean refusal: the sections its "nearest" line names that exist, each with was_given (v2)
+  refusal_pointers?: Section[];
   timing: { search_seconds: number; gemini_seconds: number; total_seconds: number };
   note: string;
 }

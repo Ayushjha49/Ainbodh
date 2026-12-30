@@ -18,6 +18,32 @@ export function refusalExplanation(answer: string): string {
   return paragraphs.slice(1).join("\n\n").trim();
 }
 
+// The chips under a refusal (v2): the sections the refusal's "nearest" line names, when those were
+// sent to the model; otherwise the top 3 sections by search. "named" says which one it is.
+export function refusalChips(pointers: Section[] | undefined, sectionsGiven: Section[]): { sections: Section[]; named: boolean } {
+  const named: Section[] = [];
+  for (const section of pointers ?? []) {
+    if (section.was_given) {
+      named.push(section);
+    }
+  }
+  if (named.length > 0) {
+    return { sections: named, named: true };
+  }
+  return { sections: sectionsGiven.slice(0, 3), named: false };
+}
+
+// Sections the refusal's "nearest" line names that were NOT sent to the model
+export function pointersNotGiven(pointers: Section[] | undefined): Section[] {
+  const notGiven: Section[] = [];
+  for (const section of pointers ?? []) {
+    if (!section.was_given) {
+      notGiven.push(section);
+    }
+  }
+  return notGiven;
+}
+
 // ---------- Sources and citation buttons ----------
 
 export interface Source {

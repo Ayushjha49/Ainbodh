@@ -9,6 +9,8 @@ import {
   numberSources,
   openToRead,
   previewText,
+  pointersNotGiven,
+  refusalChips,
   refusalExplanation,
   toBlocks,
   toTokens,
@@ -392,7 +394,9 @@ function SourceCard({ source, labels, active, unitOfAct, onOpen }: { source: Sou
 
 function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openSource: Props["openSource"]; askBothLaws: () => void }) {
   const explanation = refusalExplanation(result.answer).replace(/\[([^\]]*)\]/g, "$1");
-  const related = result.sections_given.slice(0, 3);
+  const chips = refusalChips(result.refusal_pointers, result.sections_given);
+  const related = chips.sections;
+  const notGiven = pointersNotGiven(result.refusal_pointers);
   return (
     <div className="rounded-2xl border border-navy-100 bg-navy-50/70 p-5 sm:p-6 dark:border-navy-800 dark:bg-navy-900">
       <div className="flex items-start gap-3">
@@ -410,7 +414,9 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
       </div>
       {related.length > 0 && (
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">Closest sections we found</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-navy-300">
+            {chips.named ? "Sections named above" : "Closest sections we found"}
+          </p>
           <div className="flex flex-wrap gap-2">
             {related.map((section) => (
               <button
@@ -424,6 +430,17 @@ function Refusal({ result, openSource, askBothLaws }: { result: AskResult; openS
             ))}
           </div>
         </div>
+      )}
+      {(notGiven.length > 0 || result.invalid_citations.length > 0) && (
+        <p className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            {notGiven.length > 0 &&
+              "The explanation names " + notGiven.map((section) => section.label).join(" and ") + ", which the model was not given. "}
+            {result.invalid_citations.length > 0 &&
+              "It also mentions " + result.invalid_citations.join(" and ") + ", which " + (result.invalid_citations.length === 1 ? "does" : "do") + " not exist in the law."}
+          </span>
+        </p>
       )}
       {result.act_filter !== "all" && (
         <button

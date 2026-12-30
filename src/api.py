@@ -102,10 +102,15 @@ def build_answer_json(output, system, act_filter):
     # exist are returned; a clean refusal cites nothing (its "nearest sections" are pointers).
     # A cited number that does not exist in the Act is kept out of "citations" but listed
     # in "invalid_citations", so it is never silently lost.
+    # The refusal's pointers get the same check (v2): "refusal_pointers" lists the sections the
+    # "nearest" line names that exist, each with "was_given"; made-up ones go to "invalid_citations".
     answer = output["answer"]
     refused = metrics.is_clean_refusal(answer)
     cited_keys = set()
-    if not refused:
+    pointer_keys = set()
+    if refused:
+        pointer_keys = metrics.cited_units(answer, act_filter)
+    else:
         cited_keys = metrics.cited_units(answer, act_filter)
 
     given = []
@@ -129,6 +134,23 @@ def build_answer_json(output, system, act_filter):
         item["was_given"] = key in given_keys
         citations.append(item)
 
+    # Refusal pointers: the ones that were sent first, in search order; then the others
+    refusal_pointers = []
+    pointer_order = []
+    for key in given_keys:
+        if key in pointer_keys:
+            pointer_order.append(key)
+    for key in sorted(pointer_keys):
+        if key not in pointer_order:
+            pointer_order.append(key)
+    for key in pointer_order:
+        if key not in system.section_by_number:
+            invalid_citations.append(citation_label(key, act_filter))
+            continue
+        item = section_json(system.section_by_number[key], include_text=False)
+        item["was_given"] = key in given_keys
+        refusal_pointers.append(item)
+
     wait = output.get("wait_seconds") or 0.0
     gemini_seconds = output["llm_seconds"] - wait
     return {
@@ -138,6 +160,7 @@ def build_answer_json(output, system, act_filter):
         "citations": citations,
         "invalid_citations": invalid_citations,
         "sections_given": given,
+        "refusal_pointers": refusal_pointers,
         "timing": {
             "search_seconds": round(output["retrieve_seconds"], 2),
             "gemini_seconds": round(gemini_seconds, 2),

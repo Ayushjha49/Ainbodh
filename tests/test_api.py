@@ -243,3 +243,48 @@ def test_server_deadline_gives_the_same_friendly_504():
         response = client.post("/ask", json={"question": "a question", "act_filter": "labour"})
     assert response.status_code == 504
     assert "took too long" in response.json()["detail"]
+
+
+# ---------- Refusal pointers (v2) ----------
+
+def refusal_client(answer_text, act_filter="labour", hit_keys=None):
+    pipelines = {f: FakePipeline(f) for f in config.ACT_FILTERS}
+    pipelines[act_filter].answer_text = answer_text
+    if hit_keys is not None:
+        pipelines[act_filter].hit_keys = hit_keys
+    return make_client(pipelines)
+
+
+def test_refusal_pointers_name_the_sent_sections_in_search_order():
+    client, _ = refusal_client("The provided sections of the Labour Act do not answer this question.\n\n"
+                               "The nearest sections are [Section 31] and [Section 7].", hit_keys=["7", "31"])
+    with client:
+        data = client.post("/ask", json={"question": "x?", "act_filter": "labour"}).json()
+    assert data["refused"] is True and data["citations"] == []
+    assert [(p["number"], p["was_given"]) for p in data["refusal_pointers"]] == [("7", True), ("31", True)]
+    assert data["invalid_citations"] == []
+
+
+def test_refusal_pointer_that_was_not_sent_or_does_not_exist_is_flagged():
+    client, _ = refusal_client("The provided sections of the Labour Act do not answer this question.\n\n"
+                               "The nearest are [Section 31], [Section 7] and [Section 999].", hit_keys=["31"])
+    with client:
+        data = client.post("/ask", json={"question": "x?", "act_filter": "labour"}).json()
+    assert [(p["number"], p["was_given"]) for p in data["refusal_pointers"]] == [("31", True), ("7", False)]
+    assert data["invalid_citations"] == ["Labour Act, Section 999"]
+
+
+def test_refusal_pointers_under_all_name_the_act():
+    client, _ = refusal_client("The provided sections of the Labour Act and the Constitution do not answer this question.\n\n"
+                               "The nearest are Article 18 and Schedule 5.", act_filter="all",
+                               hit_keys=["constitution:Schedule 5", "constitution:18", "labour:31"])
+    with client:
+        data = client.post("/ask", json={"question": "x?", "act_filter": "all"}).json()
+    assert [p["label"] for p in data["refusal_pointers"]] == ["Constitution, Schedule 5", "Constitution, Article 18"]
+
+
+def test_an_answer_has_no_refusal_pointers():
+    client, _ = make_client()
+    with client:
+        data = client.post("/ask", json={"question": "x?"}).json()
+    assert data["refusal_pointers"] == []

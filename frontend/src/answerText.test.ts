@@ -1,7 +1,7 @@
 // Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cardLabels, openToRead, previewText, chipsForCitation, citedKeys, citesBothLaws, fullLabel, isCitationOnly, numberSources, refusalExplanation, shortLabel, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
+import { cardLabels, openToRead, previewText, chipsForCitation, citedKeys, citesBothLaws, fullLabel, isCitationOnly, numberSources, pointersNotGiven, refusalChips, refusalExplanation, shortLabel, toBlocks, toTokens, withoutDisclaimer } from "./answerText.ts";
 import type { Section } from "./api.ts";
 import { readFileSync } from "node:fs";
 
@@ -187,3 +187,21 @@ test("the Open to read words match the kind of unit", () => {
   assert.equal(openToRead(section("constitution", "Schedule 5"), UNITS), "Open to read the schedule");
   assert.equal(openToRead(section("constitution", "Preamble"), UNITS), "Open to read the Preamble");
 });
+
+test("refusal chips: the sections the explanation names that were sent, else the top 3 by search", () => {
+  const given = [section("constitution", "64"), section("constitution", "164"), section("constitution", "78"), section("constitution", "87")];
+  const named76 = { ...section("constitution", "76"), was_given: true };
+  const named87 = { ...section("constitution", "87"), was_given: true };
+  const notSent = { ...section("constitution", "99"), was_given: false };
+  const withNames = refusalChips([named87, named76, notSent], given);
+  assert.equal(withNames.named, true);
+  assert.deepEqual(withNames.sections.map((s) => s.number), ["87", "76"]);
+  assert.deepEqual(pointersNotGiven([named87, named76, notSent]).map((s) => s.number), ["99"]);
+  // nothing named, only unsent ones, or an older response without the field: top 3 by search
+  for (const pointers of [[], [notSent], undefined]) {
+    const fallback = refusalChips(pointers, given);
+    assert.equal(fallback.named, false);
+    assert.deepEqual(fallback.sections.map((s) => s.number), ["64", "164", "78"]);
+  }
+});
+
